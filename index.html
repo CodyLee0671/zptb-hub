@@ -78,16 +78,16 @@
 
       /* ---------- Cards ---------- */
       main {
-        max-width: 880px;
+        max-width: 1240px;
         margin: 0 auto;
         padding: 34px 20px 56px;
       }
       .cards {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr 1fr 1fr;
         gap: 20px;
       }
-      @media (max-width: 620px) {
+      @media (max-width: 900px) {
         .cards { grid-template-columns: 1fr; }
         .topbar { padding: 42px 16px 38px; }
         .topbar h1 { font-size: 25px; }
@@ -205,6 +205,22 @@
           <p>
             量体记录、面料辅料选择，导出定制单 Word。
             <span class="en-line">Measurements, fabric &amp; accessory selection, and Word order-sheet export.</span>
+          </p>
+          <span class="go">进入系统 Enter <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+
+        <a class="card" href="https://zptb-cai-gou.1316668677.workers.dev/">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="20" r="1.4" />
+              <circle cx="17" cy="20" r="1.4" />
+              <path d="M2.5 3.5h2.2l2.3 11h10.4l2.1-8.5H6" />
+            </svg>
+          </span>
+          <h2>采购<span class="en">Procurement</span></h2>
+          <p>
+            国内采购登记，导出采购单 Excel 发给文员核对入库。
+            <span class="en-line">Record purchases in China and export the purchase order as Excel for checking and stock-in.</span>
           </p>
           <span class="go">进入系统 Enter <span class="arrow" aria-hidden="true">→</span></span>
         </a>
