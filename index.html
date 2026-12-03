@@ -447,7 +447,31 @@
       .log-row .when { color: var(--ink-soft); font-size: 13px; }
       .log-row .who { font-weight: 600; }
 
+      .user-row { cursor: pointer; }
+      .user-row:hover, .user-row:focus-visible { border-color: var(--accent-2); outline: none; }
+
       .danger-zone .btn { flex: 1 1 200px; }
+
+      /* ---------- Accounts entry & sub-page ---------- */
+      .accounts-entry-btn {
+        min-height: 64px;
+        font-size: 17px;
+        border-radius: 12px;
+      }
+      .accounts-entry-btn .arrow { font-size: 19px; line-height: 1; margin-left: 4px; }
+      .accounts-topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
+        margin-bottom: 22px;
+      }
+      .accounts-topbar .who { font-size: 18px; font-weight: 600; }
+      .accounts-topbar .who .en { font-weight: 500; color: var(--ink-soft); font-size: 14px; margin-left: 6px; }
+      .admin-menu { display: grid; gap: 12px; }
+      .admin-menu .accounts-entry-btn { width: 100%; justify-content: space-between; padding-left: 22px; padding-right: 22px; }
+      .admin-menu .accounts-entry-btn .entry-label { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; text-align: left; }
+      .admin-menu .accounts-entry-btn .entry-label .en { font-size: 14px; font-weight: 500; opacity: 0.82; }
 
       /* ---------- Modal (in-page confirm) ---------- */
       .modal-overlay {
@@ -623,12 +647,26 @@
         </div>
         <div id="admin-msg" class="msg hidden" role="alert"></div>
 
-        <!-- Users -->
-        <div class="panel">
-          <h2>账号<span class="en">Accounts</span></h2>
-          <p class="desc">给每个人建账号、设密码和权限；不用了就停用。至少要留一个管理员。<br />Create an account for each person and set their password and permissions. At least one admin must remain.</p>
-          <div id="users-list"><p class="empty">正在加载… Loading…</p></div>
+        <div id="admin-main">
+          <div class="admin-menu">
+            <button type="button" class="btn accounts-entry-btn" id="open-accounts-btn"><span class="entry-label">账号管理<span class="en">Account Management</span></span><span class="arrow" aria-hidden="true">→</span></button>
+            <button type="button" class="btn accounts-entry-btn" id="open-delete-btn"><span class="entry-label">删除审批<span class="en">Delete Requests</span></span><span class="arrow" aria-hidden="true">→</span></button>
+            <button type="button" class="btn accounts-entry-btn" id="open-clear-btn"><span class="entry-label">一键清空<span class="en">Clear Data</span></span><span class="arrow" aria-hidden="true">→</span></button>
+            <button type="button" class="btn accounts-entry-btn" id="open-log-btn"><span class="entry-label">操作记录<span class="en">Audit Log</span></span><span class="arrow" aria-hidden="true">→</span></button>
+            <button type="button" class="btn accounts-entry-btn" id="open-backup-btn"><span class="entry-label">备份下载<span class="en">Backup</span></span><span class="arrow" aria-hidden="true">→</span></button>
+          </div>
+        </div><!-- /admin-main -->
 
+        <!-- Accounts sub-page -->
+        <div id="admin-accounts" class="hidden">
+          <div class="accounts-topbar">
+            <button type="button" class="btn ghost back-to-admin" id="back-admin-btn">← 返回管理页 Back to Admin</button>
+            <span class="who">账号管理<span class="en">Account Management</span></span>
+          </div>
+          <div class="panel">
+            <h2>全部账号<span class="en">All Accounts</span></h2>
+            <p class="desc">给每个人建账号、设密码和权限；不用了就停用。至少要留一个管理员。<br />Create an account for each person and set their password and permissions. At least one admin must remain.</p>
+            <div id="users-list"><p class="empty">正在加载… Loading…</p></div>
           <h3 id="user-form-title">新建账号<span class="en">New Account</span></h3>
           <form id="user-form" autocomplete="off">
             <div class="form-row">
@@ -675,46 +713,72 @@
               <button type="button" class="btn ghost hidden" id="uf-cancel">取消编辑 Cancel</button>
             </div>
           </form>
-        </div>
-
-        <!-- Delete requests -->
-        <div class="panel" id="panel-delete-requests">
-          <h2>删除申请<span class="en">Delete Requests</span></h2>
-          <p class="desc">数据上传到服务器后不能直接删，要在这里批准才会删掉，删掉后会同步到所有设备。<br />Data on the server can only be deleted after approval here; the deletion then syncs to all devices.</p>
-          <div id="req-list"><p class="empty">正在加载… Loading…</p></div>
-          <div class="btn-row">
-            <button type="button" class="btn ghost small" id="req-refresh">刷新 Refresh</button>
           </div>
         </div>
 
-        <!-- Clear data -->
-        <div class="panel danger-zone">
-          <h2>一键清空<span class="en">Clear Data</span></h2>
-          <p class="desc">只清业务数据，<strong>账号永远不会被清空</strong>，登录和权限都不受影响。清空后所有设备同步后都会删掉这些数据，清掉的数据找不回来。<br />This clears business data only — <strong>accounts are never cleared</strong>, and logins and permissions are unaffected. Cleared data cannot be recovered.</p>
-          <div class="btn-row">
-            <button type="button" class="btn danger" data-clear="all">清空全部业务数据 Clear All</button>
-            <button type="button" class="btn danger" data-clear="warehouse">清空仓库数据 Clear Warehouse</button>
-            <button type="button" class="btn danger" data-clear="procurement">清空采购数据 Clear Procurement</button>
-            <button type="button" class="btn danger" data-clear="suit">清空西装数据 Clear Suit</button>
+        <!-- Delete requests sub-page -->
+        <div id="admin-delete" class="hidden">
+          <div class="accounts-topbar">
+            <button type="button" class="btn ghost back-to-admin">← 返回管理页 Back to Admin</button>
+            <span class="who">删除审批<span class="en">Delete Requests</span></span>
+          </div>
+          <div class="panel" id="panel-delete-requests">
+            <h2>删除申请<span class="en">Delete Requests</span></h2>
+            <p class="desc">数据上传到服务器后不能直接删，要在这里批准才会删掉，删掉后会同步到所有设备。<br />Data on the server can only be deleted after approval here; the deletion then syncs to all devices.</p>
+            <div id="req-list"><p class="empty">正在加载… Loading…</p></div>
+            <div class="btn-row">
+              <button type="button" class="btn ghost small" id="req-refresh">刷新 Refresh</button>
+            </div>
           </div>
         </div>
 
-        <!-- Audit log -->
-        <div class="panel">
-          <h2>操作记录<span class="en">Audit Log</span></h2>
-          <p class="desc">谁、做了什么、什么时候，按时间从新到旧。<br />Who did what, and when — newest first.</p>
-          <div id="log-list"><p class="empty">正在加载… Loading…</p></div>
-          <div class="btn-row">
-            <button type="button" class="btn ghost small" id="log-refresh">刷新 Refresh</button>
+        <!-- Clear data sub-page -->
+        <div id="admin-clear" class="hidden">
+          <div class="accounts-topbar">
+            <button type="button" class="btn ghost back-to-admin">← 返回管理页 Back to Admin</button>
+            <span class="who">一键清空<span class="en">Clear Data</span></span>
+          </div>
+          <div class="panel danger-zone">
+            <h2>一键清空<span class="en">Clear Data</span></h2>
+            <p class="desc">只清业务数据，<strong>账号永远不会被清空</strong>，登录和权限都不受影响。清空后所有设备同步后都会删掉这些数据，清掉的数据找不回来。<br />This clears business data only — <strong>accounts are never cleared</strong>, and logins and permissions are unaffected. Cleared data cannot be recovered.</p>
+            <div class="btn-row">
+              <button type="button" class="btn danger" data-clear="all">清空全部业务数据 Clear All</button>
+              <button type="button" class="btn danger" data-clear="warehouse">清空仓库数据 Clear Warehouse</button>
+              <button type="button" class="btn danger" data-clear="procurement">清空采购数据 Clear Procurement</button>
+              <button type="button" class="btn danger" data-clear="suit">清空西装数据 Clear Suit</button>
+            </div>
           </div>
         </div>
 
-        <!-- Backup -->
-        <div class="panel">
-          <h2>备份<span class="en">Backup</span></h2>
-          <p class="desc">点下面按钮下载一份完整数据的 JSON 备份。系统每周日凌晨还会自动备份一份。<br />Download a full JSON backup below. The system also backs up automatically every Sunday early morning.</p>
-          <div class="btn-row">
-            <button type="button" class="btn" id="backup-btn">下载备份 Download Backup</button>
+        <!-- Audit log sub-page -->
+        <div id="admin-log" class="hidden">
+          <div class="accounts-topbar">
+            <button type="button" class="btn ghost back-to-admin">← 返回管理页 Back to Admin</button>
+            <span class="who">操作记录<span class="en">Audit Log</span></span>
+          </div>
+          <div class="panel">
+            <h2>操作记录<span class="en">Audit Log</span></h2>
+            <p class="desc">谁、做了什么、什么时候，按时间从新到旧。<br />Who did what, and when — newest first.</p>
+            <div id="log-list"><p class="empty">正在加载… Loading…</p></div>
+            <div class="btn-row">
+              <button type="button" class="btn ghost small" id="log-refresh">刷新 Refresh</button>
+              <button type="button" class="btn ghost small hidden" id="log-more">加载更多 Load More</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Backup sub-page -->
+        <div id="admin-backup" class="hidden">
+          <div class="accounts-topbar">
+            <button type="button" class="btn ghost back-to-admin">← 返回管理页 Back to Admin</button>
+            <span class="who">备份下载<span class="en">Backup</span></span>
+          </div>
+          <div class="panel">
+            <h2>备份<span class="en">Backup</span></h2>
+            <p class="desc">点下面按钮下载一份完整数据的 JSON 备份。系统每周日凌晨还会自动备份一份。<br />Download a full JSON backup below. The system also backs up automatically every Sunday early morning.</p>
+            <div class="btn-row">
+              <button type="button" class="btn" id="backup-btn">下载备份 Download Backup</button>
+            </div>
           </div>
         </div>
       </section>
@@ -1015,6 +1079,7 @@
         }
         if (link === 'admin-delete-requests') {
           openAdmin();
+          openDeleteRequests();
           setTimeout(function () {
             var el = $('panel-delete-requests');
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1118,7 +1183,16 @@
       });
 
       $('card-admin').addEventListener('click', function () { openAdmin(); });
-      $('back-hub-btn').addEventListener('click', function () { showView('hub'); window.scrollTo(0, 0); });
+      $('back-hub-btn').addEventListener('click', function () { showAdminMain(); showView('hub'); window.scrollTo(0, 0); });
+      $('open-accounts-btn').addEventListener('click', function () { openAccounts(); });
+      $('open-delete-btn').addEventListener('click', function () { openDeleteRequests(); });
+      $('open-clear-btn').addEventListener('click', function () { openAdminSub('admin-clear'); });
+      $('open-log-btn').addEventListener('click', function () { openLogPage(); });
+      $('open-backup-btn').addEventListener('click', function () { openAdminSub('admin-backup'); });
+      var backBtns = document.querySelectorAll('.back-to-admin');
+      for (var bi = 0; bi < backBtns.length; bi++) {
+        backBtns[bi].addEventListener('click', function () { showAdminMain(); showMsg('admin-msg', ''); window.scrollTo(0, 0); });
+      }
 
       /* ---------- Permissions form ---------- */
       function blankPerms() {
@@ -1220,13 +1294,27 @@
       }
 
       /* ---------- Users admin ---------- */
+      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-delete', 'admin-clear', 'admin-log', 'admin-backup'];
+      function showAdminMain() {
+        var main = $('admin-main');
+        if (main) main.classList.remove('hidden');
+        ADMIN_SUBPAGES.forEach(function (id) { var el = $(id); if (el) el.classList.add('hidden'); });
+      }
+      function openAdminSub(id) {
+        var main = $('admin-main');
+        if (main) main.classList.add('hidden');
+        ADMIN_SUBPAGES.forEach(function (sid) { var el = $(sid); if (el) el.classList.toggle('hidden', sid !== id); });
+        showMsg('admin-msg', '');
+        window.scrollTo(0, 0);
+      }
+      function openAccounts() { openAdminSub('admin-accounts'); loadUsers(); }
+      function openDeleteRequests() { openAdminSub('admin-delete'); loadRequests(); }
+      function openLogPage() { openAdminSub('admin-log'); loadLog(); }
       function openAdmin() {
+        showAdminMain();
         showView('admin');
         window.scrollTo(0, 0);
         showMsg('admin-msg', '');
-        loadUsers();
-        loadRequests();
-        loadLog();
       }
 
       function loadUsers() {
@@ -1244,27 +1332,41 @@
         if (!usersCache.length) { wrap.innerHTML = '<p class="empty">还没有账号。No accounts yet.</p>'; return; }
         usersCache.forEach(function (u) {
           var row = document.createElement('div');
-          row.className = 'list-row';
+          row.className = 'list-row user-row';
+          row.setAttribute('tabindex', '0');
+          row.setAttribute('role', 'button');
+          row.setAttribute('aria-label', '编辑账号 Edit account: ' + (u.username || ''));
+          var info = document.createElement('div');
           var main = document.createElement('span');
           main.className = 'main';
-          main.textContent = u.username;
-          row.appendChild(main);
-          if (u.role === 'admin') {
-            var t = document.createElement('span'); t.className = 'tag admin'; t.textContent = '管理员 Admin'; row.appendChild(t);
-          } else {
-            var t2 = document.createElement('span'); t2.className = 'tag'; t2.textContent = '普通用户 Staff'; row.appendChild(t2);
-          }
-          if (u.duty) {
-            var td = document.createElement('span'); td.className = 'tag'; td.textContent = '职责：' + u.duty; row.appendChild(td);
-          }
-          if (u.disabled) {
-            var to = document.createElement('span'); to.className = 'tag off'; to.textContent = '已停用 Disabled'; row.appendChild(to);
-          }
-          var sp = document.createElement('span'); sp.className = 'spacer'; row.appendChild(sp);
-          var btn = document.createElement('button');
-          btn.type = 'button'; btn.className = 'btn ghost small'; btn.textContent = '编辑 Edit';
-          btn.addEventListener('click', function () { startEditUser(u); });
-          row.appendChild(btn);
+          main.textContent = u.username || '';
+          info.appendChild(main);
+          var meta = document.createElement('div');
+          meta.className = 'meta';
+          meta.textContent = u.duty ? ('职责 Duty：' + u.duty) : '职责未设置 No duty set';
+          info.appendChild(meta);
+          row.appendChild(info);
+          var sp = document.createElement('span');
+          sp.className = 'spacer';
+          row.appendChild(sp);
+          var roleTag = document.createElement('span');
+          roleTag.className = 'tag' + (u.role === 'admin' ? ' admin' : '');
+          roleTag.textContent = u.role === 'admin' ? '管理员 Admin' : '普通用户 Staff';
+          row.appendChild(roleTag);
+          var statusTag = document.createElement('span');
+          statusTag.className = 'tag' + (u.disabled ? ' off' : '');
+          statusTag.textContent = u.disabled ? '已停用 Disabled' : '启用中 Enabled';
+          row.appendChild(statusTag);
+          var editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn ghost small';
+          editBtn.textContent = '编辑 Edit';
+          editBtn.addEventListener('click', function (ev) { ev.stopPropagation(); startEditUser(u); });
+          row.appendChild(editBtn);
+          row.addEventListener('click', function () { startEditUser(u); });
+          row.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); startEditUser(u); }
+          });
           wrap.appendChild(row);
         });
       }
@@ -1456,18 +1558,40 @@
       }
 
       /* ---------- Audit log ---------- */
+      var LOG_PAGE = 100;
+      var logOffset = 0;
+      var logLoading = false;
       function loadLog() {
-        $('log-list').innerHTML = '<p class="empty">正在加载… Loading…</p>';
-        apiFetch('/api/admin/audit-log?limit=100&offset=0').then(function (data) {
-          renderLog(data.entries || []);
+        logOffset = 0;
+        fetchLogPage(false);
+      }
+      function fetchLogPage(append) {
+        if (logLoading) return;
+        logLoading = true;
+        var moreBtn = $('log-more');
+        if (!append) {
+          $('log-list').innerHTML = '<p class="empty">正在加载… Loading…</p>';
+          if (moreBtn) moreBtn.classList.add('hidden');
+        }
+        if (moreBtn) moreBtn.disabled = true;
+        apiFetch('/api/admin/audit-log?limit=' + LOG_PAGE + '&offset=' + logOffset).then(function (data) {
+          var entries = (data && data.entries) || [];
+          logOffset += entries.length;
+          renderLog(entries, append);
+          logLoading = false;
+          var more = $('log-more');
+          if (more) { more.classList.toggle('hidden', entries.length < LOG_PAGE); more.disabled = false; }
         }).catch(function (e) {
-          $('log-list').innerHTML = '<p class="empty">' + esc(errText(e.code)) + '</p>';
+          logLoading = false;
+          var more2 = $('log-more');
+          if (more2) more2.disabled = false;
+          if (!append) $('log-list').innerHTML = '<p class="empty">' + esc(errText(e.code)) + '</p>';
         });
       }
-      function renderLog(entries) {
+      function renderLog(entries, append) {
         var wrap = $('log-list');
-        wrap.innerHTML = '';
-        if (!entries.length) { wrap.innerHTML = '<p class="empty">还没有操作记录。No audit entries yet.</p>'; return; }
+        if (!append) wrap.innerHTML = '';
+        if (!entries.length) { if (!append) wrap.innerHTML = '<p class="empty">还没有操作记录。No audit entries yet.</p>'; return; }
         entries.forEach(function (en) {
           var row = document.createElement('div');
           row.className = 'log-row';
@@ -1482,6 +1606,7 @@
         });
       }
       $('log-refresh').addEventListener('click', loadLog);
+      $('log-more').addEventListener('click', function () { fetchLogPage(true); });
 
       /* ---------- Backup ---------- */
       $('backup-btn').addEventListener('click', function () {
