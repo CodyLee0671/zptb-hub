@@ -951,6 +951,43 @@
         });
       }
 
+      /* ---------- Site access check (for ?next= and notification jumps) ---------- */
+      var SITE_HOSTS = {
+        'zptb-warehouse.1316668677.workers.dev': 'warehouse',
+        'zptb-suit.1316668677.workers.dev': 'suit',
+        'zptb-cai-gou.1316668677.workers.dev': 'procurement'
+      };
+      var NO_ACCESS_MSG = '你没有这个网站的权限，请联系管理员。\nYou don’t have access to this site. Please contact the admin.';
+      function siteForUrl(raw) {
+        try {
+          var u = new URL(raw, window.location.href);
+          return SITE_HOSTS[u.hostname] || null;
+        } catch (e) { return null; }
+      }
+      function canAccessSite(site) {
+        if (!me || !site) return false;
+        if (me.role === 'admin') return true;
+        var perms = me.permissions || {};
+        return !!(perms[site] && perms[site].view);
+      }
+      function clearNextParam() {
+        try {
+          var u = new URL(window.location.href);
+          if (u.searchParams.has('next')) {
+            u.searchParams.delete('next');
+            window.history.replaceState(null, '', u.pathname + u.search + u.hash);
+          }
+        } catch (e) {}
+      }
+      function showDenyMsg() {
+        if (!$('view-admin').classList.contains('hidden')) showMsg('admin-msg', NO_ACCESS_MSG);
+        else showMsg('hub-msg', NO_ACCESS_MSG);
+      }
+      function denySiteAccess() {
+        renderHub();
+        showMsg('hub-msg', NO_ACCESS_MSG);
+      }
+
       /* ---------- Hub ---------- */
       function renderHub() {
         if (!me) return;
@@ -1095,6 +1132,7 @@
           else if (n.type === 'po_new') link = 'warehouse-check-domestic';
         }
         if (link === 'admin-delete-requests') {
+          if (!me || me.role !== 'admin') { showDenyMsg(); return; }
           openAdmin();
           openDeleteRequests();
           setTimeout(function () {
@@ -1111,6 +1149,8 @@
         };
         var url = targets[link];
         if (url) {
+          var targetSite = siteForUrl(url);
+          if (targetSite && !canAccessSite(targetSite)) { showDenyMsg(); return; }
           redirectWithCode(url).catch(function () { window.location.href = url; });
         }
       }
@@ -1176,14 +1216,21 @@
         }).then(function (data) {
           setToken(data.token);
           me = data.user;
-          var next = nextParam();
-          if (next) {
-            return redirectWithCode(next).catch(function (e) {
-              btn.disabled = false;
-              showMsg('login-msg', errText(e.code));
-            });
-          }
-          return loadMe().then(renderHub).catch(function () { renderHub(); });
+          return loadMe().catch(function () { return me; }).then(function () {
+            var next = nextParam();
+            if (next) {
+              var site = siteForUrl(next);
+              if (site && canAccessSite(site)) {
+                return redirectWithCode(next).catch(function (e) {
+                  btn.disabled = false;
+                  showMsg('login-msg', errText(e.code));
+                });
+              }
+              clearNextParam();
+              if (site) { denySiteAccess(); return; }
+            }
+            renderHub();
+          });
         }).catch(function (e) {
           btn.disabled = false;
           showMsg('login-msg', errText(e.code));
@@ -1200,6 +1247,16 @@
       });
 
       $('card-admin').addEventListener('click', function () { openAdmin(); });
+      [['card-warehouse', 'warehouse'], ['card-suit', 'suit'], ['card-procurement', 'procurement']].forEach(function (pair) {
+        var cardEl = $(pair[0]);
+        if (!cardEl) return;
+        cardEl.addEventListener('click', function (ev) {
+          if (!canAccessSite(pair[1])) {
+            ev.preventDefault();
+            showMsg('hub-msg', NO_ACCESS_MSG);
+          }
+        });
+      });
       $('back-hub-btn').addEventListener('click', function () { showAdminMain(); showView('hub'); window.scrollTo(0, 0); });
       $('open-accounts-btn').addEventListener('click', function () { openAccounts(); });
       $('open-delete-btn').addEventListener('click', function () { openDeleteRequests(); });
@@ -1661,9 +1718,15 @@
         if (!token) { showView('login'); return; }
         loadMe().then(function () {
           var next = nextParam();
-          if (next) {
+          if (!next) { renderHub(); return; }
+          var site = siteForUrl(next);
+          if (site && canAccessSite(site)) {
             redirectWithCode(next).catch(function () { renderHub(); });
+          } else if (site) {
+            clearNextParam();
+            denySiteAccess();
           } else {
+            clearNextParam();
             renderHub();
           }
         }).catch(function () {
