@@ -15,6 +15,14 @@
         --ink-soft: #5a6a78;
         --accent: #1b3a5c;
         --accent-2: #2c5f8a;
+        --gold: #c9a86a;
+        --danger: #b3352b;
+        --danger-bg: #fdf0ef;
+        --ok: #1e7a3c;
+        --ok-bg: #edf7f0;
+        --err-bg: #fdf0ef;
+        --field-bg: #ffffff;
+        --field-border: #c3cedb;
         --shadow: 0 10px 28px rgba(22, 42, 66, 0.10);
         --shadow-hover: 0 16px 36px rgba(22, 42, 66, 0.16);
       }
@@ -27,6 +35,13 @@
           --ink-soft: #9db0c0;
           --accent: #7db3e0;
           --accent-2: #a8cdf0;
+          --danger: #ff9a8f;
+          --danger-bg: #3a2320;
+          --ok: #7fd79a;
+          --ok-bg: #1d3325;
+          --err-bg: #3a2320;
+          --field-bg: #101a24;
+          --field-border: #3a4c61;
           --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
           --shadow-hover: 0 16px 36px rgba(0, 0, 0, 0.45);
         }
@@ -40,6 +55,7 @@
         min-height: 100vh;
         -webkit-font-smoothing: antialiased;
       }
+      .hidden { display: none !important; }
 
       /* ---------- Top bar: deep blue gradient, centered logo ---------- */
       .topbar {
@@ -76,12 +92,16 @@
         letter-spacing: 0.14em;
       }
 
-      /* ---------- Cards ---------- */
+      /* ---------- Layout ---------- */
       main {
         max-width: 1240px;
         margin: 0 auto;
         padding: 34px 20px 56px;
       }
+      .narrow { max-width: 520px; margin: 0 auto; }
+      .mid { max-width: 860px; margin: 0 auto; }
+
+      /* ---------- Cards ---------- */
       .cards {
         display: grid;
         grid-template-columns: 1fr 1fr 1fr;
@@ -92,7 +112,7 @@
         .topbar { padding: 42px 16px 38px; }
         .topbar h1 { font-size: 25px; }
       }
-      a.card {
+      a.card, button.card {
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -105,14 +125,18 @@
         box-shadow: var(--shadow);
         transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
         min-height: 44px;
+        text-align: left;
+        font: inherit;
+        cursor: pointer;
+        width: 100%;
       }
-      a.card:hover, a.card:focus-visible {
+      a.card:hover, a.card:focus-visible, button.card:hover, button.card:focus-visible {
         box-shadow: var(--shadow-hover);
         transform: translateY(-2px);
         border-color: var(--accent-2);
         outline: none;
       }
-      a.card:active { transform: translateY(0); }
+      a.card:active, button.card:active { transform: translateY(0); }
       .card .icon {
         width: 52px;
         height: 52px;
@@ -156,6 +180,213 @@
       }
       .card .go .arrow { font-size: 17px; line-height: 1; }
 
+      /* ---------- User bar ---------- */
+      .userbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 16px 20px;
+        margin-bottom: 22px;
+      }
+      .userbar .who { font-size: 16px; font-weight: 600; }
+      .userbar .who .en { font-weight: 500; color: var(--ink-soft); font-size: 13.5px; margin-left: 6px; }
+      .userbar .meta { font-size: 13.5px; color: var(--ink-soft); }
+      .userbar .spacer { flex: 1; }
+
+      /* ---------- Panels & forms ---------- */
+      .panel {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 28px 26px;
+        margin-bottom: 22px;
+      }
+      .panel h2 {
+        margin: 0 0 6px;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+      .panel h2 .en { font-size: 14px; font-weight: 500; color: var(--ink-soft); margin-left: 8px; }
+      .panel h3 {
+        margin: 22px 0 10px;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .panel h3 .en { font-size: 13px; font-weight: 500; color: var(--ink-soft); margin-left: 6px; }
+      .panel p.desc { margin: 0 0 14px; font-size: 14px; line-height: 1.65; color: var(--ink-soft); }
+      .field { margin-bottom: 16px; }
+      .field label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 7px;
+      }
+      .field label .en { font-weight: 500; color: var(--ink-soft); font-size: 12.5px; margin-left: 5px; }
+      .field input[type="text"], .field input[type="password"], .field select {
+        width: 100%;
+        min-height: 48px;
+        padding: 11px 13px;
+        font: inherit;
+        font-size: 16px;
+        color: var(--ink);
+        background: var(--field-bg);
+        border: 1px solid var(--field-border);
+        border-radius: 10px;
+      }
+      .field input:focus, .field select:focus {
+        outline: 2px solid var(--accent-2);
+        outline-offset: 1px;
+        border-color: var(--accent-2);
+      }
+      .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 48px;
+        padding: 11px 22px;
+        font: inherit;
+        font-size: 15.5px;
+        font-weight: 600;
+        color: #ffffff;
+        background: linear-gradient(150deg, #1b3a5c, #2c5f8a);
+        border: 1px solid transparent;
+        border-radius: 10px;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .btn:hover, .btn:focus-visible { filter: brightness(1.1); outline: none; }
+      .btn:disabled { opacity: 0.55; cursor: default; filter: none; }
+      .btn.block { width: 100%; }
+      .btn.ghost {
+        background: var(--card-bg);
+        color: var(--accent);
+        border-color: var(--field-border);
+      }
+      .btn.small { min-height: 40px; padding: 7px 15px; font-size: 14px; border-radius: 9px; }
+      .btn.danger { background: var(--danger); }
+      .btn.danger:hover { filter: brightness(1.08); }
+      .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+
+      .msg {
+        border-radius: 10px;
+        padding: 12px 15px;
+        font-size: 14.5px;
+        line-height: 1.6;
+        margin-bottom: 16px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .msg.err { background: var(--err-bg); color: var(--danger); }
+      .msg.ok { background: var(--ok-bg); color: var(--ok); }
+
+      /* ---------- Permission checkboxes ---------- */
+      .perm-group {
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        padding: 14px 16px 8px;
+        margin-bottom: 12px;
+      }
+      .perm-group .pg-title { font-size: 14.5px; font-weight: 600; margin-bottom: 10px; }
+      .perm-group .pg-title .en { font-weight: 500; color: var(--ink-soft); font-size: 12.5px; margin-left: 5px; }
+      .perm-items { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+      .perm-items label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 14.5px;
+        min-height: 36px;
+        cursor: pointer;
+      }
+      .perm-items input[type="checkbox"] { width: 20px; height: 20px; accent-color: #1b3a5c; flex: none; }
+      .checkline {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14.5px;
+        min-height: 40px;
+        cursor: pointer;
+      }
+      .checkline input[type="checkbox"] { width: 20px; height: 20px; accent-color: #1b3a5c; }
+
+      /* ---------- Lists (users / delete requests / audit log) ---------- */
+      .list-row {
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 14px;
+      }
+      .list-row .main { font-size: 15.5px; font-weight: 600; word-break: break-all; }
+      .list-row .meta { font-size: 13.5px; color: var(--ink-soft); line-height: 1.55; word-break: break-word; }
+      .list-row .spacer { flex: 1; }
+      .tag {
+        display: inline-block;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--field-border);
+        color: var(--ink-soft);
+      }
+      .tag.admin { color: var(--accent); border-color: var(--accent-2); }
+      .tag.off { color: var(--danger); border-color: var(--danger); }
+      .tag.pending { color: #8a6d1f; border-color: var(--gold); }
+      @media (prefers-color-scheme: dark) { .tag.pending { color: var(--gold); } }
+      .empty { font-size: 14.5px; color: var(--ink-soft); padding: 10px 0 4px; }
+      .log-row {
+        border-bottom: 1px solid var(--card-border);
+        padding: 11px 2px;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      .log-row:last-child { border-bottom: none; }
+      .log-row .when { color: var(--ink-soft); font-size: 13px; }
+      .log-row .who { font-weight: 600; }
+
+      .danger-zone .btn { flex: 1 1 200px; }
+
+      /* ---------- Modal (in-page confirm) ---------- */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 20, 32, 0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 50;
+      }
+      .modal {
+        background: var(--card-bg);
+        color: var(--ink);
+        border-radius: 14px;
+        box-shadow: var(--shadow-hover);
+        max-width: 460px;
+        width: 100%;
+        padding: 26px 24px;
+      }
+      .modal h3 { margin: 0 0 10px; font-size: 18px; font-weight: 600; }
+      .modal p { margin: 0 0 8px; font-size: 15px; line-height: 1.65; }
+      .modal p .en-line { display: block; color: var(--ink-soft); font-size: 13.5px; }
+      .modal .btn-row { margin-top: 18px; }
+      .modal .btn-row .btn { flex: 1; }
+
+      .loading { text-align: center; color: var(--ink-soft); font-size: 15px; padding: 30px 0; }
+
       footer {
         text-align: center;
         padding: 0 20px 40px;
@@ -164,8 +395,8 @@
         letter-spacing: 0.05em;
       }
       @media (prefers-reduced-motion: reduce) {
-        a.card { transition: none; }
-        a.card:hover { transform: none; }
+        a.card, button.card { transition: none; }
+        a.card:hover, button.card:hover { transform: none; }
       }
     </style>
   </head>
@@ -178,55 +409,845 @@
     </header>
 
     <main>
-      <div class="cards">
-        <a class="card" href="https://zptb-warehouse.1316668677.workers.dev/">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 9.5 12 4l9 5.5" />
-              <path d="M5 10v9h14v-9" />
-              <path d="M9.5 19v-5h5v5" />
-            </svg>
-          </span>
-          <h2>仓库盘点系统<span class="en">Warehouse Inventory System</span></h2>
-          <p>
-            盘点库存、查货核对，导出 Excel 表格。
-            <span class="en-line">Stock counting, stock checking, and Excel export.</span>
-          </p>
-          <span class="go">进入系统 Enter <span class="arrow" aria-hidden="true">→</span></span>
-        </a>
+      <!-- Loading -->
+      <div id="view-loading" class="loading">正在加载… Loading…</div>
 
-        <a class="card" href="https://zptb-suit.1316668677.workers.dev/">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 4 4 7l2 4 2-1v10h8V10l2 1 2-4-5-3a3 3 0 0 1-6 0Z" />
-            </svg>
-          </span>
-          <h2>西装定制<span class="en">Custom Tailoring</span></h2>
-          <p>
-            量体记录、面料辅料选择，导出定制单 Word。
-            <span class="en-line">Measurements, fabric &amp; accessory selection, and Word order-sheet export.</span>
-          </p>
-          <span class="go">进入系统 Enter <span class="arrow" aria-hidden="true">→</span></span>
-        </a>
+      <!-- Login -->
+      <section id="view-login" class="narrow hidden">
+        <div class="panel">
+          <h2>登录<span class="en">Sign In</span></h2>
+          <p class="desc">用管理员给你开的账号登录。账号由管理员在工作台里创建，自己不能注册。<br />Sign in with the account the admin created for you.</p>
+          <div id="login-msg" class="msg err hidden" role="alert"></div>
+          <form id="login-form" autocomplete="off">
+            <div class="field">
+              <label for="login-username">用户名<span class="en">Username</span></label>
+              <input type="text" id="login-username" autocomplete="username" required />
+            </div>
+            <div class="field">
+              <label for="login-password">密码<span class="en">Password</span></label>
+              <input type="password" id="login-password" autocomplete="current-password" required />
+            </div>
+            <button type="submit" class="btn block" id="login-btn">登录 Sign In</button>
+          </form>
+        </div>
+      </section>
 
-        <a class="card" href="https://zptb-cai-gou.1316668677.workers.dev/">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="9" cy="20" r="1.4" />
-              <circle cx="17" cy="20" r="1.4" />
-              <path d="M2.5 3.5h2.2l2.3 11h10.4l2.1-8.5H6" />
-            </svg>
-          </span>
-          <h2>采购<span class="en">Procurement</span></h2>
-          <p>
-            国内采购登记，导出采购单 Excel 发给文员核对入库。
-            <span class="en-line">Record purchases in China and export the purchase order as Excel for checking and stock-in.</span>
-          </p>
-          <span class="go">进入系统 Enter <span class="arrow" aria-hidden="true">→</span></span>
-        </a>
-      </div>
+      <!-- Hub -->
+      <section id="view-hub" class="hidden">
+        <div class="userbar">
+          <span class="who"><span id="me-name"></span><span class="en" id="me-name-en"></span></span>
+          <span class="meta" id="me-meta"></span>
+          <span class="spacer"></span>
+          <button type="button" class="btn ghost small" id="logout-btn">退出登录 Log Out</button>
+        </div>
+        <div id="hub-msg" class="msg err hidden" role="alert"></div>
+        <div class="cards" id="hub-cards">
+          <a class="card" id="card-warehouse" href="https://zptb-warehouse.1316668677.workers.dev/">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9.5 12 4l9 5.5" />
+                <path d="M5 10v9h14v-9" />
+                <path d="M9.5 19v-5h5v5" />
+              </svg>
+            </span>
+            <h2>仓库盘点系统<span class="en">Warehouse Inventory System</span></h2>
+            <p>
+              盘点库存、查货核对，导出 Excel 表格。
+              <span class="en-line">Stock counting, stock checking, and Excel export.</span>
+            </p>
+            <span class="go">进入系统 Enter <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="card" id="card-suit" href="https://zptb-suit.1316668677.workers.dev/">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 4 4 7l2 4 2-1v10h8V10l2 1 2-4-5-3a3 3 0 0 1-6 0Z" />
+              </svg>
+            </span>
+            <h2>西装定制<span class="en">Custom Tailoring</span></h2>
+            <p>
+              量体记录、面料辅料选择，导出定制单 Word。
+              <span class="en-line">Measurements, fabric &amp; accessory selection, and Word order-sheet export.</span>
+            </p>
+            <span class="go">进入系统 Enter <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="card" id="card-procurement" href="https://zptb-cai-gou.1316668677.workers.dev/">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="20" r="1.4" />
+                <circle cx="17" cy="20" r="1.4" />
+                <path d="M2.5 3.5h2.2l2.3 11h10.4l2.1-8.5H6" />
+              </svg>
+            </span>
+            <h2>采购<span class="en">Procurement</span></h2>
+            <p>
+              国内采购登记，导出采购单 Excel 发给文员核对入库。
+              <span class="en-line">Record purchases in China and export the purchase order as Excel for checking and stock-in.</span>
+            </p>
+            <span class="go">进入系统 Enter <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+
+          <button type="button" class="card hidden" id="card-admin">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="8" r="3.2" />
+                <path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" />
+                <path d="M16 4.6a3.2 3.2 0 0 1 0 6.8" />
+                <path d="M17.5 15.4c1.7.6 2.7 2.1 3 4.6" />
+              </svg>
+            </span>
+            <h2>用户管理<span class="en">User Management</span></h2>
+            <p>
+              建账号、改权限、批删除申请、看操作记录、清空数据、下载备份。
+              <span class="en-line">Create accounts, set permissions, approve delete requests, view the audit log, clear data, and download backups.</span>
+            </p>
+            <span class="go">进入管理 Admin <span class="arrow" aria-hidden="true">→</span></span>
+          </button>
+        </div>
+        <p id="no-sites" class="empty hidden">你暂时没有可以进入的网站权限，请联系管理员。<br />You don’t have access to any site yet. Please contact the admin.</p>
+      </section>
+
+      <!-- Admin -->
+      <section id="view-admin" class="mid hidden">
+        <div class="userbar">
+          <span class="who">管理<span class="en">Admin</span></span>
+          <span class="spacer"></span>
+          <button type="button" class="btn ghost small" id="back-hub-btn">← 返回工作台 Back</button>
+        </div>
+        <div id="admin-msg" class="msg hidden" role="alert"></div>
+
+        <!-- Users -->
+        <div class="panel">
+          <h2>账号<span class="en">Accounts</span></h2>
+          <p class="desc">给每个人建账号、设密码和权限；不用了就停用。至少要留一个管理员。<br />Create an account for each person and set their password and permissions. At least one admin must remain.</p>
+          <div id="users-list"><p class="empty">正在加载… Loading…</p></div>
+
+          <h3 id="user-form-title">新建账号<span class="en">New Account</span></h3>
+          <form id="user-form" autocomplete="off">
+            <div class="form-row">
+              <div class="field">
+                <label for="uf-username">用户名<span class="en">Username</span></label>
+                <input type="text" id="uf-username" required />
+              </div>
+              <div class="field">
+                <label for="uf-password">密码<span class="en">Password</span></label>
+                <input type="password" id="uf-password" autocomplete="new-password" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="uf-role">角色<span class="en">Role</span></label>
+                <select id="uf-role">
+                  <option value="staff">普通用户 Staff</option>
+                  <option value="admin">管理员 Admin</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="uf-duty">职责<span class="en">Duty</span></label>
+                <select id="uf-duty">
+                  <option value="">未选 Not selected</option>
+                  <option value="文员">文员 Clerk</option>
+                  <option value="采购">采购 Procurement</option>
+                  <option value="程序员">程序员 Programmer</option>
+                  <option value="老板">老板 Boss</option>
+                  <option value="__custom__">自定义 Custom</option>
+                </select>
+              </div>
+            </div>
+            <div class="field hidden" id="uf-duty-custom-wrap">
+              <label for="uf-duty-custom">自定义职责<span class="en">Custom Duty</span></label>
+              <input type="text" id="uf-duty-custom" maxlength="64" />
+            </div>
+            <p class="desc">选了职责会自动填一套建议权限，下面每一项都能再改。<br />Choosing a duty fills in suggested permissions — every item below can still be changed.</p>
+            <div id="uf-perms"></div>
+            <div class="field hidden" id="uf-disabled-wrap">
+              <label class="checkline"><input type="checkbox" id="uf-disabled" /> 停用这个账号<span>Disable this account</span></label>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn" id="uf-submit">创建账号 Create Account</button>
+              <button type="button" class="btn ghost hidden" id="uf-cancel">取消编辑 Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Delete requests -->
+        <div class="panel">
+          <h2>删除申请<span class="en">Delete Requests</span></h2>
+          <p class="desc">数据上传到服务器后不能直接删，要在这里批准才会删掉，删掉后会同步到所有设备。<br />Data on the server can only be deleted after approval here; the deletion then syncs to all devices.</p>
+          <div id="req-list"><p class="empty">正在加载… Loading…</p></div>
+          <div class="btn-row">
+            <button type="button" class="btn ghost small" id="req-refresh">刷新 Refresh</button>
+          </div>
+        </div>
+
+        <!-- Clear data -->
+        <div class="panel danger-zone">
+          <h2>一键清空<span class="en">Clear Data</span></h2>
+          <p class="desc">只清业务数据，<strong>账号永远不会被清空</strong>，登录和权限都不受影响。清空后所有设备同步后都会删掉这些数据，清掉的数据找不回来。<br />This clears business data only — <strong>accounts are never cleared</strong>, and logins and permissions are unaffected. Cleared data cannot be recovered.</p>
+          <div class="btn-row">
+            <button type="button" class="btn danger" data-clear="all">清空全部业务数据 Clear All</button>
+            <button type="button" class="btn danger" data-clear="warehouse">清空仓库数据 Clear Warehouse</button>
+            <button type="button" class="btn danger" data-clear="procurement">清空采购数据 Clear Procurement</button>
+            <button type="button" class="btn danger" data-clear="suit">清空西装数据 Clear Suit</button>
+          </div>
+        </div>
+
+        <!-- Audit log -->
+        <div class="panel">
+          <h2>操作记录<span class="en">Audit Log</span></h2>
+          <p class="desc">谁、做了什么、什么时候，按时间从新到旧。<br />Who did what, and when — newest first.</p>
+          <div id="log-list"><p class="empty">正在加载… Loading…</p></div>
+          <div class="btn-row">
+            <button type="button" class="btn ghost small" id="log-refresh">刷新 Refresh</button>
+          </div>
+        </div>
+
+        <!-- Backup -->
+        <div class="panel">
+          <h2>备份<span class="en">Backup</span></h2>
+          <p class="desc">点下面按钮下载一份完整数据的 JSON 备份。系统每周日凌晨还会自动备份一份。<br />Download a full JSON backup below. The system also backs up automatically every Sunday early morning.</p>
+          <div class="btn-row">
+            <button type="button" class="btn" id="backup-btn">下载备份 Download Backup</button>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer>ZPTB · Chongwe, Zambia</footer>
+
+    <!-- In-page confirm modal -->
+    <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal">
+        <h3 id="modal-title"></h3>
+        <p id="modal-text"></p>
+        <div class="btn-row">
+          <button type="button" class="btn ghost" id="modal-cancel">取消 Cancel</button>
+          <button type="button" class="btn danger" id="modal-ok">继续 Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      var API = 'https://zptb-api.1316668677.workers.dev';
+      var TOKEN_KEY = 'zptb_hub_token';
+
+      var PERM_GROUPS = [
+        { key: 'warehouse', zh: '仓库盘点', en: 'Warehouse', perms: [
+          ['view', '查看 View'], ['add', '录入 Add'], ['edit', '修改 Edit'],
+          ['check', '查货 Check'], ['inbound', '入库 Inbound'], ['export', '导出 Export'], ['manage', '管理设置 Manage']
+        ]},
+        { key: 'suit', zh: '西装定制', en: 'Suit', perms: [
+          ['view', '查看 View'], ['create', '新建 Create'], ['edit', '修改 Edit'], ['export', '导出 Export']
+        ]},
+        { key: 'procurement', zh: '采购', en: 'Procurement', perms: [
+          ['view', '查看 View'], ['create', '新建 Create'], ['edit', '修改 Edit'], ['export', '导出 Export']
+        ]},
+        { key: 'admin', zh: '管理', en: 'Admin', perms: [
+          ['users', '管账号 Users'], ['permissions', '管权限 Permissions'],
+          ['approveDelete', '批删除 Approve Delete'], ['clear', '一键清空 Clear']
+        ]}
+      ];
+
+      var TABLE_LABELS = {
+        warehouse_sessions: '仓库盘点 Warehouse Session',
+        warehouse_checks: '仓库查货 / 入库 Warehouse Check / Inbound',
+        suit_orders: '西装订单 Suit Order',
+        purchase_orders: '采购单 Purchase Order'
+      };
+      var ACTION_LABELS = {
+        push: '同步数据 Sync Push',
+        delete_request_create: '申请删除 Delete Requested',
+        delete_request_approve: '批准删除 Delete Approved',
+        delete_request_reject: '拒绝删除 Delete Rejected',
+        clear: '一键清空 Data Cleared',
+        user_create: '新建账号 Account Created',
+        user_patch: '修改账号 Account Updated'
+      };
+      var CLEAR_LABELS = {
+        all: '全部业务数据 All Business Data',
+        warehouse: '仓库数据 Warehouse Data',
+        suit: '西装数据 Suit Data',
+        procurement: '采购数据 Procurement Data'
+      };
+      var ERROR_LABELS = {
+        invalid_credentials: '用户名或密码不正确。\nIncorrect username or password.',
+        username_taken: '这个用户名已经被用了，换一个。\nThat username is already taken.',
+        last_admin: '不能停用或降级最后一个管理员，至少要留一个管理员。\nYou cannot disable or demote the last admin — at least one admin must remain.',
+        cannot_change_self: '不能停用或降级你自己。\nYou cannot disable or demote yourself.',
+        not_pending: '这条申请已经处理过了。\nThis request has already been decided.',
+        invalid_request: '填写有问题，请检查后再试（密码最短 6 位）。\nSomething is invalid — please check the form (passwords need at least 6 characters).',
+        confirm_required: '需要确认后才能清空。\nConfirmation is required.'
+      };
+
+      var me = null;
+      var editingUserId = null;
+      var usersCache = [];
+
+      function $(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function errText(code) {
+        if (code && ERROR_LABELS[code]) return ERROR_LABELS[code];
+        return '出错了，请再试一次。' + (code ? '（' + code + '）' : '') + '\nSomething went wrong, please try again.' + (code ? ' (' + code + ')' : '');
+      }
+      function fmtTime(ms) {
+        if (!ms) return '';
+        try { return new Date(Number(ms)).toLocaleString('zh-CN', { hour12: false }); } catch (e) { return String(ms); }
+      }
+      function getToken() {
+        try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
+      }
+      function setToken(t) {
+        try {
+          if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY);
+        } catch (e) {}
+      }
+      function nextParam() {
+        try { return new URLSearchParams(window.location.search).get('next') || ''; } catch (e) { return ''; }
+      }
+
+      function apiFetch(path, opts) {
+        opts = opts || {};
+        var headers = {};
+        if (opts.headers) { for (var k in opts.headers) headers[k] = opts.headers[k]; }
+        var token = getToken();
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+        var init = { method: opts.method || 'GET', headers: headers };
+        if (opts.body !== undefined) {
+          headers['Content-Type'] = 'application/json';
+          init.body = typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body);
+        }
+        return fetch(API + path, init).then(function (res) {
+          return res.text().then(function (text) {
+            var data = null;
+            try { data = text ? JSON.parse(text) : null; } catch (e) {}
+            if (!res.ok) {
+              var err = new Error((data && data.error) || ('http_' + res.status));
+              err.code = (data && data.error) || '';
+              err.status = res.status;
+              throw err;
+            }
+            return data;
+          });
+        });
+      }
+
+      function showView(name) {
+        $('view-loading').classList.add('hidden');
+        $('view-login').classList.toggle('hidden', name !== 'login');
+        $('view-hub').classList.toggle('hidden', name !== 'hub');
+        $('view-admin').classList.toggle('hidden', name !== 'admin');
+      }
+      function showMsg(id, text, ok) {
+        var el = $(id);
+        el.textContent = text || '';
+        el.className = 'msg ' + (ok ? 'ok' : 'err') + (text ? '' : ' hidden');
+      }
+
+      /* ---------- SSO redirect via one-time code ---------- */
+      function redirectWithCode(next) {
+        return apiFetch('/api/auth/code', { method: 'POST', body: {} }).then(function (data) {
+          var url;
+          try {
+            url = new URL(next);
+            url.searchParams.set('code', data.code);
+          } catch (e) {
+            url = next + (next.indexOf('?') >= 0 ? '&' : '?') + 'code=' + encodeURIComponent(data.code);
+            window.location.href = url;
+            return;
+          }
+          window.location.href = url.toString();
+        });
+      }
+
+      /* ---------- Hub ---------- */
+      function renderHub() {
+        if (!me) return;
+        var perms = me.permissions || {};
+        var isAdmin = me.role === 'admin';
+        function has(site) { return isAdmin || !!(perms[site] && perms[site].view); }
+        var w = has('warehouse'), s = has('suit'), p = has('procurement');
+        $('card-warehouse').classList.toggle('hidden', !w);
+        $('card-suit').classList.toggle('hidden', !s);
+        $('card-procurement').classList.toggle('hidden', !p);
+        $('card-admin').classList.toggle('hidden', !isAdmin);
+        $('no-sites').classList.toggle('hidden', !!(w || s || p || isAdmin));
+        $('me-name').textContent = me.username || '';
+        $('me-meta').textContent =
+          (me.duty ? '职责 Duty：' + me.duty + '　·　' : '') +
+          (isAdmin ? '管理员 Admin' : '普通用户 Staff');
+        showMsg('hub-msg', '');
+        showView('hub');
+      }
+
+      function loadMe() {
+        return apiFetch('/api/auth/me').then(function (data) {
+          me = data.user;
+          return me;
+        });
+      }
+
+      /* ---------- Login ---------- */
+      $('login-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var btn = $('login-btn');
+        btn.disabled = true;
+        showMsg('login-msg', '');
+        var username = $('login-username').value.trim();
+        var password = $('login-password').value;
+        fetch(API + '/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: username, password: password })
+        }).then(function (res) {
+          return res.text().then(function (text) {
+            var data = null;
+            try { data = text ? JSON.parse(text) : null; } catch (e) {}
+            if (!res.ok) {
+              var err = new Error((data && data.error) || ('http_' + res.status));
+              err.code = (data && data.error) || '';
+              throw err;
+            }
+            return data;
+          });
+        }).then(function (data) {
+          setToken(data.token);
+          me = data.user;
+          var next = nextParam();
+          if (next) {
+            return redirectWithCode(next).catch(function (e) {
+              btn.disabled = false;
+              showMsg('login-msg', errText(e.code));
+            });
+          }
+          return loadMe().then(renderHub).catch(function () { renderHub(); });
+        }).catch(function (e) {
+          btn.disabled = false;
+          showMsg('login-msg', errText(e.code));
+        });
+      });
+
+      $('logout-btn').addEventListener('click', function () {
+        var done = function () { setToken(''); me = null; showView('login'); };
+        apiFetch('/api/auth/logout', { method: 'POST', body: {} }).then(done, done);
+      });
+
+      $('card-admin').addEventListener('click', function () { openAdmin(); });
+      $('back-hub-btn').addEventListener('click', function () { showView('hub'); window.scrollTo(0, 0); });
+
+      /* ---------- Permissions form ---------- */
+      function blankPerms() {
+        var o = {};
+        PERM_GROUPS.forEach(function (g) {
+          o[g.key] = {};
+          g.perms.forEach(function (pr) { o[g.key][pr[0]] = false; });
+        });
+        return o;
+      }
+      function presetForDuty(duty) {
+        var o = blankPerms();
+        function set(site, keys) { keys.forEach(function (k) { if (o[site] && k in o[site]) o[site][k] = true; }); }
+        if (duty === '文员') {
+          set('warehouse', ['view', 'add', 'edit', 'export']);
+          set('suit', ['view', 'create', 'edit', 'export']);
+          set('procurement', ['view']);
+        } else if (duty === '采购') {
+          set('procurement', ['view', 'create', 'edit', 'export']);
+          set('warehouse', ['view', 'check']);
+        } else if (duty === '老板' || duty === '程序员') {
+          set('warehouse', ['view']);
+          set('suit', ['view']);
+          set('procurement', ['view']);
+        }
+        return o;
+      }
+      function buildPermCheckboxes(container, prefix) {
+        container.innerHTML = '';
+        PERM_GROUPS.forEach(function (g) {
+          var box = document.createElement('div');
+          box.className = 'perm-group';
+          var title = document.createElement('div');
+          title.className = 'pg-title';
+          title.innerHTML = esc(g.zh) + '<span class="en">' + esc(g.en) + '</span>';
+          box.appendChild(title);
+          var items = document.createElement('div');
+          items.className = 'perm-items';
+          g.perms.forEach(function (pr) {
+            var lab = document.createElement('label');
+            var cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.id = prefix + '-' + g.key + '-' + pr[0];
+            cb.setAttribute('data-site', g.key);
+            cb.setAttribute('data-perm', pr[0]);
+            lab.appendChild(cb);
+            lab.appendChild(document.createTextNode(pr[1]));
+            items.appendChild(lab);
+          });
+          box.appendChild(items);
+          container.appendChild(box);
+        });
+      }
+      function readPerms(prefix) {
+        var o = blankPerms();
+        PERM_GROUPS.forEach(function (g) {
+          g.perms.forEach(function (pr) {
+            var cb = $(prefix + '-' + g.key + '-' + pr[0]);
+            o[g.key][pr[0]] = !!(cb && cb.checked);
+          });
+        });
+        return o;
+      }
+      function writePerms(prefix, perms) {
+        var o = blankPerms();
+        if (perms) {
+          PERM_GROUPS.forEach(function (g) {
+            if (perms[g.key]) g.perms.forEach(function (pr) {
+              if (typeof perms[g.key][pr[0]] === 'boolean') o[g.key][pr[0]] = perms[g.key][pr[0]];
+            });
+          });
+        }
+        PERM_GROUPS.forEach(function (g) {
+          g.perms.forEach(function (pr) {
+            var cb = $(prefix + '-' + g.key + '-' + pr[0]);
+            if (cb) cb.checked = !!o[g.key][pr[0]];
+          });
+        });
+      }
+      buildPermCheckboxes($('uf-perms'), 'ufp');
+
+      function dutySelectChanged() {
+        var v = $('uf-duty').value;
+        $('uf-duty-custom-wrap').classList.toggle('hidden', v !== '__custom__');
+        if (v && v !== '__custom__') writePerms('ufp', presetForDuty(v));
+      }
+      $('uf-duty').addEventListener('change', dutySelectChanged);
+      function currentDuty() {
+        var v = $('uf-duty').value;
+        if (v === '__custom__') return $('uf-duty-custom').value.trim();
+        return v;
+      }
+      function setDutyForm(duty) {
+        var known = ['文员', '采购', '程序员', '老板'];
+        if (!duty) { $('uf-duty').value = ''; $('uf-duty-custom').value = ''; }
+        else if (known.indexOf(duty) >= 0) { $('uf-duty').value = duty; $('uf-duty-custom').value = ''; }
+        else { $('uf-duty').value = '__custom__'; $('uf-duty-custom').value = duty; }
+        $('uf-duty-custom-wrap').classList.toggle('hidden', $('uf-duty').value !== '__custom__');
+      }
+
+      /* ---------- Users admin ---------- */
+      function openAdmin() {
+        showView('admin');
+        window.scrollTo(0, 0);
+        showMsg('admin-msg', '');
+        loadUsers();
+        loadRequests();
+        loadLog();
+      }
+
+      function loadUsers() {
+        $('users-list').innerHTML = '<p class="empty">正在加载… Loading…</p>';
+        apiFetch('/api/admin/users').then(function (data) {
+          usersCache = data.users || [];
+          renderUsers();
+        }).catch(function (e) {
+          $('users-list').innerHTML = '<p class="empty">' + esc(errText(e.code)) + '</p>';
+        });
+      }
+      function renderUsers() {
+        var wrap = $('users-list');
+        wrap.innerHTML = '';
+        if (!usersCache.length) { wrap.innerHTML = '<p class="empty">还没有账号。No accounts yet.</p>'; return; }
+        usersCache.forEach(function (u) {
+          var row = document.createElement('div');
+          row.className = 'list-row';
+          var main = document.createElement('span');
+          main.className = 'main';
+          main.textContent = u.username;
+          row.appendChild(main);
+          if (u.role === 'admin') {
+            var t = document.createElement('span'); t.className = 'tag admin'; t.textContent = '管理员 Admin'; row.appendChild(t);
+          } else {
+            var t2 = document.createElement('span'); t2.className = 'tag'; t2.textContent = '普通用户 Staff'; row.appendChild(t2);
+          }
+          if (u.duty) {
+            var td = document.createElement('span'); td.className = 'tag'; td.textContent = '职责：' + u.duty; row.appendChild(td);
+          }
+          if (u.disabled) {
+            var to = document.createElement('span'); to.className = 'tag off'; to.textContent = '已停用 Disabled'; row.appendChild(to);
+          }
+          var sp = document.createElement('span'); sp.className = 'spacer'; row.appendChild(sp);
+          var btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'btn ghost small'; btn.textContent = '编辑 Edit';
+          btn.addEventListener('click', function () { startEditUser(u); });
+          row.appendChild(btn);
+          wrap.appendChild(row);
+        });
+      }
+
+      function resetUserForm() {
+        editingUserId = null;
+        $('user-form-title').innerHTML = '新建账号<span class="en">New Account</span>';
+        $('uf-username').value = '';
+        $('uf-username').disabled = false;
+        $('uf-password').value = '';
+        $('uf-password').required = true;
+        $('uf-password').placeholder = '';
+        $('uf-role').value = 'staff';
+        setDutyForm('');
+        writePerms('ufp', blankPerms());
+        $('uf-disabled').checked = false;
+        $('uf-disabled-wrap').classList.add('hidden');
+        $('uf-submit').textContent = '创建账号 Create Account';
+        $('uf-cancel').classList.add('hidden');
+      }
+      function startEditUser(u) {
+        editingUserId = u.id;
+        $('user-form-title').innerHTML = '编辑账号<span class="en">Edit Account</span>';
+        $('uf-username').value = u.username || '';
+        $('uf-username').disabled = true;
+        $('uf-password').value = '';
+        $('uf-password').required = false;
+        $('uf-password').placeholder = '不改密码就留空 Leave blank to keep the password';
+        $('uf-role').value = u.role === 'admin' ? 'admin' : 'staff';
+        setDutyForm(u.duty || '');
+        writePerms('ufp', u.permissions);
+        $('uf-disabled').checked = !!u.disabled;
+        $('uf-disabled-wrap').classList.remove('hidden');
+        $('uf-submit').textContent = '保存修改 Save Changes';
+        $('uf-cancel').classList.remove('hidden');
+        $('user-form-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      $('uf-cancel').addEventListener('click', function () { resetUserForm(); showMsg('admin-msg', ''); });
+
+      $('user-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        showMsg('admin-msg', '');
+        var password = $('uf-password').value;
+        if (!editingUserId) {
+          if (!password || password.length < 6) {
+            showMsg('admin-msg', '密码最短 6 位。\nPassword must be at least 6 characters.');
+            return;
+          }
+        } else if (password && password.length < 6) {
+          showMsg('admin-msg', '新密码最短 6 位。\nNew password must be at least 6 characters.');
+          return;
+        }
+        var duty = currentDuty();
+        var perms = readPerms('ufp');
+        var role = $('uf-role').value;
+        var btn = $('uf-submit');
+        btn.disabled = true;
+        var done = function () { btn.disabled = false; };
+        if (!editingUserId) {
+          apiFetch('/api/admin/users', {
+            method: 'POST',
+            body: { username: $('uf-username').value.trim(), password: password, role: role, duty: duty, permissions: perms }
+          }).then(function () {
+            done();
+            showMsg('admin-msg', '账号已创建。\nAccount created.', true);
+            resetUserForm();
+            loadUsers();
+          }).catch(function (e) { done(); showMsg('admin-msg', errText(e.code)); });
+        } else {
+          var body = { role: role, duty: duty, permissions: perms, disabled: !!$('uf-disabled').checked };
+          if (password) body.password = password;
+          apiFetch('/api/admin/users/' + encodeURIComponent(editingUserId), { method: 'PATCH', body: body })
+          .then(function () {
+            done();
+            showMsg('admin-msg', '账号已保存。\nAccount saved.', true);
+            resetUserForm();
+            loadUsers();
+            loadMe().then(renderHubKeep).catch(function () {});
+          }).catch(function (e) { done(); showMsg('admin-msg', errText(e.code)); });
+        }
+      });
+      function renderHubKeep() { /* refresh me without leaving admin view */ }
+
+      /* ---------- Delete requests ---------- */
+      function loadRequests() {
+        $('req-list').innerHTML = '<p class="empty">正在加载… Loading…</p>';
+        apiFetch('/api/admin/delete-requests').then(function (data) {
+          renderRequests(data.requests || []);
+        }).catch(function (e) {
+          $('req-list').innerHTML = '<p class="empty">' + esc(errText(e.code)) + '</p>';
+        });
+      }
+      function renderRequests(list) {
+        var wrap = $('req-list');
+        wrap.innerHTML = '';
+        if (!list.length) { wrap.innerHTML = '<p class="empty">没有删除申请。No delete requests.</p>'; return; }
+        list.forEach(function (r) {
+          var row = document.createElement('div');
+          row.className = 'list-row';
+          var info = document.createElement('div');
+          var tableLabel = TABLE_LABELS[r.table_name] || r.table_name || '';
+          info.innerHTML =
+            '<span class="main">' + esc(tableLabel) + '</span>' +
+            '<div class="meta">记录 Record：' + esc(r.row_id || '') + '<br />' +
+            '申请人 Requested by：' + esc(r.requested_by_name || r.requested_by || '') +
+            (r.reason ? '<br />原因 Reason：' + esc(r.reason) : '') +
+            '<br />' + esc(fmtTime(r.created_at)) + '</div>';
+          row.appendChild(info);
+          var sp = document.createElement('span'); sp.className = 'spacer'; row.appendChild(sp);
+          if (r.status === 'pending') {
+            var tag = document.createElement('span'); tag.className = 'tag pending'; tag.textContent = '待批准 Pending'; row.appendChild(tag);
+            var okBtn = document.createElement('button');
+            okBtn.type = 'button'; okBtn.className = 'btn small'; okBtn.textContent = '批准删除 Approve';
+            okBtn.addEventListener('click', function () { decideRequest(r.id, 'approve', okBtn); });
+            row.appendChild(okBtn);
+            var noBtn = document.createElement('button');
+            noBtn.type = 'button'; noBtn.className = 'btn ghost small'; noBtn.textContent = '拒绝 Reject';
+            noBtn.addEventListener('click', function () { decideRequest(r.id, 'reject', noBtn); });
+            row.appendChild(noBtn);
+          } else {
+            var tag2 = document.createElement('span');
+            tag2.className = 'tag' + (r.status === 'approved' ? '' : ' off');
+            tag2.textContent = r.status === 'approved' ? '已批准 Approved' : '已拒绝 Rejected';
+            row.appendChild(tag2);
+          }
+          wrap.appendChild(row);
+        });
+      }
+      function decideRequest(id, action, btn) {
+        btn.disabled = true;
+        showMsg('admin-msg', '');
+        apiFetch('/api/admin/delete-requests/' + encodeURIComponent(id) + '/' + action, { method: 'POST', body: {} })
+        .then(function () {
+          showMsg('admin-msg', action === 'approve' ? '已批准，这条数据已删除。\nApproved — the record has been deleted.' : '已拒绝这条删除申请。\nDelete request rejected.', true);
+          loadRequests();
+        }).catch(function (e) { btn.disabled = false; showMsg('admin-msg', errText(e.code)); });
+      }
+      $('req-refresh').addEventListener('click', loadRequests);
+
+      /* ---------- Clear data (two in-page confirmations) ---------- */
+      var modalState = null;
+      function openModal(title, textHtml, okLabel, onOk) {
+        $('modal-title').textContent = title;
+        $('modal-text').innerHTML = textHtml;
+        $('modal-ok').textContent = okLabel;
+        modalState = onOk;
+        $('modal-overlay').classList.remove('hidden');
+      }
+      function closeModal() { modalState = null; $('modal-overlay').classList.add('hidden'); }
+      $('modal-cancel').addEventListener('click', closeModal);
+      $('modal-overlay').addEventListener('click', function (ev) { if (ev.target === $('modal-overlay')) closeModal(); });
+      $('modal-ok').addEventListener('click', function () {
+        var fn = modalState;
+        closeModal();
+        if (fn) fn();
+      });
+
+      function startClear(scope) {
+        var label = CLEAR_LABELS[scope];
+        openModal(
+          '确认清空 Confirm',
+          '要清空「' + esc(label) + '」吗？只清业务数据，账号不会被清空。<span class="en-line">Clear “' + esc(label) + '”? Business data only — accounts are never cleared.</span>',
+          '下一步 Next',
+          function () {
+            openModal(
+              '最后确认 Final Confirmation',
+              '确定清空吗？所有设备上的数据都会同步删除，清掉的数据找不回来。<span class="en-line">Are you sure? This data will be deleted on all devices and cannot be recovered.</span>',
+              '确定清空 Clear It',
+              function () { doClear(scope, label); }
+            );
+          }
+        );
+      }
+      function doClear(scope, label) {
+        showMsg('admin-msg', '');
+        apiFetch('/api/admin/clear', { method: 'POST', body: { scope: scope, confirm: true } })
+        .then(function (data) {
+          var parts = [];
+          if (data && data.cleared) {
+            for (var k in data.cleared) parts.push((TABLE_LABELS[k] || k) + '：' + data.cleared[k]);
+          }
+          showMsg('admin-msg', '已清空「' + label + '」。' + (parts.length ? '\n' + parts.join('\n') : '') + '\nCleared.', true);
+          loadLog();
+        }).catch(function (e) { showMsg('admin-msg', errText(e.code)); });
+      }
+      var clearBtns = document.querySelectorAll('[data-clear]');
+      for (var ci = 0; ci < clearBtns.length; ci++) {
+        clearBtns[ci].addEventListener('click', function () { startClear(this.getAttribute('data-clear')); });
+      }
+
+      /* ---------- Audit log ---------- */
+      function loadLog() {
+        $('log-list').innerHTML = '<p class="empty">正在加载… Loading…</p>';
+        apiFetch('/api/admin/audit-log?limit=100&offset=0').then(function (data) {
+          renderLog(data.entries || []);
+        }).catch(function (e) {
+          $('log-list').innerHTML = '<p class="empty">' + esc(errText(e.code)) + '</p>';
+        });
+      }
+      function renderLog(entries) {
+        var wrap = $('log-list');
+        wrap.innerHTML = '';
+        if (!entries.length) { wrap.innerHTML = '<p class="empty">还没有操作记录。No audit entries yet.</p>'; return; }
+        entries.forEach(function (en) {
+          var row = document.createElement('div');
+          row.className = 'log-row';
+          var action = ACTION_LABELS[en.action] || en.action || '';
+          var detail = [en.table_name ? (TABLE_LABELS[en.table_name] || en.table_name) : '', en.detail || '', en.row_id || '']
+            .filter(function (x) { return !!x; }).join(' · ');
+          row.innerHTML =
+            '<span class="who">' + esc(en.username || '') + '</span>　' + esc(action) +
+            (detail ? '<br />' + esc(detail) : '') +
+            '<br /><span class="when">' + esc(fmtTime(en.created_at)) + '</span>';
+          wrap.appendChild(row);
+        });
+      }
+      $('log-refresh').addEventListener('click', loadLog);
+
+      /* ---------- Backup ---------- */
+      $('backup-btn').addEventListener('click', function () {
+        var btn = $('backup-btn');
+        btn.disabled = true;
+        showMsg('admin-msg', '');
+        var token = getToken();
+        fetch(API + '/api/admin/backup', { headers: token ? { 'Authorization': 'Bearer ' + token } : {} })
+        .then(function (res) {
+          if (!res.ok) throw new Error('http_' + res.status);
+          return res.blob();
+        }).then(function (blob) {
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          var d = new Date();
+          var stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          a.href = url;
+          a.download = 'zptb-backup-' + stamp + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          btn.disabled = false;
+          showMsg('admin-msg', '备份已下载。\nBackup downloaded.', true);
+        }).catch(function () {
+          btn.disabled = false;
+          showMsg('admin-msg', errText(''));
+        });
+      });
+
+      /* ---------- Boot ---------- */
+      resetUserForm();
+      (function boot() {
+        var token = getToken();
+        if (!token) { showView('login'); return; }
+        loadMe().then(function () {
+          var next = nextParam();
+          if (next) {
+            redirectWithCode(next).catch(function () { renderHub(); });
+          } else {
+            renderHub();
+          }
+        }).catch(function () {
+          setToken('');
+          showView('login');
+        });
+      })();
+    </script>
   </body>
 </html>
