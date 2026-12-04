@@ -325,7 +325,7 @@
         line-height: 1.5;
       }
       .field label .en { font-weight: 500; color: var(--ink-soft); font-size: 12.5px; margin-left: 5px; }
-      .field input[type="text"], .field input[type="password"], .field select {
+      .field input[type="text"], .field input[type="password"], .field input[type="number"], .field select {
         width: 100%;
         min-height: 56px;
         padding: 14px 16px;
@@ -671,6 +671,7 @@
             <button type="button" class="btn accounts-entry-btn" id="open-clear-btn"><span class="entry-label">一键清空<span class="en">Clear Data</span></span><span class="arrow" aria-hidden="true">→</span></button>
             <button type="button" class="btn accounts-entry-btn" id="open-log-btn"><span class="entry-label">操作记录<span class="en">Audit Log</span></span><span class="arrow" aria-hidden="true">→</span></button>
             <button type="button" class="btn accounts-entry-btn" id="open-backup-btn"><span class="entry-label">备份下载<span class="en">Backup</span></span><span class="arrow" aria-hidden="true">→</span></button>
+            <button type="button" class="btn accounts-entry-btn" id="open-lowstock-btn"><span class="entry-label">低库存设置<span class="en">Low Stock Settings</span></span><span class="arrow" aria-hidden="true">→</span></button>
           </div>
         </div><!-- /admin-main -->
 
@@ -798,6 +799,32 @@
             </div>
           </div>
         </div>
+
+        <!-- Low stock settings sub-page -->
+        <div id="admin-lowstock" class="hidden">
+          <div class="accounts-topbar">
+            <button type="button" class="btn ghost back-to-admin">← 返回管理页 Back to Admin</button>
+            <span class="who">低库存设置<span class="en">Low Stock Settings</span></span>
+          </div>
+          <div class="panel">
+            <h2>低库存设置<span class="en">Low Stock Settings</span></h2>
+            <p class="desc">货物数量少于或等于默认低库存值时，会给下面勾选的人发铃铛通知。单件货在入库或采购单上单独设了低库存值的，按那件货自己的值算。<br />When an item's quantity drops to or below the default threshold, the people ticked below get a bell notification. Items with their own threshold set at stock-in or on a purchase order use that value instead.</p>
+            <div id="lowstock-msg" class="msg hidden" role="alert"></div>
+            <form id="lowstock-form" autocomplete="off">
+              <div class="field">
+                <label for="ls-threshold">默认低库存值<span class="en">Default Low Stock Threshold</span></label>
+                <input type="number" id="ls-threshold" min="0" step="1" inputmode="numeric" value="10" />
+              </div>
+              <div class="field">
+                <label>通知人<span class="en">Notify</span></label>
+                <div id="ls-recipients"><p class="empty">正在加载… Loading…</p></div>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn" id="ls-save">保存 Save</button>
+              </div>
+            </form>
+          </div>
+        </div>
       </section>
     </main>
 
@@ -864,7 +891,9 @@
         cannot_change_self: '不能停用或降级你自己。\nYou cannot disable or demote yourself.',
         not_pending: '这条申请已经处理过了。\nThis request has already been decided.',
         invalid_request: '填写有问题，请检查后再试（密码最短 6 位）。\nSomething is invalid — please check the form (passwords need at least 6 characters).',
-        confirm_required: '需要确认后才能清空。\nConfirmation is required.'
+        confirm_required: '需要确认后才能清空。\nConfirmation is required.',
+        forbidden: '只有管理员能修改低库存设置。\nOnly admins can change the low stock settings.',
+        admin_required: '只有管理员能修改低库存设置。\nOnly admins can change the low stock settings.'
       };
 
       var me = null;
@@ -1143,6 +1172,7 @@
         }
         var targets = {
           'warehouse-check-domestic': 'https://zptb-warehouse.1316668677.workers.dev/#check-domestic',
+          'warehouse-lookup': 'https://zptb-warehouse.1316668677.workers.dev/#lookup',
           'warehouse': 'https://zptb-warehouse.1316668677.workers.dev/',
           'suit': 'https://zptb-suit.1316668677.workers.dev/',
           'procurement': 'https://zptb-cai-gou.1316668677.workers.dev/'
@@ -1263,6 +1293,7 @@
       $('open-clear-btn').addEventListener('click', function () { openAdminSub('admin-clear'); });
       $('open-log-btn').addEventListener('click', function () { openLogPage(); });
       $('open-backup-btn').addEventListener('click', function () { openAdminSub('admin-backup'); });
+      $('open-lowstock-btn').addEventListener('click', function () { openLowStock(); });
       var backBtns = document.querySelectorAll('.back-to-admin');
       for (var bi = 0; bi < backBtns.length; bi++) {
         backBtns[bi].addEventListener('click', function () { showAdminMain(); showMsg('admin-msg', ''); window.scrollTo(0, 0); });
@@ -1368,7 +1399,7 @@
       }
 
       /* ---------- Users admin ---------- */
-      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-delete', 'admin-clear', 'admin-log', 'admin-backup'];
+      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-delete', 'admin-clear', 'admin-log', 'admin-backup', 'admin-lowstock'];
       function showAdminMain() {
         var main = $('admin-main');
         if (main) main.classList.remove('hidden');
@@ -1384,6 +1415,7 @@
       function openAccounts() { openAdminSub('admin-accounts'); loadUsers(); }
       function openDeleteRequests() { openAdminSub('admin-delete'); loadRequests(); }
       function openLogPage() { openAdminSub('admin-log'); loadLog(); }
+      function openLowStock() { openAdminSub('admin-lowstock'); loadLowStock(); }
       function openAdmin() {
         showAdminMain();
         showView('admin');
@@ -1681,6 +1713,79 @@
       }
       $('log-refresh').addEventListener('click', loadLog);
       $('log-more').addEventListener('click', function () { fetchLogPage(true); });
+
+      /* ---------- Low stock settings ---------- */
+      function loadLowStock() {
+        showMsg('lowstock-msg', '');
+        $('ls-recipients').innerHTML = '<p class="empty">正在加载… Loading…</p>';
+        var settingsReq = apiFetch('/api/settings').catch(function () { return null; });
+        var usersReq = apiFetch('/api/users').then(function (data) {
+          return (data && (data.users || data)) || [];
+        });
+        Promise.all([settingsReq, usersReq]).then(function (res) {
+          var settings = res[0] || {};
+          var users = res[1] || [];
+          var threshold = settings.low_stock_threshold;
+          if (threshold == null || threshold === '' || isNaN(Number(threshold))) threshold = 10;
+          $('ls-threshold').value = String(Number(threshold));
+          var saved = settings.low_stock_recipients;
+          var hasSaved = Array.isArray(saved);
+          var savedSet = {};
+          if (hasSaved) saved.forEach(function (id) { savedSet[String(id)] = true; });
+          renderLowStockRecipients(users, hasSaved, savedSet);
+        }).catch(function (e) {
+          $('ls-recipients').innerHTML = '<p class="empty">' + esc(errText(e.code)) + '</p>';
+        });
+      }
+      function renderLowStockRecipients(users, hasSaved, savedSet) {
+        var wrap = $('ls-recipients');
+        wrap.innerHTML = '';
+        var list = (users || []).filter(function (u) { return u && !u.disabled; });
+        if (!list.length) { wrap.innerHTML = '<p class="empty">还没有账号。No accounts yet.</p>'; return; }
+        var items = document.createElement('div');
+        items.className = 'perm-items';
+        list.forEach(function (u) {
+          var lab = document.createElement('label');
+          var cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'ls-recipient';
+          cb.value = String(u.id);
+          cb._uid = u.id;
+          if (hasSaved) cb.checked = !!savedSet[String(u.id)];
+          else cb.checked = (u.duty === '老板' || u.duty === '采购');
+          lab.appendChild(cb);
+          lab.appendChild(document.createTextNode((u.username || '') + (u.duty ? '（' + u.duty + '）' : '')));
+          items.appendChild(lab);
+        });
+        wrap.appendChild(items);
+      }
+      $('lowstock-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        showMsg('lowstock-msg', '');
+        var raw = $('ls-threshold').value;
+        var threshold = Number(raw);
+        if (raw === '' || isNaN(threshold) || threshold < 0 || Math.floor(threshold) !== threshold) {
+          showMsg('lowstock-msg', '低库存值要填一个 0 或更大的整数。\nThe threshold must be a whole number of 0 or more.');
+          return;
+        }
+        var recipients = [];
+        var boxes = document.querySelectorAll('.ls-recipient');
+        for (var i = 0; i < boxes.length; i++) {
+          if (boxes[i].checked) recipients.push(boxes[i]._uid !== undefined ? boxes[i]._uid : boxes[i].value);
+        }
+        var btn = $('ls-save');
+        btn.disabled = true;
+        apiFetch('/api/settings', {
+          method: 'POST',
+          body: { low_stock_threshold: threshold, low_stock_recipients: recipients }
+        }).then(function () {
+          btn.disabled = false;
+          showMsg('lowstock-msg', '低库存设置已保存。\nLow stock settings saved.', true);
+        }).catch(function (e) {
+          btn.disabled = false;
+          showMsg('lowstock-msg', errText(e.code));
+        });
+      });
 
       /* ---------- Backup ---------- */
       $('backup-btn').addEventListener('click', function () {
