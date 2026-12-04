@@ -646,8 +646,8 @@
             </span>
             <h2>用户管理<span class="en">User Management</span></h2>
             <p>
-              建账号、改权限、批删除申请、看操作记录、清空数据、下载备份。
-              <span class="en-line">Create accounts, set permissions, approve delete requests, view the audit log, clear data, and download backups.</span>
+              建账号、改权限、批修改和删除申请、看操作记录、清空数据、下载备份。
+              <span class="en-line">Create accounts, set permissions, approve edit and delete requests, view the audit log, clear data, and download backups.</span>
             </p>
             <span class="go">进入管理 Admin <span class="arrow" aria-hidden="true">→</span></span>
           </button>
@@ -667,6 +667,7 @@
         <div id="admin-main">
           <div class="admin-menu">
             <button type="button" class="btn accounts-entry-btn" id="open-accounts-btn"><span class="entry-label">账号管理<span class="en">Account Management</span></span><span class="arrow" aria-hidden="true">→</span></button>
+            <button type="button" class="btn accounts-entry-btn" id="open-edit-btn"><span class="entry-label">修改审批<span class="en">Edit Requests</span></span><span class="arrow" aria-hidden="true">→</span></button>
             <button type="button" class="btn accounts-entry-btn" id="open-delete-btn"><span class="entry-label">删除审批<span class="en">Delete Requests</span></span><span class="arrow" aria-hidden="true">→</span></button>
             <button type="button" class="btn accounts-entry-btn" id="open-clear-btn"><span class="entry-label">一键清空<span class="en">Clear Data</span></span><span class="arrow" aria-hidden="true">→</span></button>
             <button type="button" class="btn accounts-entry-btn" id="open-log-btn"><span class="entry-label">操作记录<span class="en">Audit Log</span></span><span class="arrow" aria-hidden="true">→</span></button>
@@ -731,6 +732,22 @@
               <button type="button" class="btn ghost hidden" id="uf-cancel">取消编辑 Cancel</button>
             </div>
           </form>
+          </div>
+        </div>
+
+        <!-- Edit requests sub-page -->
+        <div id="admin-edit" class="hidden">
+          <div class="accounts-topbar">
+            <button type="button" class="btn ghost back-to-admin">← 返回管理页 Back to Admin</button>
+            <span class="who">修改审批<span class="en">Edit Requests</span></span>
+          </div>
+          <div class="panel" id="panel-edit-requests">
+            <h2>修改申请<span class="en">Edit Requests</span></h2>
+            <p class="desc">仓储系统里申请修改货物数据（数量、颜色、码数、备注等）的，都在这里批准。批准后修改才会生效并同步到所有设备；拒绝则不改动原数据。<br />Requests to change warehouse item data (quantity, colour, size, remark and so on) are approved here. The change only takes effect — and syncs to all devices — after approval; rejecting leaves the original data untouched.</p>
+            <div id="edit-req-list"><p class="empty">正在加载… Loading…</p></div>
+            <div class="btn-row">
+              <button type="button" class="btn ghost small" id="edit-req-refresh">刷新 Refresh</button>
+            </div>
           </div>
         </div>
 
@@ -874,6 +891,9 @@
         delete_request_create: '申请删除 Delete Requested',
         delete_request_approve: '批准删除 Delete Approved',
         delete_request_reject: '拒绝删除 Delete Rejected',
+        edit_request_create: '申请修改 Edit Requested',
+        edit_request_approve: '批准修改 Edit Approved',
+        edit_request_reject: '拒绝修改 Edit Rejected',
         clear: '一键清空 Data Cleared',
         user_create: '新建账号 Account Created',
         user_patch: '修改账号 Account Updated'
@@ -1158,6 +1178,7 @@
         var link = n.link || '';
         if (!link) {
           if (n.type === 'delete_request') link = 'admin-delete-requests';
+          else if (n.type === 'edit_request') link = 'admin-edit-requests';
           else if (n.type === 'po_new') link = 'warehouse-check-domestic';
         }
         if (link === 'admin-delete-requests') {
@@ -1166,6 +1187,16 @@
           openDeleteRequests();
           setTimeout(function () {
             var el = $('panel-delete-requests');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 80);
+          return;
+        }
+        if (link === 'admin-edit-requests') {
+          if (!me || me.role !== 'admin') { showDenyMsg(); return; }
+          openAdmin();
+          openEditRequests();
+          setTimeout(function () {
+            var el = $('panel-edit-requests');
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }, 80);
           return;
@@ -1289,6 +1320,7 @@
       });
       $('back-hub-btn').addEventListener('click', function () { showAdminMain(); showView('hub'); window.scrollTo(0, 0); });
       $('open-accounts-btn').addEventListener('click', function () { openAccounts(); });
+      $('open-edit-btn').addEventListener('click', function () { openEditRequests(); });
       $('open-delete-btn').addEventListener('click', function () { openDeleteRequests(); });
       $('open-clear-btn').addEventListener('click', function () { openAdminSub('admin-clear'); });
       $('open-log-btn').addEventListener('click', function () { openLogPage(); });
@@ -1399,7 +1431,7 @@
       }
 
       /* ---------- Users admin ---------- */
-      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-delete', 'admin-clear', 'admin-log', 'admin-backup', 'admin-lowstock'];
+      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-backup', 'admin-lowstock'];
       function showAdminMain() {
         var main = $('admin-main');
         if (main) main.classList.remove('hidden');
@@ -1413,6 +1445,7 @@
         window.scrollTo(0, 0);
       }
       function openAccounts() { openAdminSub('admin-accounts'); loadUsers(); }
+      function openEditRequests() { openAdminSub('admin-edit'); loadEditRequests(); }
       function openDeleteRequests() { openAdminSub('admin-delete'); loadRequests(); }
       function openLogPage() { openAdminSub('admin-log'); loadLog(); }
       function openLowStock() { openAdminSub('admin-lowstock'); loadLowStock(); }
@@ -1555,6 +1588,81 @@
         }
       });
       function renderHubKeep() { /* refresh me without leaving admin view */ }
+
+      /* ---------- Edit requests ---------- */
+      var EDIT_FIELD_LABELS = {
+        value: '数量 Quantity',
+        color: '颜色 Colour',
+        size: '码数 / 规格 Size / Spec',
+        composition: '成分 Composition',
+        remark: '备注 Remark'
+      };
+      function editValText(v) {
+        if (v === null || v === undefined || v === '') return '—';
+        return String(v);
+      }
+      function loadEditRequests() {
+        $('edit-req-list').innerHTML = '<p class="empty">正在加载… Loading…</p>';
+        apiFetch('/api/edit-requests').then(function (data) {
+          renderEditRequests((data && data.requests) || []);
+        }).catch(function (e) {
+          $('edit-req-list').innerHTML = '<p class="empty">' + esc(errText(e.code)) + '</p>';
+        });
+      }
+      function renderEditRequests(list) {
+        var wrap = $('edit-req-list');
+        wrap.innerHTML = '';
+        if (!list.length) { wrap.innerHTML = '<p class="empty">没有修改申请。No edit requests.</p>'; return; }
+        list.forEach(function (r) {
+          var row = document.createElement('div');
+          row.className = 'list-row';
+          var info = document.createElement('div');
+          var oldV = (r.old_values && typeof r.old_values === 'object') ? r.old_values : {};
+          var newV = (r.new_values && typeof r.new_values === 'object') ? r.new_values : {};
+          var diffLines = [];
+          Object.keys(newV).forEach(function (key) {
+            var label = EDIT_FIELD_LABELS[key] || key;
+            diffLines.push(esc(label) + '：' + esc(editValText(oldV[key])) + ' → ' + esc(editValText(newV[key])));
+          });
+          info.innerHTML =
+            '<span class="main">货号 Code：' + esc(r.code || '') + '</span>' +
+            '<div class="meta">' +
+            (diffLines.length ? diffLines.join('<br />') + '<br />' : '') +
+            '申请人 Requested by：' + esc(r.requested_by_name || r.requested_by || '') +
+            (r.reason ? '<br />原因 Reason：' + esc(r.reason) : '') +
+            '<br />' + esc(fmtTime(r.created_at)) + '</div>';
+          row.appendChild(info);
+          var sp = document.createElement('span'); sp.className = 'spacer'; row.appendChild(sp);
+          if (r.status === 'pending') {
+            var tag = document.createElement('span'); tag.className = 'tag pending'; tag.textContent = '待批准 Pending'; row.appendChild(tag);
+            var okBtn = document.createElement('button');
+            okBtn.type = 'button'; okBtn.className = 'btn small'; okBtn.textContent = '批准修改 Approve';
+            okBtn.addEventListener('click', function () { decideEditRequest(r.id, 'approve', okBtn); });
+            row.appendChild(okBtn);
+            var noBtn = document.createElement('button');
+            noBtn.type = 'button'; noBtn.className = 'btn ghost small'; noBtn.textContent = '拒绝 Reject';
+            noBtn.addEventListener('click', function () { decideEditRequest(r.id, 'reject', noBtn); });
+            row.appendChild(noBtn);
+          } else {
+            var tag2 = document.createElement('span');
+            tag2.className = 'tag' + (r.status === 'approved' ? '' : ' off');
+            tag2.textContent = r.status === 'approved' ? '已批准 Approved' : '已拒绝 Rejected';
+            row.appendChild(tag2);
+          }
+          wrap.appendChild(row);
+        });
+      }
+      function decideEditRequest(id, action, btn) {
+        btn.disabled = true;
+        showMsg('admin-msg', '');
+        apiFetch('/api/edit-requests/' + encodeURIComponent(id) + '/' + action, { method: 'POST', body: {} })
+        .then(function () {
+          showMsg('admin-msg', action === 'approve' ? '已批准，货物数据已按申请修改。\nApproved — the item data has been updated.' : '已拒绝这条修改申请，原数据不变。\nEdit request rejected — the original data is unchanged.', true);
+          loadEditRequests();
+          fetchNotifications();
+        }).catch(function (e) { btn.disabled = false; showMsg('admin-msg', errText(e.code)); });
+      }
+      $('edit-req-refresh').addEventListener('click', loadEditRequests);
 
       /* ---------- Delete requests ---------- */
       function loadRequests() {
