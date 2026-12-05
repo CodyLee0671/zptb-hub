@@ -485,7 +485,7 @@
         line-height: 1.5;
       }
       .field label .en { font-weight: 500; color: var(--ink2); font-size: 12px; margin-left: 5px; }
-      .field input[type="text"], .field input[type="password"], .field input[type="number"], .field select {
+      .field input[type="text"], .field input[type="password"], .field input[type="number"], .field input[type="date"], .field select {
         width: 100%;
         min-height: 3rem;
         padding: 10px 14px;
@@ -683,6 +683,75 @@
       .user-row:hover, .user-row:focus-visible { border-color: var(--line); background: var(--surface2); outline: none; }
 
       .danger-zone .btn { flex: 1 1 200px; }
+
+      /* ---------- Learning settings ---------- */
+      /* iOS gives input[type=date] an intrinsic width wider than its box;
+         same fix as the other sites so the deadline never overflows. */
+      input[type="date"] { max-width: 100%; min-width: 0; -webkit-appearance: none; appearance: none; }
+      input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+      input[type="date"]::-webkit-calendar-picker-indicator { margin-left: 4px; }
+      .learn-only { max-width: 640px; margin: 8px auto 0; text-align: left; }
+      .learn-only .btn-row .btn { flex: 1 1 200px; }
+      .learn-user {
+        border: 1px solid var(--line-soft);
+        border-radius: var(--radius);
+        background: var(--surface2);
+        padding: 18px;
+        margin-bottom: 16px;
+      }
+      .learn-user:last-child { margin-bottom: 4px; }
+      .learn-user-head {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+        margin-bottom: 12px; line-height: 1.55;
+      }
+      .learn-user-head .main { font-size: 16px; font-weight: 800; word-break: break-all; }
+      .learn-user-head .meta { font-size: 13.5px; color: var(--ink2); word-break: break-word; }
+      .learn-user-head .spacer { flex: 1; }
+      .learn-access { font-weight: 700; }
+      .learn-course {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 210px);
+        align-items: center; gap: 8px 16px;
+        border-top: 1px solid var(--line-soft);
+        padding: 10px 0;
+      }
+      .learn-course .checkline { min-width: 0; line-height: 1.5; }
+      .learn-course .course-name { min-width: 0; word-break: break-word; }
+      .learn-course .course-name .en { color: var(--ink2); font-size: 13px; margin-left: 6px; }
+      .learn-deadline { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .learn-deadline label { font-size: 12.5px; font-weight: 600; color: var(--ink2); white-space: nowrap; }
+      .learn-deadline input[type="date"] {
+        flex: 1 1 auto; width: 100%; min-width: 0; max-width: 100%;
+        min-height: 2.65rem; padding: 7px 10px;
+        font: inherit; font-size: 14.5px; line-height: 1.5;
+        color: var(--ink); background: var(--surface);
+        border: 1px solid var(--line); border-radius: 9px;
+      }
+      .learn-deadline input[type="date"]:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--focus-ring); }
+      .learn-deadline input[type="date"]:disabled { opacity: .45; }
+      @media (max-width: 640px) {
+        .learn-course { grid-template-columns: minmax(0, 1fr); }
+        .learn-deadline { padding-left: 29px; }
+      }
+      .learn-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+      .learn-table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 13.5px; line-height: 1.55; }
+      .learn-table th, .learn-table td {
+        border-bottom: 1px solid var(--line-soft);
+        padding: 9px 10px; text-align: left; vertical-align: top;
+        word-break: break-word; overflow-wrap: anywhere;
+      }
+      .learn-table th { background: var(--chip); color: var(--ink2); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+      .learn-table .cert-no { font-variant-numeric: tabular-nums; word-break: break-all; }
+      .cert-search { display: flex; flex-wrap: wrap; gap: 10px; }
+      .cert-search input[type="text"] {
+        flex: 1 1 220px; min-width: 0; min-height: 3rem; padding: 10px 14px;
+        font: inherit; font-size: 15px; line-height: 1.55;
+        color: var(--ink); background: var(--surface);
+        border: 1px solid var(--line); border-radius: 9px;
+      }
+      .cert-search input[type="text"]:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--focus-ring); }
+      .cert-result { margin-top: 16px; }
+      .cert-result .meta { font-size: 14px; color: var(--ink2); line-height: 1.8; word-break: break-word; }
 
       /* ---------- Accounts entry & sub-page ---------- */
       .accounts-entry-btn {
@@ -1031,13 +1100,22 @@
             </span>
             <h2>设置<span class="en">Settings</span></h2>
             <p>
-              建账号、改权限、管尺码 / 款式 / 颜色、批修改和删除申请、看操作记录、清空数据、下载备份。
-              <span class="en-line">Create accounts, set permissions, manage sizes / styles / colours, approve edit and delete requests, view the audit log, clear data, and download backups.</span>
+              建账号、改权限、学习网站设置、管尺码 / 款式 / 颜色、批修改和删除申请、看操作记录、清空数据、下载备份。
+              <span class="en-line">Create accounts, set permissions, learning settings, manage sizes / styles / colours, approve edit and delete requests, view the audit log, clear data, and download backups.</span>
             </p>
             <span class="go">进入设置 Settings <span class="arrow" aria-hidden="true">→</span></span>
           </button>
         </div>
         <p id="no-sites" class="empty hidden">你暂时没有可以进入的网站权限，请联系管理员。<br />You don’t have access to any site yet. Please contact the admin.</p>
+        <!-- Learning-only accounts: no workbench sites, just the way to the learning site. -->
+        <div id="learn-only" class="panel learn-only hidden">
+          <h2>学习网站<span class="en">Learning Site</span></h2>
+          <p class="desc">你的账号只能登录学习网站。<br />Your account can only sign in to the learning site.</p>
+          <div class="btn-row">
+            <a class="btn" id="learn-only-link" href="https://zptb-learn.1316668677.workers.dev/">进入学习网站 Go to Learning Site</a>
+            <button type="button" class="btn ghost" id="learn-only-logout">退出登录 Log Out</button>
+          </div>
+        </div>
       </section>
 
       <!-- Admin -->
@@ -1056,6 +1134,11 @@
               <button type="button" class="btn accounts-entry-btn" id="open-accounts-btn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4" /><path d="M3.5 19.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5" /><path d="M16 5.2a3.4 3.4 0 0 1 0 5.9M18.6 15.3c1.1.8 1.7 2 2 3.7" /></svg></span>
                 <span class="entry-text"><span class="entry-name">账号管理<span class="en">Account Management</span></span><span class="entry-desc">添加账号、设职责和每站权限 Add accounts, duties and per-site permissions</span></span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
+              <button type="button" class="btn accounts-entry-btn" id="open-learn-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8.3 4.3 4.5 4.3v13.2c3.8 0 6 .7 7.5 2.2 1.5-1.5 3.7-2.2 7.5-2.2V4.3c-3.8 0-6 .7-7.5 2.2Z" /><path d="M12 6.5v13.2" /></svg></span>
+                <span class="entry-text"><span class="entry-name">学习网站设置<span class="en">Learning Settings</span></span><span class="entry-desc">给谁开学习网站、每人学哪几门课和截止日期、看进度成绩 Learning access, per-person courses and deadlines, progress and scores</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -1375,6 +1458,40 @@
             </div>
           </div>
         </div>
+
+        <!-- Learning settings sub-page -->
+        <div id="admin-learn" class="hidden">
+          <div class="accounts-topbar">
+            <button type="button" class="btn ghost back-to-admin">← 返回设置 Back to Settings</button>
+            <span class="who">学习网站设置<span class="en">Learning Settings</span></span>
+          </div>
+          <div class="panel">
+            <h2>账号与课程<span class="en">Accounts &amp; Courses</span></h2>
+            <p class="desc">逐人设置：勾上「能登录学习网站」这个人才能进学习网站；再勾他要学的课程，每门课可以填一个截止日期，填好点这个人下面的「保存课程」。只勾学习网站、不给其它站权限的账号，在工作台只会看到去学习网站的入口。<br />Per person: tick “Can sign in to the learning site”, tick the courses they must take, optionally set a deadline per course, then tap “Save Courses” under that person. An account with learning access only sees just the way to the learning site in the Workbench.</p>
+            <div id="learn-msg" class="msg hidden" role="alert"></div>
+            <div id="learn-users"><p class="empty">正在加载… Loading…</p></div>
+            <div class="btn-row">
+              <button type="button" class="btn ghost small" id="learn-refresh">刷新 Refresh</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>进度成绩<span class="en">Progress &amp; Scores</span></h2>
+            <p class="desc">每人每门课的已学时长、进度、测试最高分、是否通过和证书编号。测试要满分才通过。<br />Study time, progress, best test score, pass status and certificate number for each person and course. Tests must be passed with full marks.</p>
+            <div id="learn-progress"><p class="empty">正在加载… Loading…</p></div>
+            <div class="btn-row">
+              <button type="button" class="btn" id="learn-export">导出学习报表 Export Report (Excel)</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>证书查真伪<span class="en">Verify Certificate</span></h2>
+            <p class="desc">输入证书上的编号，查这张证书是不是真的、是谁的、哪门课。<br />Enter the number printed on a certificate to check whether it is genuine, whose it is, and for which course.</p>
+            <div class="cert-search">
+              <input type="text" id="cert-no-input" maxlength="64" placeholder="证书编号 Certificate No." aria-label="证书编号 Certificate No." />
+              <button type="button" class="btn" id="cert-verify-btn">查询 Verify</button>
+            </div>
+            <div id="cert-result" class="cert-result"></div>
+          </div>
+        </div>
       </section>
     </main>
 
@@ -1410,6 +1527,9 @@
         { key: 'bulk', zh: '大货订单', en: 'Bulk Orders', perms: [
           ['view', '查看 View'], ['create', '下单 Create'], ['edit', '修改 Edit'],
           ['approve', '审批状态 Approve Status'], ['export', '导出 / 打印 Export / Print']
+        ]},
+        { key: 'learn', zh: '学习网站', en: 'Learning Site', perms: [
+          ['access', '能登录学习网站 Learning Access']
         ]},
         { key: 'admin', zh: '管理', en: 'Admin', perms: [
           ['users', '管账号 Users'], ['permissions', '管权限 Permissions'],
@@ -1610,7 +1730,7 @@
         el.className = 'msg ' + (ok ? 'ok' : 'err') + (text ? '' : ' hidden');
         /* 管理页的提示在页面顶部，子页面操作时滚出屏幕看不见：出现提示时滚到它。
            The admin message sits at the top; scroll it into view when shown. */
-        if (text && (id === 'admin-msg' || id === 'lowstock-msg' || id === 'bulkconfig-msg')) {
+        if (text && (id === 'admin-msg' || id === 'lowstock-msg' || id === 'bulkconfig-msg' || id === 'learn-msg')) {
           try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
         }
       }
@@ -1636,7 +1756,8 @@
         'zptb-warehouse.1316668677.workers.dev': 'warehouse',
         'zptb-suit.1316668677.workers.dev': 'suit',
         'zptb-cai-gou.1316668677.workers.dev': 'procurement',
-        'zptb-orders.1316668677.workers.dev': 'bulk'
+        'zptb-orders.1316668677.workers.dev': 'bulk',
+        'zptb-learn.1316668677.workers.dev': 'learn'
       };
       var NO_ACCESS_MSG = '你没有这个网站的权限，请联系管理员。\nYou don’t have access to this site. Please contact the admin.';
       function siteForUrl(raw) {
@@ -1649,7 +1770,15 @@
         if (!me || !site) return false;
         if (me.role === 'admin') return true;
         var perms = me.permissions || {};
+        /* 学习网站的权限叫 access，不叫 view。Learning uses access, not view. */
+        if (site === 'learn') return !!(perms.learn && (perms.learn.access || perms.learn.view));
         return !!(perms[site] && perms[site].view);
+      }
+      function hasLearnAccess() {
+        if (!me) return false;
+        if (me.role === 'admin') return true;
+        var perms = me.permissions || {};
+        return !!(perms.learn && (perms.learn.access || perms.learn.view));
       }
       function clearNextParam() {
         try {
@@ -1703,7 +1832,7 @@
         if (bulkDelBtn) bulkDelBtn.classList.toggle('hidden', !canBulk);
         if (!me) return;
         if (me.role === 'admin') {
-          ['open-accounts-btn', 'open-delete-btn', 'open-edit-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-log-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
+          ['open-accounts-btn', 'open-learn-btn', 'open-delete-btn', 'open-edit-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-log-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
             var el = $(id); if (el) el.classList.remove('hidden');
           });
           var groups = document.querySelectorAll('#admin-main .menu-group');
@@ -1711,7 +1840,7 @@
           return;
         }
         if (canBulk) {
-          ['open-accounts-btn', 'open-delete-btn', 'open-edit-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-log-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
+          ['open-accounts-btn', 'open-learn-btn', 'open-delete-btn', 'open-edit-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-log-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
             var el = $(id); if (el) el.classList.add('hidden');
           });
           var groups2 = document.querySelectorAll('#admin-main .menu-group');
@@ -1730,12 +1859,17 @@
         function has(site) { return isAdmin || !!(perms[site] && perms[site].view); }
         var w = has('warehouse'), s = has('suit'), p = has('procurement'), b = has('bulk');
         var canSettings = isAdmin || hasBulkApprove();
+        /* 只开学习网站的账号：五站卡片和设置都不显示，只给学习站入口和退出，
+           不报错、不绕圈。Learning-only accounts see just the learning-site
+           entry and log out — no error, no redirect loop. */
+        var learnOnly = !isAdmin && !w && !s && !p && !b && !canSettings && hasLearnAccess();
         $('card-warehouse').classList.toggle('hidden', !w);
         $('card-suit').classList.toggle('hidden', !s);
         $('card-procurement').classList.toggle('hidden', !p);
         $('card-bulk').classList.toggle('hidden', !b);
         $('card-admin').classList.toggle('hidden', !canSettings);
-        $('no-sites').classList.toggle('hidden', !!(w || s || p || b || canSettings));
+        $('learn-only').classList.toggle('hidden', !learnOnly);
+        $('no-sites').classList.toggle('hidden', !!(w || s || p || b || canSettings || learnOnly));
         applyAdminMenuVisibility();
         /* 订单进度区：只有管理员和老板 / 文员（含文员A、文员B）能看，
            其它职责整个区都不显示。第一次显示时自动拉一次数据。
@@ -1743,7 +1877,7 @@
            duty never sees the section. Loads once when it first appears. */
         var opSec = $('order-progress');
         if (opSec) {
-          var canOp = canSeeOrderProgress();
+          var canOp = canSeeOrderProgress() && !learnOnly;
           opSec.classList.toggle('hidden', !canOp);
           if (canOp && !opLoading && opLoadedFor !== ((me.username || '') + '|' + getToken())) loadOrderProgress();
         }
@@ -2415,6 +2549,13 @@
         apiFetch('/api/auth/logout', { method: 'POST', body: {} }).then(done, done);
       }
       $('head-logout').addEventListener('click', doLogout);
+      $('learn-only-logout').addEventListener('click', doLogout);
+      $('learn-only-link').addEventListener('click', function (ev) {
+        if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+        ev.preventDefault();
+        var target = this.href;
+        redirectWithCode(target).catch(function () { window.location.href = target; });
+      });
 
       $('card-admin').addEventListener('click', function () { openAdmin(); });
       [['card-warehouse', 'warehouse'], ['card-suit', 'suit'], ['card-procurement', 'procurement'], ['card-bulk', 'bulk']].forEach(function (pair) {
@@ -2437,6 +2578,7 @@
       });
       $('back-hub-btn').addEventListener('click', function () { showAdminMain(); renderHub(); window.scrollTo(0, 0); });
       $('open-accounts-btn').addEventListener('click', function () { openAccounts(); });
+      $('open-learn-btn').addEventListener('click', function () { openLearnSettings(); });
       $('open-edit-btn').addEventListener('click', function () { openEditRequests(); });
       $('open-bulk-edit-btn').addEventListener('click', function () { openBulkEditRequests(); });
       $('open-bulk-delete-btn').addEventListener('click', function () { openBulkDeleteRequests(); });
@@ -2571,7 +2713,7 @@
       }
 
       /* ---------- Users admin ---------- */
-      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig', 'admin-bulk-edit', 'admin-bulk-delete'];
+      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-learn', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig', 'admin-bulk-edit', 'admin-bulk-delete'];
       function showAdminMain() {
         var main = $('admin-main');
         if (main) main.classList.remove('hidden');
@@ -2589,6 +2731,7 @@
         window.scrollTo(0, 0);
       }
       function openAccounts() { openAdminSub('admin-accounts'); loadUsers(); }
+      function openLearnSettings() { openAdminSub('admin-learn'); loadLearnSettings(); }
       function openEditRequests() { openAdminSub('admin-edit'); loadEditRequests(); }
       function openBulkEditRequests() { openAdminSub('admin-bulk-edit'); loadBulkEditRequests(); }
       function openBulkDeleteRequests() { openAdminSub('admin-bulk-delete'); loadBulkDeleteRequests(); }
@@ -3700,6 +3843,770 @@
           btn.disabled = false;
           showMsg('bulkconfig-msg', errText(e));
         });
+      });
+
+      /* ---------- Learning settings ----------
+         学习网站设置：逐人开/关学习权限、勾课程和截止日期、看进度成绩、
+         导出 Excel 报表、证书查真伪。接口：
+           GET  /api/learn/admin/overview
+           POST /api/learn/admin/access      { user_id, access }
+           POST /api/learn/admin/assignments { user_id, courses: [{ course_id, deadline }] }
+           GET  /api/learn/certificates/:certNo
+         overview 的字段名以防御式读取（多种候选名、嵌套/平铺两种形状都认），
+         和订单进度区同一个做法。账号名单以 /api/admin/users 为准全量平铺，
+         overview 只补学习权限、已选课程和进度；overview 拉不到时保存暂停，
+         避免拿猜的数据覆盖服务器上已设好的课程。 */
+      /* Fallback only — normally the catalogue comes from overview.courses.
+         Ids/titles match the API catalogue exactly. */
+      var LEARN_FALLBACK_COURSES = [
+        { id: 'overview', zh: '总介绍', en: 'Overview' },
+        { id: 'bulk', zh: '大货下单', en: 'Bulk Orders' },
+        { id: 'suit', zh: '西装定制', en: 'Suit Customisation' },
+        { id: 'warehouse', zh: '仓储系统', en: 'Warehouse' },
+        { id: 'procurement', zh: '采购', en: 'Procurement' }
+      ];
+      var learnCourses = [];
+      var learnUsers = [];
+      var learnRows = [];
+      var learnReady = false;
+      var learnLoading = false;
+
+      function learnPick(o, keys) {
+        if (!o || typeof o !== 'object') return undefined;
+        for (var i = 0; i < keys.length; i++) {
+          var v = o[keys[i]];
+          if (v !== undefined && v !== null && v !== '') return v;
+        }
+        return undefined;
+      }
+      function learnBool(v) {
+        return v === true || v === 1 || v === '1' || v === 'true';
+      }
+      function learnCourseId(c) {
+        if (c == null) return '';
+        if (typeof c === 'string' || typeof c === 'number') return String(c);
+        var v = learnPick(c, ['course_id', 'id', 'code', 'slug', 'key']);
+        return v === undefined ? '' : String(v);
+      }
+      function learnCourseTitle(c) {
+        if (!c || typeof c !== 'object') return { zh: '', en: '' };
+        var zh = learnPick(c, ['title_zh', 'name_zh', 'zh', 'title', 'name', 'course_title', 'course_name']);
+        var en = learnPick(c, ['title_en', 'name_en', 'en']);
+        return { zh: zh === undefined ? '' : String(zh), en: en === undefined ? '' : String(en) };
+      }
+      function learnDeadlineText(v) {
+        if (v === undefined || v === null || v === '') return '';
+        var d = opParseDate(v);
+        if (d) return opFmtDate(d);
+        var s = String(v).trim();
+        return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : '';
+      }
+      function learnSeconds(c) {
+        var pr = c && c.progress;
+        var v = (pr && typeof pr === 'object') ? learnPick(pr, ['watched_seconds']) : undefined;
+        if (v === undefined) {
+          v = learnPick(c, ['study_seconds', 'learned_seconds', 'watch_seconds', 'watched_seconds',
+            'study_time_seconds', 'seconds']);
+        }
+        if (v !== undefined && isFinite(Number(v))) return Math.max(0, Math.round(Number(v)));
+        var m = learnPick(c, ['study_minutes', 'learned_minutes', 'minutes']);
+        if (m !== undefined && isFinite(Number(m))) return Math.max(0, Math.round(Number(m) * 60));
+        return null;
+      }
+      function learnProgressPct(c) {
+        var pr = c && c.progress;
+        var v = (pr && typeof pr === 'object') ? learnPick(pr, ['percent']) : undefined;
+        if (v === undefined) {
+          v = learnPick(c, ['progress_percent', 'progress_pct', 'percent', 'percentage', 'completion_percent']);
+        }
+        if (v !== undefined && isFinite(Number(v))) {
+          /* API percent is already 0-100 (0.5 means 0.5%, not 50%). */
+          return Math.max(0, Math.min(100, Number(v)));
+        }
+        if (learnBool(c && (c.completed || c.is_completed || c.finished)) ||
+            learnBool(pr && typeof pr === 'object' && pr.completed)) return 100;
+        return null;
+      }
+      function learnBestScore(c) {
+        var v = learnPick(c, ['best_score', 'highest_score', 'max_score', 'test_best_score', 'score', 'test_score']);
+        return (v !== undefined && isFinite(Number(v))) ? Number(v) : null;
+      }
+      function learnPassed(c, score) {
+        var v = learnPick(c, ['passed', 'is_passed', 'pass']);
+        if (v !== undefined) return learnBool(v);
+        return !!learnCertNo(c); /* 有证书即通过 A certificate means passed */
+      }
+      function learnCertNo(c) {
+        var v = learnPick(c, ['certificate_no', 'cert_no', 'certificate_number', 'cert_number', 'certNo', 'certificateNo']);
+        if (v === undefined && c && c.certificate && typeof c.certificate === 'object') {
+          v = learnPick(c.certificate, ['no', 'number', 'certificate_no', 'cert_no', 'id']);
+        }
+        return v === undefined ? '' : String(v);
+      }
+      function learnFmtDuration(sec) {
+        if (sec === null || sec === undefined) return '—';
+        sec = Math.max(0, Math.round(sec));
+        var h = Math.floor(sec / 3600);
+        var m = Math.floor((sec % 3600) / 60);
+        var s = sec % 60;
+        if (h > 0) return h + '小时' + m + '分 ' + h + 'h ' + m + 'm';
+        if (m > 0) return m + '分' + (s ? s + '秒' : '') + ' ' + m + 'm' + (s ? ' ' + s + 's' : '');
+        return s + '秒 ' + s + 's';
+      }
+      function learnFmtPct(n) {
+        if (n === null || n === undefined) return '—';
+        var r = Math.round(n * 10) / 10;
+        return (r % 1 === 0 ? String(Math.round(r)) : String(r)) + '%';
+      }
+
+      /* 把 overview 归一成：课程目录 + 每人 {access, 已选课程} + 进度行。
+         真实形状：{ courses:[{id,course_id,title_zh,title_en,duration_seconds}],
+           users:[{id,username,learn_access,courses:[{id,course_id,assigned,
+             deadline(ms),progress:{watched_seconds,percent,completed},
+             attempts,best_score,last_attempt,
+             certificate:{cert_no,issued_at}|null,passed}]}] }
+         另外也认 {rows:[平铺行]} / 直接数组；课程目录没有就从各人课程里
+         并出来，再没有就用五门默认课（overview/bulk/suit/warehouse/
+         procurement，与 API 目录一致）。 */
+      function learnNormalize(data, adminUsers) {
+        data = data || {};
+        var catalogRaw = data.courses || data.catalog || data.course_list || data.courseList || [];
+        var entries = [];
+        if (Array.isArray(data)) entries = data;
+        else entries = data.users || data.learners || data.accounts || data.rows || data.overview || data.items || [];
+        if (!Array.isArray(entries)) entries = [];
+        if (!Array.isArray(catalogRaw)) catalogRaw = [];
+
+        var courseMap = {};
+        var courseOrder = [];
+        function noteCourse(raw) {
+          var id = learnCourseId(raw);
+          if (!id) return null;
+          var title = learnCourseTitle(raw);
+          if (!courseMap[id]) {
+            courseMap[id] = { id: id, zh: title.zh || id, en: title.en || '' };
+            courseOrder.push(id);
+          } else {
+            if (title.zh && courseMap[id].zh === id) courseMap[id].zh = title.zh;
+            if (title.en && !courseMap[id].en) courseMap[id].en = title.en;
+          }
+          return courseMap[id];
+        }
+        catalogRaw.forEach(noteCourse);
+
+        var byUser = {};
+        function userBucket(uid) {
+          var key = String(uid);
+          if (!byUser[key]) byUser[key] = { access: null, assigned: {}, rows: {} };
+          return byUser[key];
+        }
+        function noteCourseRow(uid, raw) {
+          var course = noteCourse(raw);
+          if (!course) return;
+          var bucket = userBucket(uid);
+          var assignedFlag = learnPick(raw, ['assigned', 'is_assigned', 'selected']);
+          var deadline = learnDeadlineText(learnPick(raw, ['deadline', 'due_date', 'dueDate', 'deadline_date']));
+          var score = learnBestScore(raw);
+          var row = {
+            course_id: course.id,
+            deadline: deadline,
+            seconds: learnSeconds(raw),
+            progress: learnProgressPct(raw),
+            attempts: (typeof raw.attempts === 'number') ? raw.attempts : null,
+            best_score: score,
+            last_attempt: (raw.last_attempt && typeof raw.last_attempt === 'object') ? raw.last_attempt : null,
+            passed: learnPassed(raw, score),
+            cert_no: learnCertNo(raw),
+            cert_issued_at: (raw.certificate && typeof raw.certificate === 'object')
+              ? learnPick(raw.certificate, ['issued_at']) : undefined
+          };
+          var hasProgress = row.seconds !== null || row.progress !== null || score !== null || !!row.cert_no;
+          if (assignedFlag === undefined || learnBool(assignedFlag)) bucket.assigned[course.id] = deadline;
+          if (hasProgress || bucket.assigned[course.id] !== undefined) bucket.rows[course.id] = row;
+        }
+        entries.forEach(function (en) {
+          if (!en || typeof en !== 'object') return;
+          var uid = learnPick(en, ['user_id', 'id', 'uid']);
+          var courseList = en.assignments || en.assigned_courses || en.courses || en.progress || en.course_progress;
+          var isFlatRow = !Array.isArray(courseList) &&
+            (learnPick(en, ['course_id', 'courseId']) !== undefined);
+          if (uid === undefined) return;
+          var bucket = userBucket(uid);
+          var access = learnPick(en, ['learn_access', 'access', 'has_access']);
+          if (access === undefined && en.permissions && en.permissions.learn) {
+            access = en.permissions.learn.access;
+          }
+          if (access !== undefined) bucket.access = learnBool(access);
+          if (isFlatRow) { noteCourseRow(uid, en); return; }
+          if (Array.isArray(courseList)) {
+            courseList.forEach(function (c) { noteCourseRow(uid, c); });
+          }
+          /* assignments 和 progress 分开给时，两个都读 */
+          if (Array.isArray(en.assignments) && Array.isArray(en.progress)) {
+            en.progress.forEach(function (c) { noteCourseRow(uid, c); });
+          }
+          if (!bucket.username) {
+            var un = learnPick(en, ['username', 'name', 'user_name']);
+            if (un !== undefined) bucket.username = String(un);
+            var duty = learnPick(en, ['duty']);
+            if (duty !== undefined) bucket.duty = String(duty);
+          }
+        });
+
+        var courses = courseOrder.map(function (id) { return courseMap[id]; });
+        if (!courses.length) courses = LEARN_FALLBACK_COURSES.slice();
+
+        var users = [];
+        var seen = {};
+        (adminUsers || []).forEach(function (u) {
+          if (!u || u.id === undefined) return;
+          seen[String(u.id)] = true;
+          var bucket = byUser[String(u.id)] || { access: null, assigned: {}, rows: {} };
+          var access = bucket.access;
+          if (access === null || access === undefined) {
+            access = !!(u.permissions && u.permissions.learn &&
+              (u.permissions.learn.access || u.permissions.learn.view));
+          }
+          users.push({
+            id: u.id, username: u.username || '', duty: u.duty || '',
+            role: u.role || 'staff', disabled: !!u.disabled,
+            access: !!access, assigned: bucket.assigned, rows: bucket.rows
+          });
+        });
+        /* overview 里有、账号名单里没有的人也列出来，不漏人 */
+        Object.keys(byUser).forEach(function (key) {
+          if (seen[key]) return;
+          var bucket = byUser[key];
+          users.push({
+            id: key, username: bucket.username || key, duty: bucket.duty || '',
+            role: 'staff', disabled: false,
+            access: !!bucket.access, assigned: bucket.assigned, rows: bucket.rows
+          });
+        });
+
+        var rows = [];
+        users.forEach(function (u) {
+          courses.forEach(function (course) {
+            var r = u.rows[course.id];
+            var isAssigned = u.assigned[course.id] !== undefined;
+            if (!r && !isAssigned) return;
+            r = r || { seconds: null, progress: null, best_score: null, passed: false, cert_no: '', deadline: '' };
+            rows.push({
+              user_id: u.id, username: u.username, duty: u.duty,
+              course_id: course.id, course_zh: course.zh, course_en: course.en,
+              deadline: u.assigned[course.id] || r.deadline || '',
+              seconds: r.seconds, progress: r.progress,
+              attempts: (r.attempts === undefined ? null : r.attempts),
+              best_score: r.best_score, last_attempt: r.last_attempt || null,
+              passed: !!r.passed, cert_no: r.cert_no || '',
+              cert_issued_at: r.cert_issued_at
+            });
+          });
+        });
+        return { courses: courses, users: users, rows: rows };
+      }
+
+      function loadLearnSettings(keepMsg) {
+        if (learnLoading) return;
+        learnLoading = true;
+        learnReady = false;
+        if (!keepMsg) showMsg('learn-msg', '');
+        $('learn-users').innerHTML = '<p class="empty">正在加载… Loading…</p>';
+        $('learn-progress').innerHTML = '<p class="empty">正在加载… Loading…</p>';
+        var overviewFailed = false;
+        var overviewReq = apiFetch('/api/learn/admin/overview').catch(function (e) {
+          overviewFailed = true;
+          return { __error: e };
+        });
+        var usersReq = apiFetch('/api/admin/users').then(function (data) {
+          return (data && data.users) || [];
+        }).catch(function () { return null; });
+        Promise.all([overviewReq, usersReq]).then(function (res) {
+          learnLoading = false;
+          var overview = res[0];
+          var adminUsers = res[1];
+          if (overviewFailed) {
+            /* 拉不到已设好的课程就暂停保存，避免覆盖；账号名单照样平铺看得见。 */
+            var norm0 = learnNormalize({}, adminUsers || []);
+            learnCourses = norm0.courses;
+            learnUsers = norm0.users;
+            learnRows = [];
+            learnReady = false;
+            renderLearnUsers();
+            $('learn-progress').innerHTML = '<p class="empty">进度成绩加载失败，请检查网络后点「刷新」。保存已暂停，避免覆盖已设好的课程。<br />Progress failed to load — saving is paused so existing course assignments are not overwritten. Check your connection and tap Refresh.</p>';
+            showMsg('learn-msg', errText(overview && overview.__error));
+            return;
+          }
+          var norm = learnNormalize(overview, adminUsers || []);
+          learnCourses = norm.courses;
+          learnUsers = norm.users;
+          learnRows = norm.rows;
+          learnReady = true;
+          renderLearnUsers();
+          renderLearnProgress();
+        });
+      }
+
+      function renderLearnUsers() {
+        var wrap = $('learn-users');
+        wrap.innerHTML = '';
+        if (!learnUsers.length) {
+          wrap.innerHTML = '<p class="empty">还没有账号，先到「账号管理」建账号。<br />No accounts yet — create accounts under Account Management first.</p>';
+          return;
+        }
+        learnUsers.forEach(function (u) {
+          var card = document.createElement('div');
+          card.className = 'learn-user';
+          var head = document.createElement('div');
+          head.className = 'learn-user-head';
+          var main = document.createElement('span');
+          main.className = 'main';
+          main.textContent = u.username || '';
+          head.appendChild(main);
+          var meta = document.createElement('span');
+          meta.className = 'meta';
+          meta.textContent = u.duty ? ('职责 Duty：' + u.duty) : '职责未设置 No duty set';
+          head.appendChild(meta);
+          if (u.role === 'admin') {
+            var at = document.createElement('span');
+            at.className = 'tag admin';
+            at.textContent = '管理员 Admin';
+            head.appendChild(at);
+          }
+          if (u.disabled) {
+            var dt = document.createElement('span');
+            dt.className = 'tag off';
+            dt.textContent = '已停用 Disabled';
+            head.appendChild(dt);
+          }
+          var sp = document.createElement('span');
+          sp.className = 'spacer';
+          head.appendChild(sp);
+          var accessLab = document.createElement('label');
+          accessLab.className = 'checkline learn-access';
+          var accessCb = document.createElement('input');
+          accessCb.type = 'checkbox';
+          accessCb.checked = !!u.access;
+          accessCb.disabled = !learnReady;
+          accessCb.setAttribute('aria-label', '能登录学习网站 Learning access: ' + (u.username || ''));
+          accessLab.appendChild(accessCb);
+          accessLab.appendChild(document.createTextNode('能登录学习网站 Learning Access'));
+          head.appendChild(accessLab);
+          card.appendChild(head);
+          accessCb.addEventListener('change', function () {
+            saveLearnAccess(u, accessCb);
+          });
+
+          var courseBoxes = [];
+          learnCourses.forEach(function (course) {
+            var row = document.createElement('div');
+            row.className = 'learn-course';
+            var lab = document.createElement('label');
+            lab.className = 'checkline';
+            var cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = u.assigned[course.id] !== undefined;
+            cb.disabled = !learnReady;
+            lab.appendChild(cb);
+            var name = document.createElement('span');
+            name.className = 'course-name';
+            name.textContent = course.zh;
+            if (course.en && course.en !== course.zh) {
+              var en = document.createElement('span');
+              en.className = 'en';
+              en.textContent = course.en;
+              name.appendChild(en);
+            }
+            lab.appendChild(name);
+            row.appendChild(lab);
+            var dl = document.createElement('div');
+            dl.className = 'learn-deadline';
+            var dlLab = document.createElement('label');
+            dlLab.textContent = '截止 Deadline';
+            dl.appendChild(dlLab);
+            var date = document.createElement('input');
+            date.type = 'date';
+            date.value = u.assigned[course.id] || '';
+            date.disabled = !learnReady || !cb.checked;
+            date.setAttribute('aria-label', '截止日期 Deadline: ' + course.zh);
+            dl.appendChild(date);
+            row.appendChild(dl);
+            card.appendChild(row);
+            courseBoxes.push({ course: course, cb: cb, date: date });
+            cb.addEventListener('change', function () {
+              date.disabled = !learnReady || !cb.checked;
+              if (!cb.checked) date.value = '';
+            });
+          });
+
+          var btnRow = document.createElement('div');
+          btnRow.className = 'btn-row';
+          var saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'btn small';
+          saveBtn.textContent = '保存课程 Save Courses';
+          saveBtn.disabled = !learnReady;
+          saveBtn.addEventListener('click', function () {
+            saveLearnAssignments(u, courseBoxes, saveBtn);
+          });
+          btnRow.appendChild(saveBtn);
+          card.appendChild(btnRow);
+          wrap.appendChild(card);
+        });
+      }
+
+      function saveLearnAccess(u, cb) {
+        var want = !!cb.checked;
+        cb.disabled = true;
+        showMsg('learn-msg', '');
+        apiFetch('/api/learn/admin/access', {
+          method: 'POST',
+          body: { user_id: u.id, access: want }
+        }).then(function () {
+          u.access = want;
+          cb.disabled = !learnReady;
+          showMsg('learn-msg', (want
+            ? '已开通「' + u.username + '」的学习网站。\nLearning access turned on for ' + u.username + '.'
+            : '已关闭「' + u.username + '」的学习网站。\nLearning access turned off for ' + u.username + '.'), true);
+        }).catch(function (e) {
+          cb.checked = !!u.access;
+          cb.disabled = !learnReady;
+          showMsg('learn-msg', errText(e));
+        });
+      }
+
+      function saveLearnAssignments(u, courseBoxes, btn) {
+        var courses = [];
+        courseBoxes.forEach(function (item) {
+          if (!item.cb.checked) return;
+          courses.push({
+            course_id: item.course.id,
+            deadline: item.date.value ? item.date.value : null
+          });
+        });
+        btn.disabled = true;
+        showMsg('learn-msg', '');
+        apiFetch('/api/learn/admin/assignments', {
+          method: 'POST',
+          body: { user_id: u.id, courses: courses }
+        }).then(function () {
+          /* 保存后重新拉一遍，进度表和勾选状态都以服务器为准。 */
+          loadLearnSettings(true);
+          showMsg('learn-msg', '已保存「' + u.username + '」的课程（共 ' + courses.length + ' 门）。\nCourses saved for ' + u.username + ' (' + courses.length + ' course(s)).', true);
+        }).catch(function (e) {
+          btn.disabled = !learnReady;
+          showMsg('learn-msg', errText(e));
+        });
+      }
+
+      function renderLearnProgress() {
+        var wrap = $('learn-progress');
+        wrap.innerHTML = '';
+        if (!learnRows.length) {
+          wrap.innerHTML = '<p class="empty">还没有给任何人选课程。选好课程保存后，这里会显示每人的进度成绩。<br />No courses assigned yet. Assign courses above and progress will appear here.</p>';
+          return;
+        }
+        var scroll = document.createElement('div');
+        scroll.className = 'learn-table-wrap';
+        var table = document.createElement('table');
+        table.className = 'learn-table';
+        var thead = document.createElement('thead');
+        var htr = document.createElement('tr');
+        ['账号 Account', '职责 Duty', '课程 Course', '截止日期 Deadline', '已学时长 Study Time',
+         '进度 Progress', '测试最高分 Best Score', '通过 Passed', '证书编号 Certificate No.'].forEach(function (h) {
+          var th = document.createElement('th');
+          th.textContent = h;
+          htr.appendChild(th);
+        });
+        thead.appendChild(htr);
+        table.appendChild(thead);
+        var tbody = document.createElement('tbody');
+        learnRows.forEach(function (r) {
+          var tr = document.createElement('tr');
+          var cells = [
+            r.username || '',
+            r.duty || '—',
+            r.course_zh + (r.course_en && r.course_en !== r.course_zh ? ' ' + r.course_en : ''),
+            r.deadline || '—',
+            learnFmtDuration(r.seconds),
+            learnFmtPct(r.progress),
+            r.best_score === null ? '—' : String(r.best_score),
+            r.passed ? '已通过 Passed' : '未通过 Not Passed',
+            r.cert_no || '—'
+          ];
+          cells.forEach(function (v, idx) {
+            var td = document.createElement('td');
+            if (idx === 8) td.className = 'cert-no';
+            td.textContent = v;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        scroll.appendChild(table);
+        wrap.appendChild(scroll);
+      }
+
+      /* ---------- Learning report export (offline XLSX, no CDN) ----------
+         Same built-in ZIP-store + inline-string approach as the procurement
+         and warehouse sites' Excel export, trimmed to one sheet. */
+      function learnXmlEsc(s) {
+        return String(s == null ? '' : s)
+          .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function learnColName(n) {
+        var s = '';
+        while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+        return s;
+      }
+      var LEARN_CRC_TABLE = null;
+      function learnCrc32(bytes) {
+        if (!LEARN_CRC_TABLE) {
+          LEARN_CRC_TABLE = [];
+          for (var n = 0; n < 256; n++) {
+            var c = n;
+            for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+            LEARN_CRC_TABLE[n] = c >>> 0;
+          }
+        }
+        var crc = 0xFFFFFFFF;
+        for (var i = 0; i < bytes.length; i++) crc = LEARN_CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+      function learnZipStore(files) {
+        var enc = new TextEncoder();
+        var parts = [], central = [], offset = 0;
+        var now = new Date();
+        var dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+        var dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+        files.forEach(function (f) {
+          var nameBytes = enc.encode(f.name);
+          var data = typeof f.data === 'string' ? enc.encode(f.data) : f.data;
+          var crc = learnCrc32(data);
+          var lh = new DataView(new ArrayBuffer(30));
+          lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+          lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true);
+          lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+          lh.setUint16(26, nameBytes.length, true); lh.setUint16(28, 0, true);
+          parts.push(new Uint8Array(lh.buffer)); parts.push(nameBytes); parts.push(data);
+          var ch = new DataView(new ArrayBuffer(46));
+          ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+          ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true);
+          ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+          ch.setUint16(28, nameBytes.length, true); ch.setUint32(42, offset, true);
+          central.push(new Uint8Array(ch.buffer)); central.push(nameBytes);
+          offset += 30 + nameBytes.length + data.length;
+        });
+        var centralSize = 0;
+        central.forEach(function (part) { centralSize += part.length; });
+        var eo = new DataView(new ArrayBuffer(22));
+        eo.setUint32(0, 0x06054b50, true); eo.setUint16(8, files.length, true); eo.setUint16(10, files.length, true);
+        eo.setUint32(12, centralSize, true); eo.setUint32(16, offset, true);
+        var all = parts.concat(central);
+        all.push(new Uint8Array(eo.buffer));
+        return new Blob(all, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      }
+      function learnXlsxCell(r, c, v, style) {
+        var ref = learnColName(c) + r;
+        if (v === '' || v == null) return '<c r="' + ref + '" s="' + style + '"/>';
+        if (typeof v === 'number' && isFinite(v)) return '<c r="' + ref + '" s="' + style + '"><v>' + v + '</v></c>';
+        return '<c r="' + ref + '" s="' + style + '" t="inlineStr"><is><t xml:space="preserve">' + learnXmlEsc(v) + '</t></is></c>';
+      }
+      function buildLearnXlsxBlob(rows) {
+        var XMLNS_MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+        var XMLNS_R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+        var XMLNS_REL = 'http://schemas.openxmlformats.org/package/2006/relationships';
+        var cols = [
+          { h: '账号 Account', w: 18 }, { h: '职责 Duty', w: 14 },
+          { h: '课程 Course', w: 26 }, { h: '截止日期 Deadline', w: 15 },
+          { h: '已学时长 Study Time', w: 20 }, { h: '已学秒数 Study Seconds', w: 15 },
+          { h: '进度% Progress %', w: 12 }, { h: '测试最高分 Best Score', w: 15 },
+          { h: '通过 Passed', w: 15 }, { h: '证书编号 Certificate No.', w: 24 }
+        ];
+        var colsXml = '<cols>';
+        cols.forEach(function (c, i) {
+          colsXml += '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + c.w + '" customWidth="1"/>';
+        });
+        colsXml += '</cols>';
+        var out = '<row r="1">' + learnXlsxCell(1, 1, 'ZPTB 学习报表 Learning Report', 1) + '</row>';
+        var hrXml = '<row r="2">';
+        cols.forEach(function (c, i) { hrXml += learnXlsxCell(2, i + 1, c.h, 2); });
+        out += hrXml + '</row>';
+        rows.forEach(function (r, ri) {
+          var rr = 3 + ri;
+          var vals = [
+            r.username || '',
+            r.duty || '',
+            r.course_zh + (r.course_en && r.course_en !== r.course_zh ? ' ' + r.course_en : ''),
+            r.deadline || '',
+            r.seconds === null ? '' : learnFmtDuration(r.seconds),
+            r.seconds === null ? '' : r.seconds,
+            r.progress === null ? '' : Math.round(r.progress * 10) / 10,
+            r.best_score === null ? '' : r.best_score,
+            r.passed ? '已通过 Passed' : '未通过 Not Passed',
+            r.cert_no || ''
+          ];
+          var rowXml = '<row r="' + rr + '">';
+          vals.forEach(function (v, ci) { rowXml += learnXlsxCell(rr, ci + 1, v, 3); });
+          out += rowXml + '</row>';
+        });
+        var sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          + '<worksheet xmlns="' + XMLNS_MAIN + '" xmlns:r="' + XMLNS_R + '">'
+          + '<sheetViews><sheetView workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/>'
+          + '<selection pane="bottomLeft" activeCell="A3" sqref="A3"/></sheetView></sheetViews>'
+          + '<sheetFormatPr defaultRowHeight="15"/>' + colsXml + '<sheetData>' + out + '</sheetData>'
+          + '<mergeCells count="1"><mergeCell ref="A1:' + learnColName(cols.length) + '1"/></mergeCells></worksheet>';
+        var workbookXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          + '<workbook xmlns="' + XMLNS_MAIN + '" xmlns:r="' + XMLNS_R + '"><sheets>'
+          + '<sheet name="学习报表 Learning" sheetId="1" r:id="rId1"/></sheets></workbook>';
+        var wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="' + XMLNS_REL + '">'
+          + '<Relationship Id="rId1" Type="' + XMLNS_R + '/worksheet" Target="worksheets/sheet1.xml"/>'
+          + '<Relationship Id="rId2" Type="' + XMLNS_R + '/styles" Target="styles.xml"/></Relationships>';
+        var stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          + '<styleSheet xmlns="' + XMLNS_MAIN + '">'
+          + '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font>'
+          + '<font><b/><sz val="15"/><color rgb="FF0D2B52"/><name val="Calibri"/></font>'
+          + '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>'
+          + '<fills count="3"><fill><patternFill patternType="none"/></fill>'
+          + '<fill><patternFill patternType="gray125"/></fill>'
+          + '<fill><patternFill patternType="solid"><fgColor rgb="FF0D2B52"/><bgColor indexed="64"/></patternFill></fill></fills>'
+          + '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+          + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+          + '<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+          + '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+          + '<xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1">'
+          + '<alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+          + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1">'
+          + '<alignment vertical="center" wrapText="1"/></xf></cellXfs>'
+          + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+        var ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+          + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+          + '<Default Extension="xml" ContentType="application/xml"/>'
+          + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+          + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+          + '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>';
+        var rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          + '<Relationships xmlns="' + XMLNS_REL + '">'
+          + '<Relationship Id="rId1" Type="' + XMLNS_R + '/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+        return learnZipStore([
+          { name: '[Content_Types].xml', data: ct },
+          { name: '_rels/.rels', data: rootRels },
+          { name: 'xl/workbook.xml', data: workbookXml },
+          { name: 'xl/_rels/workbook.xml.rels', data: wbRels },
+          { name: 'xl/styles.xml', data: stylesXml },
+          { name: 'xl/worksheets/sheet1.xml', data: sheetXml }
+        ]);
+      }
+      function exportLearnReport() {
+        var btn = $('learn-export');
+        if (!learnReady) {
+          showMsg('learn-msg', '进度还没加载完或加载失败，请先点「刷新」再导出。\nProgress has not loaded yet — tap Refresh before exporting.');
+          return;
+        }
+        btn.disabled = true;
+        try {
+          var blob = buildLearnXlsxBlob(learnRows);
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          var d = new Date();
+          var stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          a.href = url;
+          a.download = 'zptb-learning-report-' + stamp + '.xlsx';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          showMsg('learn-msg', '学习报表已导出（共 ' + learnRows.length + ' 行）。\nLearning report exported (' + learnRows.length + ' row(s)).', true);
+        } catch (e) {
+          showMsg('learn-msg', '导出失败，请再试一次。\nExport failed — please try again.');
+        }
+        btn.disabled = false;
+      }
+
+      /* ---------- Certificate verification ---------- */
+      function verifyCertificate() {
+        var input = $('cert-no-input');
+        var certNo = input.value.trim();
+        var wrap = $('cert-result');
+        if (!certNo) {
+          wrap.innerHTML = '<p class="empty">先输入证书编号。<br />Enter a certificate number first.</p>';
+          input.focus();
+          return;
+        }
+        var btn = $('cert-verify-btn');
+        btn.disabled = true;
+        wrap.innerHTML = '<p class="empty">正在查询… Checking…</p>';
+        apiFetch('/api/learn/certificates/' + encodeURIComponent(certNo)).then(function (data) {
+          btn.disabled = false;
+          var cert = (data && (data.certificate || data.cert)) || data || {};
+          var valid = data && data.valid !== undefined ? learnBool(data.valid)
+            : (cert.valid !== undefined ? learnBool(cert.valid) : true);
+          if (!valid) {
+            wrap.innerHTML = '<div class="msg err">查不到这张证书，编号可能不对。\nNo such certificate — the number may be wrong.</div>';
+            return;
+          }
+          var name = learnPick(cert, ['username', 'name', 'user_name', 'holder', 'learner_name']);
+          var courseRaw = learnPick(cert, ['course_title', 'course_name', 'course']);
+          var courseText = '';
+          if (courseRaw && typeof courseRaw === 'object') {
+            var ct2 = learnCourseTitle(courseRaw);
+            courseText = ct2.zh + (ct2.en && ct2.en !== ct2.zh ? ' ' + ct2.en : '');
+          } else if (courseRaw !== undefined) {
+            courseText = String(courseRaw);
+            var cid = learnPick(cert, ['course_id']);
+            if (cid !== undefined) {
+              for (var i = 0; i < learnCourses.length; i++) {
+                if (learnCourses[i].id === String(cid)) {
+                  courseText = learnCourses[i].zh +
+                    (learnCourses[i].en ? ' ' + learnCourses[i].en : '');
+                  break;
+                }
+              }
+            }
+          }
+          var issued = learnPick(cert, ['issued_at', 'passed_at', 'created_at', 'issue_date', 'date']);
+          var issuedText = '';
+          if (issued !== undefined) {
+            var idate = opParseDate(issued);
+            issuedText = idate ? opFmtDate(idate) : String(issued);
+          }
+          var score = learnBestScore(cert);
+          var no = learnCertNo(cert) || certNo;
+          var lines = ['证书编号 Certificate No.：' + no];
+          if (name !== undefined) lines.push('姓名 Name：' + String(name));
+          if (courseText) lines.push('课程 Course：' + courseText);
+          if (score !== null) lines.push('成绩 Score：' + score);
+          if (issuedText) lines.push('发证日期 Issued：' + issuedText);
+          wrap.innerHTML = '';
+          var ok = document.createElement('div');
+          ok.className = 'msg ok';
+          ok.textContent = '这张证书是真的。\nThis certificate is genuine.';
+          wrap.appendChild(ok);
+          var meta = document.createElement('div');
+          meta.className = 'meta';
+          meta.textContent = lines.join('\n');
+          meta.style.whiteSpace = 'pre-wrap';
+          wrap.appendChild(meta);
+        }).catch(function (e) {
+          btn.disabled = false;
+          if (e && e.status === 404) {
+            wrap.innerHTML = '<div class="msg err">查不到这张证书，编号可能不对。\nNo such certificate — the number may be wrong.</div>';
+            return;
+          }
+          wrap.innerHTML = '';
+          var err = document.createElement('div');
+          err.className = 'msg err';
+          err.textContent = errText(e);
+          wrap.appendChild(err);
+        });
+      }
+      $('learn-refresh').addEventListener('click', function () { loadLearnSettings(); });
+      $('learn-export').addEventListener('click', exportLearnReport);
+      $('cert-verify-btn').addEventListener('click', verifyCertificate);
+      $('cert-no-input').addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); verifyCertificate(); }
       });
 
       /* ---------- Backup ---------- */
