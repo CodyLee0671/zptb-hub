@@ -250,6 +250,93 @@
       }
       .card .go .arrow { font-size: 17px; line-height: 1; }
 
+      /* ---------- Order progress (hub home) ---------- */
+      .op-section { margin-bottom: 26px; }
+      .op-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 14px;
+        margin-bottom: 12px;
+      }
+      .op-title { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.4; }
+      .op-title .en { font-size: 13.5px; font-weight: 600; color: var(--ink2); margin-left: 8px; }
+      .op-head .spacer { flex: 1; }
+      .op-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px;
+      }
+      @media (max-width: 680px) { .op-grid { grid-template-columns: 1fr; gap: 22px; } }
+      .op-panel { margin-bottom: 0; padding: 22px; }
+      .op-panel-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 6px 12px;
+        margin-bottom: 14px;
+      }
+      .op-panel-title { margin: 0; font-size: 16.5px; font-weight: 800; line-height: 1.45; }
+      .op-panel-title .en { font-size: 12.5px; font-weight: 600; color: var(--ink2); margin-left: 6px; }
+      .op-summary { font-size: 13px; font-weight: 700; color: var(--ink2); line-height: 1.5; }
+      .op-summary.has-urgent { color: var(--red); }
+      .op-row {
+        display: block;
+        text-decoration: none;
+        color: var(--ink);
+        background: var(--surface2);
+        border: 1px solid var(--line-soft);
+        border-radius: 12px;
+        padding: 13px 15px;
+        margin-bottom: 10px;
+        line-height: 1.6;
+      }
+      .op-row:last-child { margin-bottom: 0; }
+      .op-row:hover, .op-row:focus-visible { border-color: var(--line); outline: none; }
+      .op-row.urgent-red { background: var(--red-bg); border-color: var(--red-line); }
+      .op-row.urgent-yellow { background: var(--warn-bg); border-color: var(--warn-line); }
+      .op-row-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+      }
+      .op-no { font-size: 15px; font-weight: 800; word-break: break-all; }
+      .op-row-top .spacer { flex: 1; }
+      .op-tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 2px 10px;
+        border-radius: 999px;
+        line-height: 1.5;
+        white-space: nowrap;
+      }
+      .op-tag-red { background: var(--red); color: #ffffff; }
+      .op-tag-yellow { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-line); }
+      .op-tag-status { background: var(--chip); color: var(--ink2); }
+      .op-customer { font-size: 14.5px; font-weight: 700; margin-top: 5px; word-break: break-word; }
+      .op-detail { font-size: 13.5px; color: var(--ink2); margin-top: 2px; word-break: break-word; }
+      .op-due { font-size: 13.5px; margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+      .op-due .days { font-weight: 800; }
+      .op-row.urgent-red .days { color: var(--red); }
+      .op-row.urgent-yellow .days { color: var(--warn-ink); }
+      .op-footnote { font-size: 12.5px; color: var(--ink2); line-height: 1.7; margin: 12px 2px 0; }
+      .op-error {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 14px;
+        background: var(--red-bg);
+        border: 1px solid var(--red-line);
+        color: var(--red);
+        border-radius: 12px;
+        padding: 13px 15px;
+        margin-bottom: 14px;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
       /* ---------- User bar: warehouse sync-bar / item surface ---------- */
       .userbar {
         display: flex;
@@ -783,6 +870,38 @@
       <!-- Hub -->
       <section id="view-hub" class="hidden">
         <div id="hub-msg" class="msg err hidden" role="alert"></div>
+
+        <!-- Order progress: undelivered bulk + suit orders, nearest due date first.
+             Visible to admins and boss / clerk duties only (toggled in paintHubChrome). -->
+        <section id="order-progress" class="op-section hidden" aria-label="订单进度 Order Progress">
+          <div class="op-head">
+            <h2 class="op-title">订单进度<span class="en">Order Progress</span></h2>
+            <span class="spacer"></span>
+            <button type="button" class="btn ghost small" id="op-refresh">刷新 Refresh</button>
+          </div>
+          <div id="op-error" class="op-error hidden" role="alert">
+            <span>订单进度加载失败，请检查网络后重试。<br />Couldn’t load order progress — check your connection and retry.</span>
+            <button type="button" class="btn ghost small" id="op-retry">重试 Retry</button>
+          </div>
+          <div class="op-grid">
+            <div class="panel op-panel">
+              <div class="op-panel-head">
+                <h3 class="op-panel-title">大货订单<span class="en">Bulk Orders</span></h3>
+                <span class="op-summary" id="op-bulk-summary"></span>
+              </div>
+              <div id="op-bulk-list"><p class="empty">正在加载… Loading…</p></div>
+            </div>
+            <div class="panel op-panel">
+              <div class="op-panel-head">
+                <h3 class="op-panel-title">西装定制订单<span class="en">Suit Orders</span></h3>
+                <span class="op-summary" id="op-suit-summary"></span>
+              </div>
+              <div id="op-suit-list"><p class="empty">正在加载… Loading…</p></div>
+            </div>
+          </div>
+          <p class="op-footnote">这里只显示未交货、且已上传服务器的订单；没上传的看不到，请在各系统里及时点「一键上传」。已交货的订单请到对应系统的查订单里看。<br />Only undelivered orders that have been uploaded to the server appear here — please tap “Upload” in each system so nothing is missed. Delivered orders are in each system’s order lookup.</p>
+        </section>
+
         <div class="cards" id="hub-cards">
           <a class="card" id="card-bulk" href="https://zptb-orders.1316668677.workers.dev/">
             <span class="icon" aria-hidden="true">
@@ -1428,6 +1547,16 @@
         $('card-bulk').classList.toggle('hidden', !b);
         $('card-admin').classList.toggle('hidden', !isAdmin);
         $('no-sites').classList.toggle('hidden', !!(w || s || p || b || isAdmin));
+        /* 订单进度区：只有管理员和老板 / 文员（含文员A、文员B）能看，
+           其它职责整个区都不显示。第一次显示时自动拉一次数据。
+           Order progress: admins and boss / clerk duties only — every other
+           duty never sees the section. Loads once when it first appears. */
+        var opSec = $('order-progress');
+        if (opSec) {
+          var canOp = canSeeOrderProgress();
+          opSec.classList.toggle('hidden', !canOp);
+          if (canOp && !opLoading && opLoadedFor !== ((me.username || '') + '|' + getToken())) loadOrderProgress();
+        }
         $('head-acct-name').textContent = me.username || '';
         $('head-acct-avatar').textContent = (me.username || '').charAt(0).toUpperCase();
         updateBell();
@@ -1439,6 +1568,294 @@
         showView('hub');
         fetchNotifications();
       }
+
+      /* ---------- Order progress (hub home) ----------
+         Pulls every synced row once (GET /api/sync/pull?since=0) and keeps the
+         undelivered bulk_orders / suit_orders. Field names differ between the
+         two order systems and have changed over time, so every field is read
+         defensively (several candidate names, string-or-object payloads,
+         duplicate row versions de-duped by id keeping the newest). */
+      var opLoading = false;
+      var opLoadedFor = '';
+      var OP_DUTIES = ['老板', '文员', '文员A', '文员B'];
+      function canSeeOrderProgress() {
+        if (!me) return false;
+        if (me.role === 'admin') return true;
+        var duty = String(me.duty || '').trim();
+        return OP_DUTIES.indexOf(duty) >= 0;
+      }
+      function opPick(o, keys) {
+        for (var i = 0; i < keys.length; i++) {
+          var v = o[keys[i]];
+          if (v !== undefined && v !== null && v !== '') return v;
+        }
+        return undefined;
+      }
+      function opDateOnly(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+      function opParseDate(v) {
+        if (v === undefined || v === null || v === '') return null;
+        if (typeof v === 'number') {
+          if (!isFinite(v) || v <= 0) return null;
+          var dn = new Date(v);
+          return isNaN(dn.getTime()) ? null : opDateOnly(dn);
+        }
+        var s = String(v).trim();
+        if (!s) return null;
+        var m = s.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+        if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        if (/^\d+$/.test(s)) {
+          var num = Number(s);
+          if (num <= 0) return null;
+          var d2 = new Date(num);
+          return isNaN(d2.getTime()) ? null : opDateOnly(d2);
+        }
+        var d3 = new Date(s);
+        return isNaN(d3.getTime()) ? null : opDateOnly(d3);
+      }
+      function opFmtDate(d) {
+        function pad(n) { return (n < 10 ? '0' : '') + n; }
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      }
+      function opIsDelivered(o) {
+        if (o.delivered === true || o.is_delivered === true) return true;
+        var s = String(o.status == null ? '' : o.status).trim().toLowerCase();
+        if (!s) return false;
+        return s === 'delivered' || s === '已交货' || s === '已交付' || s === '交货完成' ||
+          s.indexOf('delivered') >= 0 || s.indexOf('已交货') >= 0;
+      }
+      var OP_STATUS_LABELS = {
+        pending: '待生产 Pending', new: '待生产 Pending', '待生产': '待生产 Pending',
+        '待确认': '待确认 Pending', confirmed: '已确认 Confirmed',
+        producing: '生产中 Producing', in_production: '生产中 Producing', processing: '生产中 Producing',
+        '生产中': '生产中 Producing', '制作中': '制作中 Producing',
+        ready: '待交货 Ready', '待交货': '待交货 Ready'
+      };
+      function opStatusLabel(o) {
+        var s = String(o.status == null ? '' : o.status).trim();
+        if (!s) return '未填状态 No Status';
+        return OP_STATUS_LABELS[s] || OP_STATUS_LABELS[s.toLowerCase()] || s;
+      }
+      function opCustomer(o) {
+        var c = o.customer;
+        if (c && typeof c === 'object') {
+          var n = String(opPick(c, ['name', 'customer_name', 'customerName']) || '');
+          var co = String(opPick(c, ['company', 'company_name', 'companyName']) || '');
+          if (n && co && n !== co) return n + ' · ' + co;
+          if (n || co) return n || co;
+        } else if (typeof c === 'string' && c.trim()) {
+          return c.trim();
+        }
+        var n2 = String(opPick(o, ['customer_name', 'customerName', 'client_name', 'name']) || '');
+        var co2 = String(opPick(o, ['company', 'company_name', 'companyName', 'customer_company']) || '');
+        if (n2 && co2 && n2 !== co2) return n2 + ' · ' + co2;
+        return n2 || co2 || '';
+      }
+      function opSizesSum(sizes) {
+        if (sizes === undefined || sizes === null) return null;
+        if (typeof sizes === 'number') return isFinite(sizes) ? sizes : null;
+        var total = 0, found = false;
+        if (Array.isArray(sizes)) {
+          sizes.forEach(function (el) {
+            var q = (el && typeof el === 'object') ? opLineQty(el) : (typeof el === 'number' ? el : null);
+            if (q !== null && isFinite(q)) { total += q; found = true; }
+          });
+          return found ? total : null;
+        }
+        if (typeof sizes === 'object') {
+          for (var k in sizes) {
+            var n = Number(sizes[k]);
+            if (sizes[k] !== '' && sizes[k] !== null && isFinite(n)) { total += n; found = true; }
+          }
+          return found ? total : null;
+        }
+        return null;
+      }
+      function opLineQty(line) {
+        if (line === undefined || line === null) return null;
+        if (typeof line === 'number') return isFinite(line) ? line : null;
+        if (typeof line !== 'object') return null;
+        var cand = [line.qty, line.quantity, line.count, line.num, line.total, line.pieces, line.amount];
+        for (var i = 0; i < cand.length; i++) {
+          if (cand[i] !== undefined && cand[i] !== null && cand[i] !== '' && isFinite(Number(cand[i]))) return Number(cand[i]);
+        }
+        return opSizesSum(line.sizes || line.size_qty || line.sizeQuantities || line.quantities);
+      }
+      function opLinesOf(o) {
+        var keys = ['lines', 'items', 'styles', 'products', 'details', 'order_items'];
+        for (var i = 0; i < keys.length; i++) {
+          if (Array.isArray(o[keys[i]]) && o[keys[i]].length) return o[keys[i]];
+        }
+        return null;
+      }
+      function opLineName(line) {
+        if (line === undefined || line === null) return '';
+        if (typeof line === 'string' || typeof line === 'number') return String(line);
+        if (typeof line !== 'object') return '';
+        return String(opPick(line, ['type', 'style', 'name', 'garment', 'item', 'product', 'title', 'kind']) || '');
+      }
+      function opSummaryText(o, lines) {
+        var src = (lines && lines.length) ? lines : (Array.isArray(o.garments) && o.garments.length ? o.garments : null);
+        if (src) {
+          var parts = [];
+          for (var i = 0; i < src.length && i < 3; i++) {
+            var nm = opLineName(src[i]);
+            if (!nm) continue;
+            var col = (src[i] && typeof src[i] === 'object') ? String(opPick(src[i], ['color', 'colour', 'color_name']) || '') : '';
+            var q = opLineQty(src[i]);
+            parts.push(nm + (col ? ' ' + col : '') + (q !== null ? ' ×' + q : ''));
+          }
+          if (parts.length) {
+            var t = parts.join('、');
+            if (src.length > 3) t += ' 等 ' + src.length + ' 款';
+            return t;
+          }
+        }
+        return String(opPick(o, ['style', 'type', 'garment', 'description', 'title']) || '');
+      }
+      function opTotalQty(o, lines) {
+        var total = 0, found = false;
+        if (lines) lines.forEach(function (l) {
+          var q = opLineQty(l);
+          if (q !== null) { total += q; found = true; }
+        });
+        if (found) return total;
+        var cand = [o.total_qty, o.totalQty, o.total_quantity, o.qty, o.quantity, o.count, o.pieces, o.num];
+        for (var i = 0; i < cand.length; i++) {
+          if (cand[i] !== undefined && cand[i] !== null && cand[i] !== '' && isFinite(Number(cand[i]))) return Number(cand[i]);
+        }
+        if (Array.isArray(o.garments)) return o.garments.length;
+        if (typeof o.garments === 'number' && isFinite(o.garments)) return o.garments;
+        return null;
+      }
+      function opNormalize(o) {
+        var lines = opLinesOf(o);
+        var date = opParseDate(opPick(o, ['delivery_date', 'deliveryDate', 'due_date', 'dueDate', 'delivery', 'deadline']));
+        var days = null;
+        if (date) days = Math.round((date.getTime() - opDateOnly(new Date()).getTime()) / 86400000);
+        return {
+          no: String(opPick(o, ['order_no', 'orderNo', 'no', 'order_number', 'orderNumber', 'code']) || ''),
+          customer: opCustomer(o),
+          summary: opSummaryText(o, lines),
+          qty: opTotalQty(o, lines),
+          date: date,
+          days: days,
+          statusLabel: opStatusLabel(o),
+          urgent: days === null ? 0 : (days <= 3 ? 2 : (days <= 7 ? 1 : 0))
+        };
+      }
+      function opExtractOrders(data) {
+        var rows = [];
+        if (Array.isArray(data)) rows = data;
+        else if (data && typeof data === 'object') {
+          var arr = data.rows || data.records || data.items || data.changes || data.data || [];
+          if (Array.isArray(arr)) rows = arr;
+        }
+        var latest = {};
+        rows.forEach(function (r, idx) {
+          if (!r || typeof r !== 'object') return;
+          var t = r.table_name || r.table || r.type || '';
+          if (t !== 'bulk_orders' && t !== 'suit_orders') return;
+          if (r.deleted === 1 || r.deleted === true || r.deleted === '1' || r.is_deleted) return;
+          var d = (r.data !== undefined && r.data !== null) ? r.data
+            : ((r.payload !== undefined && r.payload !== null) ? r.payload
+            : ((r.record !== undefined && r.record !== null) ? r.record : r));
+          if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
+          if (!d || typeof d !== 'object' || Array.isArray(d)) return;
+          if (d.deleted === true || d.deleted === 1 || d._deleted === true) return;
+          var key = t + ':' + String(r.id || r.row_id || d.id || opPick(d, ['order_no', 'orderNo', 'no', 'order_number']) || idx);
+          var upd = Number(r.updated_at || d.updated_at || 0) || 0;
+          if (!latest[key] || upd >= latest[key].upd) latest[key] = { t: t, d: d, upd: upd };
+        });
+        var bulk = [], suit = [];
+        for (var k in latest) {
+          var entry = latest[k];
+          if (opIsDelivered(entry.d)) continue;
+          (entry.t === 'bulk_orders' ? bulk : suit).push(opNormalize(entry.d));
+        }
+        function byDue(a, b) {
+          if (a.date && b.date) return a.date.getTime() - b.date.getTime();
+          if (a.date) return -1;
+          if (b.date) return 1;
+          return 0;
+        }
+        bulk.sort(byDue);
+        suit.sort(byDue);
+        return { bulk: bulk, suit: suit };
+      }
+      function opRenderPanel(listEl, summaryEl, orders, url, siteKey) {
+        var urgentCount = orders.filter(function (o) { return o.days !== null && o.days <= 7; }).length;
+        summaryEl.textContent = '共 ' + orders.length + ' 单' + (urgentCount ? ' · ' + urgentCount + ' 单快到期' : '') +
+          ' · ' + orders.length + ' open' + (urgentCount ? ' · ' + urgentCount + ' due soon' : '');
+        summaryEl.classList.toggle('has-urgent', urgentCount > 0);
+        listEl.innerHTML = '';
+        if (!orders.length) {
+          listEl.innerHTML = '<p class="empty">暂无未交货订单<br />No undelivered orders</p>';
+          return;
+        }
+        orders.forEach(function (o) {
+          var a = document.createElement('a');
+          a.className = 'op-row' + (o.urgent === 2 ? ' urgent-red' : (o.urgent === 1 ? ' urgent-yellow' : ''));
+          a.href = url;
+          var daysText, tagHtml = '';
+          if (o.days === null) daysText = '未填交货日期 No delivery date';
+          else if (o.days < 0) { daysText = '已逾期 ' + (-o.days) + ' 天 Overdue by ' + (-o.days) + 'd'; tagHtml = '<span class="op-tag op-tag-red">已逾期 Overdue</span>'; }
+          else if (o.days === 0) { daysText = '今天交货 Due today'; tagHtml = '<span class="op-tag op-tag-red">快交货 Due soon</span>'; }
+          else if (o.days <= 3) { daysText = '还剩 ' + o.days + ' 天 ' + o.days + ' days left'; tagHtml = '<span class="op-tag op-tag-red">快交货 Due soon</span>'; }
+          else if (o.days <= 7) { daysText = '还剩 ' + o.days + ' 天 ' + o.days + ' days left'; tagHtml = '<span class="op-tag op-tag-yellow">快到期 Due within a week</span>'; }
+          else daysText = '还剩 ' + o.days + ' 天 ' + o.days + ' days left';
+          a.innerHTML =
+            '<span class="op-row-top"><span class="op-no">' + esc(o.no || '（无单号 No order no.）') + '</span>' +
+            '<span class="spacer"></span>' + tagHtml +
+            '<span class="op-tag op-tag-status">' + esc(o.statusLabel) + '</span></span>' +
+            (o.customer ? '<span class="op-customer" style="display:block">' + esc(o.customer) + '</span>' : '') +
+            ((o.summary || o.qty !== null) ? '<span class="op-detail" style="display:block">' +
+              esc(o.summary || '') + (o.summary && o.qty !== null ? ' · ' : '') +
+              (o.qty !== null ? '共 ' + esc(String(o.qty)) + ' 件 pcs' : '') + '</span>' : '') +
+            '<span class="op-due"><span>交货 Delivery：' + (o.date ? esc(opFmtDate(o.date)) : '未填 Not set') + '</span>' +
+            '<span class="days">' + esc(daysText) + '</span></span>';
+          a.addEventListener('click', function (ev) {
+            if (!canAccessSite(siteKey)) {
+              ev.preventDefault();
+              showMsg('hub-msg', NO_ACCESS_MSG);
+              try { $('hub-msg').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+              return;
+            }
+            if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+            ev.preventDefault();
+            redirectWithCode(url).catch(function () { window.location.href = url; });
+          });
+          listEl.appendChild(a);
+        });
+      }
+      function loadOrderProgress() {
+        if (opLoading || !canSeeOrderProgress()) return;
+        opLoading = true;
+        var tok = getToken();
+        $('op-error').classList.add('hidden');
+        var refreshBtn = $('op-refresh');
+        if (refreshBtn) refreshBtn.disabled = true;
+        apiFetch('/api/sync/pull?since=0').then(function (data) {
+          if (getToken() !== tok) return;
+          var orders = opExtractOrders(data);
+          opRenderPanel($('op-bulk-list'), $('op-bulk-summary'), orders.bulk, 'https://zptb-orders.1316668677.workers.dev/', 'bulk');
+          opRenderPanel($('op-suit-list'), $('op-suit-summary'), orders.suit, 'https://zptb-suit.1316668677.workers.dev/', 'suit');
+          opLoadedFor = (me ? (me.username || '') : '') + '|' + tok;
+        }).catch(function () {
+          if (getToken() !== tok) return;
+          /* 拉取失败不白屏：两个板块写明失败，板块上方给重试按钮。
+             On failure, say so in both panels and offer the retry bar. */
+          $('op-error').classList.remove('hidden');
+          $('op-bulk-summary').textContent = '';
+          $('op-suit-summary').textContent = '';
+          $('op-bulk-list').innerHTML = '<p class="empty">加载失败 Load failed</p>';
+          $('op-suit-list').innerHTML = '<p class="empty">加载失败 Load failed</p>';
+        }).then(function () {
+          opLoading = false;
+          if (refreshBtn) refreshBtn.disabled = false;
+        });
+      }
+      $('op-refresh').addEventListener('click', function () { loadOrderProgress(); });
+      $('op-retry').addEventListener('click', function () { loadOrderProgress(); });
 
       function loadMe() {
         return apiFetch('/api/auth/me').then(function (data) {
