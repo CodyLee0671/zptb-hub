@@ -913,7 +913,9 @@
         invalid_request: '填写有问题，请检查后再试（密码最短 6 位）。\nSomething is invalid — please check the form (passwords need at least 6 characters).',
         confirm_required: '需要确认后才能清空。\nConfirmation is required.',
         forbidden: '只有管理员能修改低库存设置。\nOnly admins can change the low stock settings.',
-        admin_required: '只有管理员能修改低库存设置。\nOnly admins can change the low stock settings.'
+        admin_required: '只有管理员能修改低库存设置。\nOnly admins can change the low stock settings.',
+        network: '网络连接失败，请检查网络后再试。登录不会因为断网被退出。\nNetwork connection failed — please check your connection and try again. You are not logged out.',
+        timeout: '请求超时，服务器或网络太慢，请再试一次。\nThe request timed out — the network or server is slow. Please try again.'
       };
 
       var me = null;
@@ -957,7 +959,17 @@
           headers['Content-Type'] = 'application/json';
           init.body = typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body);
         }
+        /* 30 秒超时：网络慢或服务器没响应时给出明确提示，不无限转圈。
+           30s timeout so a dead network shows an error instead of hanging. */
+        var controller = null;
+        var timer = null;
+        if (typeof AbortController !== 'undefined') {
+          controller = new AbortController();
+          init.signal = controller.signal;
+          timer = setTimeout(function () { try { controller.abort(); } catch (e) {} }, 30000);
+        }
         return fetch(API + path, init).then(function (res) {
+          if (timer) clearTimeout(timer);
           return res.text().then(function (text) {
             var data = null;
             try { data = text ? JSON.parse(text) : null; } catch (e) {}
@@ -969,6 +981,12 @@
             }
             return data;
           });
+        }).catch(function (e) {
+          if (timer) clearTimeout(timer);
+          if (e && (e.code || e.status)) throw e;
+          var err2 = new Error((e && e.name === 'AbortError') ? 'timeout' : 'network');
+          err2.code = err2.message;
+          throw err2;
         });
       }
 
@@ -982,6 +1000,11 @@
         var el = $(id);
         el.textContent = text || '';
         el.className = 'msg ' + (ok ? 'ok' : 'err') + (text ? '' : ' hidden');
+        /* 管理页的提示在页面顶部，子页面操作时滚出屏幕看不见：出现提示时滚到它。
+           The admin message sits at the top; scroll it into view when shown. */
+        if (text && (id === 'admin-msg' || id === 'lowstock-msg')) {
+          try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        }
       }
 
       /* ---------- SSO redirect via one-time code ---------- */
@@ -1070,6 +1093,7 @@
       var notifCache = [];
       var notifUnread = 0;
       var notifOpen = false;
+      var notifError = false;
 
       function notifTime(v) {
         if (v == null || v === '') return '';
@@ -1105,6 +1129,7 @@
           return Promise.resolve();
         }
         return apiFetch('/api/notifications?limit=50').then(function (data) {
+          notifError = false;
           notifCache = (data && data.notifications) || [];
           if (data && typeof data.unread_count === 'number') {
             notifUnread = data.unread_count;
@@ -1114,9 +1139,10 @@
           updateBell();
           renderNotifs();
         }).catch(function () {
-          /* 接口还没上线或网络不好时，铃铛显示为空状态，不报错。
-             If the endpoint is not live yet, show an empty state silently. */
-          notifCache = []; notifUnread = 0;
+          /* 加载失败不能假装没有通知：保留已有的通知和角标数字，
+             面板里显示失败状态和重试按钮。
+             On failure keep the cached list and badge; show a retry state. */
+          notifError = true;
           updateBell();
           renderNotifs();
         });
@@ -1127,8 +1153,25 @@
         if (!wrap) return;
         wrap.innerHTML = '';
         if (!notifCache.length) {
-          wrap.innerHTML = '<div class="notif-empty">暂无通知<br />No notifications</div>';
+          if (notifError) {
+            wrap.innerHTML = '<div class="notif-empty">通知加载失败，请检查网络。<br />Couldn’t load notifications — check your connection.<br /><br /></div>';
+            var retryBtn = document.createElement('button');
+            retryBtn.type = 'button';
+            retryBtn.className = 'btn ghost small';
+            retryBtn.textContent = '重试 Retry';
+            retryBtn.addEventListener('click', function () { fetchNotifications(); });
+            wrap.querySelector('.notif-empty').appendChild(retryBtn);
+          } else {
+            wrap.innerHTML = '<div class="notif-empty">暂无通知<br />No notifications</div>';
+          }
           return;
+        }
+        if (notifError) {
+          var errBar = document.createElement('div');
+          errBar.className = 'notif-empty';
+          errBar.style.padding = '14px 18px';
+          errBar.textContent = '刷新失败，下面是上次的通知。 Refresh failed — showing the last loaded list.';
+          wrap.appendChild(errBar);
         }
         notifCache.forEach(function (n) {
           var item = document.createElement('button');
@@ -1259,11 +1302,20 @@
         showMsg('login-msg', '');
         var username = $('login-username').value.trim();
         var password = $('login-password').value;
-        fetch(API + '/api/auth/login', {
+        var loginController = null;
+        var loginTimer = null;
+        var loginInit = {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username: username, password: password })
-        }).then(function (res) {
+        };
+        if (typeof AbortController !== 'undefined') {
+          loginController = new AbortController();
+          loginInit.signal = loginController.signal;
+          loginTimer = setTimeout(function () { try { loginController.abort(); } catch (e) {} }, 30000);
+        }
+        fetch(API + '/api/auth/login', loginInit).then(function (res) {
+          if (loginTimer) clearTimeout(loginTimer);
           return res.text().then(function (text) {
             var data = null;
             try { data = text ? JSON.parse(text) : null; } catch (e) {}
@@ -1293,7 +1345,9 @@
             renderHub();
           });
         }).catch(function (e) {
+          if (loginTimer) clearTimeout(loginTimer);
           btn.disabled = false;
+          if (e && !e.code) e.code = (e.name === 'AbortError') ? 'timeout' : 'network';
           showMsg('login-msg', errText(e.code));
         });
       });
@@ -1344,7 +1398,7 @@
         var o = blankPerms();
         function set(site, keys) { keys.forEach(function (k) { if (o[site] && k in o[site]) o[site][k] = true; }); }
         if (duty === '文员') {
-          set('warehouse', ['view', 'add', 'edit', 'export']);
+          set('warehouse', ['view', 'add', 'edit', 'check', 'inbound', 'export']);
           set('suit', ['view', 'create', 'edit', 'export']);
           set('procurement', ['view']);
         } else if (duty === '采购') {
@@ -1401,6 +1455,14 @@
               if (typeof perms[g.key][pr[0]] === 'boolean') o[g.key][pr[0]] = perms[g.key][pr[0]];
             });
           });
+          /* 老账号还没有出库字段时，按仓储那边的老规矩：有修改权限就默认能出库，
+             不能在编辑表单里默认未勾选、一保存就把出库悄悄关掉。管理员仍可手动取消勾选。
+             Legacy accounts without an outbound flag follow warehouse.edit, so that
+             merely opening and saving the form never silently turns outbound off. */
+          if (perms.warehouse && typeof perms.warehouse.outbound !== 'boolean' &&
+              typeof perms.warehouse.edit === 'boolean') {
+            o.warehouse.outbound = perms.warehouse.edit;
+          }
         }
         PERM_GROUPS.forEach(function (g) {
           g.perms.forEach(function (pr) {
@@ -1682,9 +1744,12 @@
           row.className = 'list-row';
           var info = document.createElement('div');
           var tableLabel = TABLE_LABELS[r.table_name] || r.table_name || '';
+          var desc = r.label || r.title || r.name || r.summary || r.detail || '';
           info.innerHTML =
-            '<span class="main">' + esc(tableLabel) + '</span>' +
-            '<div class="meta">记录 Record：' + esc(r.row_id || '') + '<br />' +
+            '<span class="main">' + esc(tableLabel) + (desc ? '：' + esc(desc) : '') + '</span>' +
+            '<div class="meta">' +
+            (r.code ? '货号 Code：' + esc(r.code) + '<br />' : '') +
+            '记录 Record：' + esc(r.row_id || '') + '<br />' +
             '申请人 Requested by：' + esc(r.requested_by_name || r.requested_by || '') +
             (r.reason ? '<br />原因 Reason：' + esc(r.reason) : '') +
             '<br />' + esc(fmtTime(r.created_at)) + '</div>';
@@ -1694,7 +1759,7 @@
             var tag = document.createElement('span'); tag.className = 'tag pending'; tag.textContent = '待批准 Pending'; row.appendChild(tag);
             var okBtn = document.createElement('button');
             okBtn.type = 'button'; okBtn.className = 'btn small'; okBtn.textContent = '批准删除 Approve';
-            okBtn.addEventListener('click', function () { decideRequest(r.id, 'approve', okBtn); });
+            okBtn.addEventListener('click', function () { confirmDeleteApprove(r, okBtn); });
             row.appendChild(okBtn);
             var noBtn = document.createElement('button');
             noBtn.type = 'button'; noBtn.className = 'btn ghost small'; noBtn.textContent = '拒绝 Reject';
@@ -1709,6 +1774,23 @@
           wrap.appendChild(row);
         });
       }
+      /* 批准删除前先弹确认框，把要删的类别、记录和申请人列清楚，不能盲批。
+         Approve needs an explicit confirmation showing what will be deleted. */
+      function confirmDeleteApprove(r, btn) {
+        var tableLabel = TABLE_LABELS[r.table_name] || r.table_name || '';
+        var desc = r.label || r.title || r.name || r.summary || r.detail || '';
+        openModal(
+          '确认批准删除 Confirm Delete',
+          '要批准删除这条数据吗？<br />类别 Type：' + esc(tableLabel) +
+          (desc ? '<br />内容 Item：' + esc(desc) : '') +
+          (r.code ? '<br />货号 Code：' + esc(r.code) : '') +
+          '<br />记录 Record：' + esc(r.row_id || '') +
+          '<br />申请人 Requested by：' + esc(r.requested_by_name || r.requested_by || '') +
+          '<span class="en-line">Approving deletes this record on the server and syncs the deletion to all devices. This cannot be undone.</span>',
+          '批准删除 Approve Delete',
+          function () { decideRequest(r.id, 'approve', btn); }
+        );
+      }
       function decideRequest(id, action, btn) {
         btn.disabled = true;
         showMsg('admin-msg', '');
@@ -1716,6 +1798,7 @@
         .then(function () {
           showMsg('admin-msg', action === 'approve' ? '已批准，这条数据已删除。\nApproved — the record has been deleted.' : '已拒绝这条删除申请。\nDelete request rejected.', true);
           loadRequests();
+          fetchNotifications();
         }).catch(function (e) { btn.disabled = false; showMsg('admin-msg', errText(e.code)); });
       }
       $('req-refresh').addEventListener('click', loadRequests);
@@ -1823,14 +1906,31 @@
       $('log-more').addEventListener('click', function () { fetchLogPage(true); });
 
       /* ---------- Low stock settings ---------- */
+      var lsReady = false;
       function loadLowStock() {
+        lsReady = false;
+        $('ls-save').disabled = true;
         showMsg('lowstock-msg', '');
         $('ls-recipients').innerHTML = '<p class="empty">正在加载… Loading…</p>';
-        var settingsReq = apiFetch('/api/settings').catch(function () { return null; });
+        var settingsFailed = false;
+        var settingsReq = apiFetch('/api/settings').catch(function () { settingsFailed = true; return null; });
         var usersReq = apiFetch('/api/users').then(function (data) {
           return (data && (data.users || data)) || [];
         });
         Promise.all([settingsReq, usersReq]).then(function (res) {
+          /* 设置没加载成功就绝不能保存：否则会把服务器上已存的通知人覆盖成空。
+             Never allow saving when the saved settings failed to load. */
+          if (settingsFailed || !res[0]) {
+            $('ls-recipients').innerHTML = '<p class="empty">低库存设置加载失败，请检查网络后重试。保存已暂停，避免覆盖已有设置。<br />Settings failed to load — saving is paused so nothing gets overwritten.</p>';
+            var retryBtn = document.createElement('button');
+            retryBtn.type = 'button';
+            retryBtn.className = 'btn ghost small';
+            retryBtn.textContent = '重新加载 Reload';
+            retryBtn.addEventListener('click', loadLowStock);
+            $('ls-recipients').appendChild(retryBtn);
+            showMsg('lowstock-msg', errText('network'));
+            return;
+          }
           var settings = res[0] || {};
           var users = res[1] || [];
           var threshold = settings.low_stock_threshold;
@@ -1841,6 +1941,8 @@
           var savedSet = {};
           if (hasSaved) saved.forEach(function (id) { savedSet[String(id)] = true; });
           renderLowStockRecipients(users, hasSaved, savedSet);
+          lsReady = true;
+          $('ls-save').disabled = false;
         }).catch(function (e) {
           $('ls-recipients').innerHTML = '<p class="empty">' + esc(errText(e.code)) + '</p>';
         });
@@ -1870,6 +1972,10 @@
       $('lowstock-form').addEventListener('submit', function (ev) {
         ev.preventDefault();
         showMsg('lowstock-msg', '');
+        if (!lsReady) {
+          showMsg('lowstock-msg', '设置还没加载完或加载失败，请先重新加载再保存。\nSettings have not loaded yet — reload them before saving.');
+          return;
+        }
         var raw = $('ls-threshold').value;
         var threshold = Number(raw);
         if (raw === '' || isNaN(threshold) || threshold < 0 || Math.floor(threshold) !== threshold) {
@@ -1901,8 +2007,17 @@
         btn.disabled = true;
         showMsg('admin-msg', '');
         var token = getToken();
-        fetch(API + '/api/admin/backup', { headers: token ? { 'Authorization': 'Bearer ' + token } : {} })
+        var bkController = null;
+        var bkTimer = null;
+        var bkInit = { headers: token ? { 'Authorization': 'Bearer ' + token } : {} };
+        if (typeof AbortController !== 'undefined') {
+          bkController = new AbortController();
+          bkInit.signal = bkController.signal;
+          bkTimer = setTimeout(function () { try { bkController.abort(); } catch (e) {} }, 60000);
+        }
+        fetch(API + '/api/admin/backup', bkInit)
         .then(function (res) {
+          if (bkTimer) clearTimeout(bkTimer);
           if (!res.ok) throw new Error('http_' + res.status);
           return res.blob();
         }).then(function (blob) {
@@ -1918,9 +2033,10 @@
           setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
           btn.disabled = false;
           showMsg('admin-msg', '备份已下载。\nBackup downloaded.', true);
-        }).catch(function () {
+        }).catch(function (e) {
+          if (bkTimer) clearTimeout(bkTimer);
           btn.disabled = false;
-          showMsg('admin-msg', errText(''));
+          showMsg('admin-msg', errText(e && e.name === 'AbortError' ? 'timeout' : ''));
         });
       });
 
@@ -1942,9 +2058,30 @@
             clearNextParam();
             renderHub();
           }
-        }).catch(function () {
-          setToken('');
-          showView('login');
+        }).catch(function (e) {
+          /* 只有服务器明确说登录失效（401/403）才清令牌退回登录页；
+             断网或超时保留登录状态，给重试入口，不把人登出。
+             Only a real 401/403 clears the token; network failures keep the session. */
+          if (e && (e.status === 401 || e.status === 403)) {
+            setToken('');
+            showView('login');
+            return;
+          }
+          var loadEl = $('view-loading');
+          $('view-login').classList.add('hidden');
+          $('view-hub').classList.add('hidden');
+          $('view-admin').classList.add('hidden');
+          loadEl.classList.remove('hidden');
+          loadEl.innerHTML = '';
+          var p = document.createElement('p');
+          p.textContent = '网络连接失败，暂时打不开工作台。你的登录还在，网络恢复后点重试就行。 Network connection failed — you are still signed in. Tap retry when the connection is back.';
+          loadEl.appendChild(p);
+          var retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'btn';
+          retry.textContent = '重试 Retry';
+          retry.addEventListener('click', function () { window.location.reload(); });
+          loadEl.appendChild(retry);
         });
       })();
     </script>
