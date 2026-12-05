@@ -1137,6 +1137,7 @@
       }
       function showDenyMsg() {
         if (!$('view-admin').classList.contains('hidden')) showMsg('admin-msg', NO_ACCESS_MSG);
+        else if (!$('view-login').classList.contains('hidden')) showMsg('login-msg', NO_ACCESS_MSG);
         else showMsg('hub-msg', NO_ACCESS_MSG);
       }
       function denySiteAccess() {
@@ -1145,7 +1146,10 @@
       }
 
       /* ---------- Hub ---------- */
-      function renderHub() {
+      /* 只刷新顶栏（姓名/职责）和卡片可见性，不切视图、不拉通知：
+         在管理页保存账号后也要能原地更新自己的信息。
+         Repaints the user bar and card visibility in place (no view switch). */
+      function paintHubChrome() {
         if (!me) return;
         var perms = me.permissions || {};
         var isAdmin = me.role === 'admin';
@@ -1161,9 +1165,13 @@
         $('me-meta').textContent =
           (me.duty ? '职责 Duty：' + me.duty + '　·　' : '') +
           (isAdmin ? '管理员 Admin' : '普通用户 Staff');
+        updateBell();
+      }
+      function renderHub() {
+        if (!me) return;
+        paintHubChrome();
         showMsg('hub-msg', '');
         showView('hub');
-        updateBell();
         fetchNotifications();
       }
 
@@ -1208,12 +1216,16 @@
       }
 
       function fetchNotifications() {
-        if (!getToken()) {
+        var tok = getToken();
+        if (!tok) {
           notifCache = []; notifUnread = 0;
           updateBell(); renderNotifs();
           return Promise.resolve();
         }
         return apiFetch('/api/notifications?limit=50').then(function (data) {
+          /* 请求在路上时已退出或换号：丢弃这份旧结果，别把清掉的通知填回来。
+             Signed out (or in as someone else) while this was in flight: drop it. */
+          if (getToken() !== tok) return;
           notifError = false;
           notifCache = (data && data.notifications) || [];
           if (data && typeof data.unread_count === 'number') {
@@ -1224,6 +1236,7 @@
           updateBell();
           renderNotifs();
         }).catch(function () {
+          if (getToken() !== tok) return;
           /* 加载失败不能假装没有通知：保留已有的通知和角标数字，
              面板里显示失败状态和重试按钮。
              On failure keep the cached list and badge; show a retry state. */
@@ -1369,7 +1382,10 @@
         if (notifOpen && !$('notif-wrap').contains(ev.target)) closeNotifPanel();
       });
       document.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Escape' && notifOpen) closeNotifPanel();
+        if (ev.key !== 'Escape') return;
+        if (notifOpen) closeNotifPanel();
+        var overlay = $('modal-overlay');
+        if (overlay && !overlay.classList.contains('hidden')) closeModal();
       });
       $('notif-read-all').addEventListener('click', function () {
         if (!notifCache.length) return;
@@ -1475,7 +1491,7 @@
           redirectWithCode(target).catch(function () { window.location.href = target; });
         });
       });
-      $('back-hub-btn').addEventListener('click', function () { showAdminMain(); showView('hub'); window.scrollTo(0, 0); });
+      $('back-hub-btn').addEventListener('click', function () { showAdminMain(); renderHub(); window.scrollTo(0, 0); });
       $('open-accounts-btn').addEventListener('click', function () { openAccounts(); });
       $('open-edit-btn').addEventListener('click', function () { openEditRequests(); });
       $('open-delete-btn').addEventListener('click', function () { openDeleteRequests(); });
@@ -1764,7 +1780,9 @@
           }).catch(function (e) { done(); showMsg('admin-msg', errText(e.code)); });
         }
       });
-      function renderHubKeep() { /* refresh me without leaving admin view */ }
+      /* 保存账号后用最新 /me 原地刷新顶栏和卡片，但不离开管理页。
+         Refresh my own header/cards from the fresh /me without leaving admin. */
+      function renderHubKeep() { paintHubChrome(); }
 
       /* ---------- Edit requests ---------- */
       var EDIT_FIELD_LABELS = {
@@ -1998,6 +2016,9 @@
           var more2 = $('log-more');
           if (more2) more2.disabled = false;
           if (!append) $('log-list').innerHTML = '<p class="empty">' + esc(errText(e.code)) + '</p>';
+          /* 加载更多失败也要出声，不能点了没反应。
+             A failed "load more" must say so, not silently do nothing. */
+          else showMsg('admin-msg', errText(e.code));
         });
       }
       function renderLog(entries, append) {
@@ -2133,7 +2154,12 @@
         fetch(API + '/api/admin/backup', bkInit)
         .then(function (res) {
           if (bkTimer) clearTimeout(bkTimer);
-          if (!res.ok) throw new Error('http_' + res.status);
+          if (!res.ok) {
+            var be = new Error('http_' + res.status);
+            be.code = 'http_' + res.status;
+            be.status = res.status;
+            throw be;
+          }
           return res.blob();
         }).then(function (blob) {
           var url = URL.createObjectURL(blob);
@@ -2151,7 +2177,10 @@
         }).catch(function (e) {
           if (bkTimer) clearTimeout(bkTimer);
           btn.disabled = false;
-          showMsg('admin-msg', errText(e && e.name === 'AbortError' ? 'timeout' : ''));
+          /* 备份接口 401 和其它接口一样处理：登录过期就回登录页并说明。
+             A 401 here means the session is over, same as every other call. */
+          if (e && e.status === 401) { handleSessionExpired(); return; }
+          showMsg('admin-msg', errText(e && e.name === 'AbortError' ? 'timeout' : (e && e.code) || ''));
         });
       });
 
