@@ -535,6 +535,8 @@
         padding: 14px 2px;
         font-size: 14px;
         line-height: 1.7;
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
       .log-row:last-child { border-bottom: none; }
       .log-row .when { color: var(--ink2); font-size: 13px; }
@@ -2328,6 +2330,31 @@
           else showMsg('admin-msg', errText(e.code));
         });
       }
+      /* 操作记录只显示人话：谁、做了什么、什么时候。
+         detail 里只留看得懂的对象名（账号名 / 单号 / 货号等）；
+         原始 JSON、UUID、内部表名和字段名一律不显示，row_id 永远不显示。
+         The audit log shows plain words only: who, what, when. From the raw
+         detail we keep only a human-readable object name (account name, order
+         number, item code); raw JSON, UUIDs, internal table/field names and
+         the row id are never shown. */
+      var UUID_RE = /[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/g;
+      function logObjectName(en) {
+        var d = en.detail == null ? '' : String(en.detail);
+        d = d.replace(/\s+/g, ' ').trim();
+        if (!d) return '';
+        if (d.charAt(0) === '{' || d.charAt(0) === '[') return ''; /* 原始 JSON 不显示 Raw JSON is never shown */
+        d = d.replace(UUID_RE, ' ');
+        d = d.replace(/\b[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{2,}){2,}\b/g, ' '); /* 被截断的 UUID 碎片 Truncated UUID fragments */
+        d = d.replace(/\b[0-9a-fA-F]{16,}\b/g, ' '); /* 长串十六进制内部编号 Long hex internal ids */
+        if (/["{}[\]]/.test(d)) return ''; /* 剩下的像代码 / JSON 碎片就不显示 Leftover code-like fragments are dropped */
+        if (/^\d+$/.test(d)) return ''; /* 纯数字（条数等）不是对象名 A bare count is not an object name */
+        if (/^[a-z][a-z0-9]*(_[a-z0-9]+)+$/.test(d)) return ''; /* snake_case 内部字段名 Internal field names */
+        var parts = d.split(/\s*[·•|]\s*/).map(function (s) { return s.trim(); })
+          .filter(function (s) { return !!s; });
+        d = parts.join(' · ');
+        if (d.length > 80) d = d.slice(0, 80) + '…';
+        return d;
+      }
       function renderLog(entries, append) {
         var wrap = $('log-list');
         if (!append) wrap.innerHTML = '';
@@ -2335,12 +2362,14 @@
         entries.forEach(function (en) {
           var row = document.createElement('div');
           row.className = 'log-row';
-          var action = ACTION_LABELS[en.action] || en.action || '';
-          var detail = [en.table_name ? (TABLE_LABELS[en.table_name] || en.table_name) : '', en.detail || '', en.row_id || '']
-            .filter(function (x) { return !!x; }).join(' · ');
+          /* 未知动作也只给一句通用说法，绝不露原始动作代码。
+             Unknown actions get a generic label — never the raw action code. */
+          var action = ACTION_LABELS[en.action] || '其他操作 Other Operation';
+          var obj = logObjectName(en);
+          if (!obj && en.table_name && TABLE_LABELS[en.table_name]) obj = TABLE_LABELS[en.table_name];
           row.innerHTML =
             '<span class="who">' + esc(en.username || '') + '</span>　' + esc(action) +
-            (detail ? '<br />' + esc(detail) : '') +
+            (obj ? '：' + esc(obj) : '') +
             '<br /><span class="when">' + esc(fmtTime(en.created_at)) + '</span>';
           wrap.appendChild(row);
         });
