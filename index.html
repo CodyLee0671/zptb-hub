@@ -526,10 +526,62 @@
       .accounts-topbar .who { font-size: 17px; font-weight: 700; line-height: 1.5; }
       .accounts-topbar .who .en { font-weight: 500; color: var(--ink2); font-size: 13px; margin-left: 6px; }
       .admin-menu { display: grid; gap: 14px; }
-      .admin-menu .accounts-entry-btn { width: 100%; justify-content: space-between; padding-left: 20px; padding-right: 20px; background: var(--surface); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow); }
+      .admin-menu .accounts-entry-btn { width: 100%; justify-content: flex-start; gap: 14px; padding-left: 20px; padding-right: 20px; background: var(--surface); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow); }
       .admin-menu .accounts-entry-btn:hover { background: var(--surface2); border-color: var(--line); }
       .admin-menu .accounts-entry-btn .entry-label { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; text-align: left; }
       .admin-menu .accounts-entry-btn .entry-label .en { font-size: 13px; font-weight: 500; color: var(--ink2); }
+
+      /* ---------- Settings home: grouped entry list ---------- */
+      .menu-group { margin-bottom: 30px; }
+      .menu-group:last-child { margin-bottom: 4px; }
+      .menu-group-title {
+        margin: 0 0 12px;
+        font-size: 13.5px;
+        font-weight: 700;
+        letter-spacing: .05em;
+        color: var(--ink2);
+        line-height: 1.5;
+      }
+      .menu-group-title .en { font-weight: 500; letter-spacing: .03em; margin-left: 8px; }
+      .entry-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        background: var(--chip);
+        color: var(--navy);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+      }
+      @media (prefers-color-scheme: dark){ .entry-icon{ color:#8fc3ee; } }
+      .entry-icon svg { width: 21px; height: 21px; }
+      .entry-text { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; flex: 1; text-align: left; }
+      .entry-name { font-size: 15.5px; font-weight: 700; line-height: 1.45; }
+      .entry-name .en { font-size: 13px; font-weight: 500; color: var(--ink2); margin-left: 7px; }
+      .entry-desc { font-size: 13px; font-weight: 500; color: var(--ink2); line-height: 1.55; }
+      .entry-badge {
+        min-width: 26px;
+        height: 26px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: var(--red);
+        color: #ffffff;
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 26px;
+        text-align: center;
+        flex: none;
+      }
+      .admin-menu .accounts-entry-btn.danger-entry {
+        border-color: var(--red-line);
+        background: var(--red-bg);
+      }
+      .admin-menu .accounts-entry-btn.danger-entry:hover { background: var(--red-bg); border-color: var(--red); }
+      .danger-entry .entry-icon { background: var(--red); color: #ffffff; }
+      .danger-entry .entry-name { color: var(--red); }
+      .danger-entry .entry-name .en, .danger-entry .entry-desc { color: var(--red); opacity: .85; }
+      .danger-entry .arrow { color: var(--red); }
 
       /* ---------- Shared sizes / styles / colours config ---------- */
       .cfg-group { margin-bottom: 26px; }
@@ -800,15 +852,70 @@
         <div id="admin-msg" class="msg hidden" role="alert"></div>
 
         <div id="admin-main">
-          <div class="admin-menu">
-            <button type="button" class="btn accounts-entry-btn" id="open-accounts-btn"><span class="entry-label">账号管理<span class="en">Account Management</span></span><span class="arrow" aria-hidden="true">→</span></button>
-            <button type="button" class="btn accounts-entry-btn" id="open-edit-btn"><span class="entry-label">修改审批<span class="en">Edit Requests</span></span><span class="arrow" aria-hidden="true">→</span></button>
-            <button type="button" class="btn accounts-entry-btn" id="open-delete-btn"><span class="entry-label">删除审批<span class="en">Delete Requests</span></span><span class="arrow" aria-hidden="true">→</span></button>
-            <button type="button" class="btn accounts-entry-btn" id="open-clear-btn"><span class="entry-label">一键清空<span class="en">Clear Data</span></span><span class="arrow" aria-hidden="true">→</span></button>
-            <button type="button" class="btn accounts-entry-btn" id="open-log-btn"><span class="entry-label">操作记录<span class="en">Audit Log</span></span><span class="arrow" aria-hidden="true">→</span></button>
-            <button type="button" class="btn accounts-entry-btn" id="open-backup-btn"><span class="entry-label">备份下载<span class="en">Backup</span></span><span class="arrow" aria-hidden="true">→</span></button>
-            <button type="button" class="btn accounts-entry-btn" id="open-lowstock-btn"><span class="entry-label">低库存设置<span class="en">Low Stock Settings</span></span><span class="arrow" aria-hidden="true">→</span></button>
-            <button type="button" class="btn accounts-entry-btn" id="open-bulkconfig-btn"><span class="entry-label">尺码 / 款式 / 颜色<span class="en">Sizes / Styles / Colours</span></span><span class="arrow" aria-hidden="true">→</span></button>
+          <div class="menu-group">
+            <h3 class="menu-group-title">账号与权限<span class="en">Accounts &amp; Permissions</span></h3>
+            <div class="admin-menu">
+              <button type="button" class="btn accounts-entry-btn" id="open-accounts-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4" /><path d="M3.5 19.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5" /><path d="M16 5.2a3.4 3.4 0 0 1 0 5.9M18.6 15.3c1.1.8 1.7 2 2 3.7" /></svg></span>
+                <span class="entry-text"><span class="entry-name">账号管理<span class="en">Account Management</span></span><span class="entry-desc">添加账号、设职责和每站权限 Add accounts, duties and per-site permissions</span></span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-group">
+            <h3 class="menu-group-title">审批<span class="en">Approvals</span></h3>
+            <div class="admin-menu">
+              <button type="button" class="btn accounts-entry-btn" id="open-delete-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16" /><path d="M9 6V4.5A.5.5 0 0 1 9.5 4h5a.5.5 0 0 1 .5.5V6" /><path d="M6.5 6.5 7.4 19a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9l.9-12.5" /><path d="M10 10.5v5.5M14 10.5v5.5" /></svg></span>
+                <span class="entry-text"><span class="entry-name">删除审批<span class="en">Delete Requests</span></span><span class="entry-desc">批准或拒绝各站提交的删除申请 Approve or reject delete requests</span></span>
+                <span class="entry-badge hidden" id="badge-delete">0</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
+              <button type="button" class="btn accounts-entry-btn" id="open-edit-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 18.5 9.5 9 19H5v-4L14.5 5.5Z" /><path d="M12.8 7.2l4 4" /></svg></span>
+                <span class="entry-text"><span class="entry-name">修改审批<span class="en">Edit Requests</span></span><span class="entry-desc">批准或拒绝仓储货物数据的修改申请 Approve or reject warehouse item edits</span></span>
+                <span class="entry-badge hidden" id="badge-edit">0</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-group">
+            <h3 class="menu-group-title">基础资料<span class="en">Master Data</span></h3>
+            <div class="admin-menu">
+              <button type="button" class="btn accounts-entry-btn" id="open-bulkconfig-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h16M4 12h16M4 16.5h16" /><circle cx="9" cy="7.5" r="1.7" fill="var(--surface)" /><circle cx="15" cy="12" r="1.7" fill="var(--surface)" /><circle cx="7" cy="16.5" r="1.7" fill="var(--surface)" /></svg></span>
+                <span class="entry-text"><span class="entry-name">尺码 / 款式 / 颜色<span class="en">Sizes / Styles / Colours</span></span><span class="entry-desc">大货、仓储、采购三站共用的下拉选项 Shared dropdown lists for three sites</span></span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
+              <button type="button" class="btn accounts-entry-btn" id="open-lowstock-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V10M9.3 19V5M14.7 19v-8M20 19V8" /></svg></span>
+                <span class="entry-text"><span class="entry-name">低库存设置<span class="en">Low Stock Settings</span></span><span class="entry-desc">库存低到多少提醒、提醒发给谁 Threshold and who gets notified</span></span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-group">
+            <h3 class="menu-group-title">数据<span class="en">Data</span></h3>
+            <div class="admin-menu">
+              <button type="button" class="btn accounts-entry-btn" id="open-log-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg></span>
+                <span class="entry-text"><span class="entry-name">操作记录<span class="en">Audit Log</span></span><span class="entry-desc">谁在什么时候做了什么 Who did what, and when</span></span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
+              <button type="button" class="btn accounts-entry-btn" id="open-backup-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5" /><path d="m7.8 10.8 4.2 4.2 4.2-4.2" /><path d="M4.5 19.5h15" /></svg></span>
+                <span class="entry-text"><span class="entry-name">备份下载<span class="en">Backup</span></span><span class="entry-desc">下载一份完整数据的备份 Download a full data backup</span></span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
+              <button type="button" class="btn accounts-entry-btn danger-entry" id="open-clear-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 19.5h18.4L12 4Z" /><path d="M12 10v4.2" /><path d="M12 17.2v.1" /></svg></span>
+                <span class="entry-text"><span class="entry-name">清空数据<span class="en">Clear Data</span></span><span class="entry-desc">清空业务数据（账号保留），清掉后找不回来 Clears business data — cannot be undone</span></span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
           </div>
         </div><!-- /admin-main -->
 
@@ -1774,6 +1881,9 @@
         var main = $('admin-main');
         if (main) main.classList.remove('hidden');
         ADMIN_SUBPAGES.forEach(function (id) { var el = $(id); if (el) el.classList.add('hidden'); });
+        /* 每次回到设置首页都重新数待审批数量，批完回来角标就是最新的。
+           Recount pending approvals every time the settings home is shown. */
+        if (me && me.role === 'admin' && getToken()) refreshPendingCounts();
       }
       function openAdminSub(id) {
         var main = $('admin-main');
@@ -1793,6 +1903,31 @@
         showView('admin');
         window.scrollTo(0, 0);
         showMsg('admin-msg', '');
+      }
+
+      /* 审批入口的待处理数量角标：和两个审批子页读同一份数据，只数待批准的；
+         拉不到就保持隐藏，不拿旧数字冒充。回到设置首页时重新数一次。
+         Pending-count badges on the approval entries, from the same endpoints
+         the sub-pages use. Hidden when the fetch fails — never a stale number. */
+      function setEntryBadge(id, count) {
+        var el = $(id);
+        if (!el) return;
+        if (count > 0) {
+          el.textContent = count > 99 ? '99+' : String(count);
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      }
+      function refreshPendingCounts() {
+        apiFetch('/api/admin/delete-requests').then(function (data) {
+          var list = (data && data.requests) || [];
+          setEntryBadge('badge-delete', list.filter(function (r) { return r.status === 'pending'; }).length);
+        }).catch(function () {});
+        apiFetch('/api/edit-requests').then(function (data) {
+          var list = (data && data.requests) || [];
+          setEntryBadge('badge-edit', list.filter(function (r) { return r.status === 'pending'; }).length);
+        }).catch(function () {});
       }
 
       function loadUsers() {
