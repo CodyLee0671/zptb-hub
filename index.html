@@ -629,6 +629,32 @@
       .log-row .when { color: var(--ink2); font-size: 13px; }
       .log-row .who { font-weight: 700; }
 
+      /* ---------- Bulk order edit approvals: before / after compare ---------- */
+      .be-detail { flex: 1 1 100%; width: 100%; min-width: 0; margin-top: 4px; }
+      .be-compare {
+        border: 1px solid var(--line-soft);
+        border-radius: 10px;
+        background: var(--surface2);
+        overflow: hidden;
+      }
+      .be-row {
+        display: grid;
+        grid-template-columns: minmax(76px, .85fr) minmax(0, 1fr) minmax(0, 1fr);
+        border-bottom: 1px solid var(--line-soft);
+      }
+      .be-row:last-child { border-bottom: none; }
+      .be-row > div { padding: 9px 11px; font-size: 13.5px; line-height: 1.6; word-break: break-word; overflow-wrap: anywhere; min-width: 0; }
+      .be-row .be-field { font-weight: 700; color: var(--ink2); font-size: 12.5px; }
+      .be-row.be-head { background: var(--chip); }
+      .be-row.be-head > div { font-weight: 700; font-size: 12.5px; color: var(--ink2); padding-top: 7px; padding-bottom: 7px; }
+      .be-row.changed .be-new { font-weight: 700; }
+      .be-row.changed { background: var(--warn-bg); }
+      .be-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
+      @media (max-width: 560px) {
+        .be-row { grid-template-columns: minmax(64px, .8fr) minmax(0, 1fr) minmax(0, 1fr); }
+        .be-row > div { padding: 8px 8px; font-size: 13px; }
+      }
+
       .user-row { cursor: pointer; }
       .user-row:hover, .user-row:focus-visible { border-color: var(--line); background: var(--surface2); outline: none; }
 
@@ -1021,6 +1047,12 @@
                 <span class="entry-badge hidden" id="badge-edit">0</span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
+              <button type="button" class="btn accounts-entry-btn hidden" id="open-bulk-edit-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="16" rx="2" /><path d="M9 4.5V3h6v1.5" /><path d="M9 10.5h6" /><path d="m9 16.8 1.8 1.8 3.4-3.6" /></svg></span>
+                <span class="entry-text"><span class="entry-name">订单修改审批<span class="en">Order Edit Approvals</span></span><span class="entry-desc">批准或拒绝大货订单的数据修改申请 Approve or reject bulk order edits</span></span>
+                <span class="entry-badge hidden" id="badge-bulk-edit">0</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
             </div>
           </div>
 
@@ -1136,6 +1168,22 @@
             <div id="edit-req-list"><p class="empty">正在加载… Loading…</p></div>
             <div class="btn-row">
               <button type="button" class="btn ghost small" id="edit-req-refresh">刷新 Refresh</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bulk order edit approvals sub-page -->
+        <div id="admin-bulk-edit" class="hidden">
+          <div class="accounts-topbar">
+            <button type="button" class="btn ghost back-to-admin">← 返回设置 Back to Settings</button>
+            <span class="who">订单修改审批<span class="en">Order Edit Approvals</span></span>
+          </div>
+          <div class="panel" id="panel-bulk-edit-requests">
+            <h2>订单修改申请<span class="en">Order Edit Requests</span></h2>
+            <p class="desc">大货订单里申请修改订单数据（客户、款式、件数、单价、订金、交货日期等）的，都在这里批准。点「查看对照」能看改前 / 改后。批准后修改才会生效；拒绝则订单保持原样。<br />Requests to change bulk order data (customer, styles, quantities, prices, deposit, delivery date and so on) are approved here. Tap “View changes” to compare before / after. The change only takes effect after approval; rejecting leaves the order unchanged.</p>
+            <div id="bulk-edit-req-list"><p class="empty">正在加载… Loading…</p></div>
+            <div class="btn-row">
+              <button type="button" class="btn ghost small" id="bulk-edit-req-refresh">刷新 Refresh</button>
             </div>
           </div>
         </div>
@@ -1339,7 +1387,10 @@
         user_patch: '修改账号 Account Updated',
         bulk_status_request_create: '大货订单申请改状态 Bulk Status Change Requested',
         bulk_status_request_approve: '大货订单批准改状态 Bulk Status Change Approved',
-        bulk_status_request_reject: '大货订单拒绝改状态 Bulk Status Change Rejected'
+        bulk_status_request_reject: '大货订单拒绝改状态 Bulk Status Change Rejected',
+        order_edit_request: '申请修改大货订单 Bulk Order Edit Requested',
+        order_edit_approve: '批准修改大货订单 Bulk Order Edit Approved',
+        order_edit_reject: '拒绝修改大货订单 Bulk Order Edit Rejected'
       };
       var CLEAR_LABELS = {
         all: '全部业务数据 All Business Data',
@@ -1535,18 +1586,65 @@
       /* 只刷新顶栏（姓名/职责）和卡片可见性，不切视图、不拉通知：
          在管理页保存账号后也要能原地更新自己的信息。
          Repaints the user bar and card visibility in place (no view switch). */
+      /* 大货订单修改审批权限：管理员默认有；其他人看大货订单的「审批状态」
+         (bulk.approve) 有没有勾上——老板、文员A 按职责预设都有。
+         Bulk order edit approval rights: admins always have them; everyone
+         else needs the Bulk Orders “Approve Status” permission (bulk.approve),
+         which the boss and Clerk A presets include. */
+      function hasBulkApprove() {
+        if (!me) return false;
+        if (me.role === 'admin') return true;
+        var perms = me.permissions || {};
+        return !!(perms.bulk && perms.bulk.approve);
+      }
+      /* 设置首页入口可见性：订单修改审批入口只给有 bulk.approve 的人看；
+         不是管理员但有审批权的人（老板 / 文员A）进设置后只看得到这一项，
+         账号、删除 / 仓储修改审批、基础资料和数据区都不显示。
+         Settings entry visibility: the Order Edit Approvals entry shows only
+         to bulk approvers. A non-admin approver (boss / Clerk A) who opens
+         Settings sees just that entry — account, delete / warehouse-edit,
+         master-data and data entries stay hidden for them. */
+      function applyAdminMenuVisibility() {
+        var bulkBtn = $('open-bulk-edit-btn');
+        if (!bulkBtn) return;
+        var canBulk = hasBulkApprove();
+        bulkBtn.classList.toggle('hidden', !canBulk);
+        if (!me) return;
+        if (me.role === 'admin') {
+          ['open-accounts-btn', 'open-delete-btn', 'open-edit-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-log-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
+            var el = $(id); if (el) el.classList.remove('hidden');
+          });
+          var groups = document.querySelectorAll('#admin-main .menu-group');
+          for (var i = 0; i < groups.length; i++) groups[i].classList.remove('hidden');
+          return;
+        }
+        if (canBulk) {
+          ['open-accounts-btn', 'open-delete-btn', 'open-edit-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-log-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
+            var el = $(id); if (el) el.classList.add('hidden');
+          });
+          var groups2 = document.querySelectorAll('#admin-main .menu-group');
+          for (var j = 0; j < groups2.length; j++) {
+            var btns = groups2[j].querySelectorAll('.accounts-entry-btn');
+            var anyVisible = false;
+            for (var k = 0; k < btns.length; k++) if (!btns[k].classList.contains('hidden')) anyVisible = true;
+            groups2[j].classList.toggle('hidden', !anyVisible);
+          }
+        }
+      }
       function paintHubChrome() {
         if (!me) return;
         var perms = me.permissions || {};
         var isAdmin = me.role === 'admin';
         function has(site) { return isAdmin || !!(perms[site] && perms[site].view); }
         var w = has('warehouse'), s = has('suit'), p = has('procurement'), b = has('bulk');
+        var canSettings = isAdmin || hasBulkApprove();
         $('card-warehouse').classList.toggle('hidden', !w);
         $('card-suit').classList.toggle('hidden', !s);
         $('card-procurement').classList.toggle('hidden', !p);
         $('card-bulk').classList.toggle('hidden', !b);
-        $('card-admin').classList.toggle('hidden', !isAdmin);
-        $('no-sites').classList.toggle('hidden', !!(w || s || p || b || isAdmin));
+        $('card-admin').classList.toggle('hidden', !canSettings);
+        $('no-sites').classList.toggle('hidden', !!(w || s || p || b || canSettings));
+        applyAdminMenuVisibility();
         /* 订单进度区：只有管理员和老板 / 文员（含文员A、文员B）能看，
            其它职责整个区都不显示。第一次显示时自动拉一次数据。
            Order progress: admins and boss / clerk duties only — every other
@@ -2013,10 +2111,23 @@
 
       function navigateNotif(n) {
         var link = n.link || '';
-        if (!link) {
+        /* 大货订单修改申请的通知一律跳到订单修改审批页，不看 link 指向哪。
+           Order-edit notifications always land on the Order Edit Approvals page. */
+        if (n.type === 'order_edit_request') link = 'admin-bulk-edit-requests';
+        else if (!link) {
           if (n.type === 'delete_request') link = 'admin-delete-requests';
           else if (n.type === 'edit_request') link = 'admin-edit-requests';
           else if (n.type === 'po_new') link = 'warehouse-check-domestic';
+        }
+        if (link === 'admin-bulk-edit-requests' || link === 'admin-order-edit-requests' || link === 'bulk-edit-requests' || link === 'order-edit-requests') {
+          if (!me || !hasBulkApprove()) { showDenyMsg(); return; }
+          openAdmin();
+          openBulkEditRequests();
+          setTimeout(function () {
+            var el = $('panel-bulk-edit-requests');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 80);
+          return;
         }
         if (link === 'admin-delete-requests') {
           if (!me || me.role !== 'admin') { showDenyMsg(); return; }
@@ -2191,6 +2302,7 @@
       $('back-hub-btn').addEventListener('click', function () { showAdminMain(); renderHub(); window.scrollTo(0, 0); });
       $('open-accounts-btn').addEventListener('click', function () { openAccounts(); });
       $('open-edit-btn').addEventListener('click', function () { openEditRequests(); });
+      $('open-bulk-edit-btn').addEventListener('click', function () { openBulkEditRequests(); });
       $('open-delete-btn').addEventListener('click', function () { openDeleteRequests(); });
       $('open-clear-btn').addEventListener('click', function () { openAdminSub('admin-clear'); });
       $('open-log-btn').addEventListener('click', function () { openLogPage(); });
@@ -2322,14 +2434,15 @@
       }
 
       /* ---------- Users admin ---------- */
-      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig'];
+      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig', 'admin-bulk-edit'];
       function showAdminMain() {
         var main = $('admin-main');
         if (main) main.classList.remove('hidden');
         ADMIN_SUBPAGES.forEach(function (id) { var el = $(id); if (el) el.classList.add('hidden'); });
+        applyAdminMenuVisibility();
         /* 每次回到设置首页都重新数待审批数量，批完回来角标就是最新的。
            Recount pending approvals every time the settings home is shown. */
-        if (me && me.role === 'admin' && getToken()) refreshPendingCounts();
+        if (me && getToken() && (me.role === 'admin' || hasBulkApprove())) refreshPendingCounts();
       }
       function openAdminSub(id) {
         var main = $('admin-main');
@@ -2340,6 +2453,7 @@
       }
       function openAccounts() { openAdminSub('admin-accounts'); loadUsers(); }
       function openEditRequests() { openAdminSub('admin-edit'); loadEditRequests(); }
+      function openBulkEditRequests() { openAdminSub('admin-bulk-edit'); loadBulkEditRequests(); }
       function openDeleteRequests() { openAdminSub('admin-delete'); loadRequests(); }
       function openLogPage() { openAdminSub('admin-log'); loadLog(); }
       function openLowStock() { openAdminSub('admin-lowstock'); loadLowStock(); }
@@ -2366,14 +2480,22 @@
         }
       }
       function refreshPendingCounts() {
-        apiFetch('/api/admin/delete-requests').then(function (data) {
-          var list = (data && data.requests) || [];
-          setEntryBadge('badge-delete', list.filter(function (r) { return r.status === 'pending'; }).length);
-        }).catch(function () {});
-        apiFetch('/api/edit-requests').then(function (data) {
-          var list = (data && data.requests) || [];
-          setEntryBadge('badge-edit', list.filter(function (r) { return r.status === 'pending'; }).length);
-        }).catch(function () {});
+        if (me && me.role === 'admin') {
+          apiFetch('/api/admin/delete-requests').then(function (data) {
+            var list = (data && data.requests) || [];
+            setEntryBadge('badge-delete', list.filter(function (r) { return r.status === 'pending'; }).length);
+          }).catch(function () {});
+          apiFetch('/api/edit-requests').then(function (data) {
+            var list = (data && data.requests) || [];
+            setEntryBadge('badge-edit', list.filter(function (r) { return r.status === 'pending'; }).length);
+          }).catch(function () {});
+        }
+        if (hasBulkApprove()) {
+          apiFetch('/api/bulk/edit-requests').then(function (data) {
+            var list = bulkEditListFromData(data);
+            setEntryBadge('badge-bulk-edit', list.filter(function (r) { return !r.status || r.status === 'pending'; }).length);
+          }).catch(function () {});
+        }
       }
 
       function loadUsers() {
@@ -2585,6 +2707,223 @@
         }).catch(function (e) { btn.disabled = false; showMsg('admin-msg', errText(e.code)); });
       }
       $('edit-req-refresh').addEventListener('click', loadEditRequests);
+
+      /* ---------- Bulk order edit approvals ----------
+         GET /api/bulk/edit-requests lists the pending requests; each carries
+         order_no, requested_by, created_at, changes_summary and the full
+         old_data / new_data order snapshots. Field names inside the snapshots
+         vary, so every value below is read defensively (several candidate
+         names, string-or-object payloads) — same approach as order progress. */
+      function bulkEditListFromData(data) {
+        if (Array.isArray(data)) return data;
+        if (data && typeof data === 'object') {
+          var arr = data.requests || data.edit_requests || data.items || data.rows || data.data || [];
+          if (Array.isArray(arr)) return arr;
+        }
+        return [];
+      }
+      function beParseData(v) {
+        if (v === null || v === undefined) return {};
+        if (typeof v === 'object' && !Array.isArray(v)) return v;
+        if (typeof v === 'string') {
+          try {
+            var p = JSON.parse(v);
+            return (p && typeof p === 'object' && !Array.isArray(p)) ? p : {};
+          } catch (e) { return {}; }
+        }
+        return {};
+      }
+      function bePick(o, keys) {
+        if (!o || typeof o !== 'object') return undefined;
+        for (var i = 0; i < keys.length; i++) {
+          var v = o[keys[i]];
+          if (v !== undefined && v !== null && v !== '') return v;
+        }
+        return undefined;
+      }
+      function beText(v) {
+        if (v === undefined || v === null || v === '') return '—';
+        if (typeof v === 'object') {
+          try { return JSON.stringify(v); } catch (e) { return '—'; }
+        }
+        return String(v);
+      }
+      function beCustomerText(o) {
+        var t = '';
+        try { t = opCustomer(o); } catch (e) { t = ''; }
+        if (t) return t;
+        var c = o && o.customer;
+        if (c && typeof c === 'object') return beText(bePick(c, ['name', 'company', 'company_name']));
+        return beText(bePick(o, ['customer_name', 'customerName', 'client_name', 'name', 'company', 'company_name']));
+      }
+      function bePhoneText(o) {
+        var v = bePick(o, ['phone', 'customer_phone', 'customerPhone', 'tel', 'mobile', 'contact_phone', 'contact']);
+        if (v !== undefined) return String(v);
+        var c = o && o.customer;
+        if (c && typeof c === 'object') {
+          var v2 = bePick(c, ['phone', 'tel', 'mobile']);
+          if (v2 !== undefined) return String(v2);
+        }
+        return '—';
+      }
+      function beDateText(o) {
+        var raw = bePick(o, ['delivery_date', 'deliveryDate', 'due_date', 'dueDate', 'delivery', 'deadline']);
+        if (raw === undefined) return '—';
+        var d = null;
+        try { d = opParseDate(raw); } catch (e) { d = null; }
+        return d ? opFmtDate(d) : String(raw);
+      }
+      function beQtyText(o) {
+        var q = null;
+        try { q = opTotalQty(o, opLinesOf(o)); } catch (e) { q = null; }
+        return q === null ? '—' : String(q) + ' 件 pcs';
+      }
+      function beItemsText(o) {
+        var t = '';
+        try { t = opSummaryText(o, opLinesOf(o)); } catch (e) { t = ''; }
+        return t || '—';
+      }
+      function beAmountText(o, keys) {
+        var v = bePick(o, keys);
+        if (v === undefined) return '—';
+        var cur = bePick(o, ['currency', 'currency_code', 'curr']);
+        return (cur ? String(cur) + ' ' : '') + String(v);
+      }
+      function beFieldRows(oldO, newO) {
+        var rows = [
+          ['客户 Customer', beCustomerText(oldO), beCustomerText(newO)],
+          ['电话 Phone', bePhoneText(oldO), bePhoneText(newO)],
+          ['交货日期 Delivery Date', beDateText(oldO), beDateText(newO)],
+          ['款式 / 内容 Items', beItemsText(oldO), beItemsText(newO)],
+          ['件数合计 Total Qty', beQtyText(oldO), beQtyText(newO)],
+          ['总金额 Total Amount',
+            beAmountText(oldO, ['total_amount', 'totalAmount', 'total_price', 'totalPrice', 'grand_total', 'order_total', 'total', 'amount']),
+            beAmountText(newO, ['total_amount', 'totalAmount', 'total_price', 'totalPrice', 'grand_total', 'order_total', 'total', 'amount'])],
+          ['订金 Deposit',
+            beAmountText(oldO, ['deposit', 'deposit_amount', 'depositAmount', 'advance', 'paid']),
+            beAmountText(newO, ['deposit', 'deposit_amount', 'depositAmount', 'advance', 'paid'])],
+          ['尾款 Balance',
+            beAmountText(oldO, ['balance', 'balance_amount', 'remaining', 'remaining_amount', 'unpaid']),
+            beAmountText(newO, ['balance', 'balance_amount', 'remaining', 'remaining_amount', 'unpaid'])],
+          ['状态 Status',
+            bePick(oldO, ['status']) !== undefined ? opStatusLabel(oldO) : '—',
+            bePick(newO, ['status']) !== undefined ? opStatusLabel(newO) : '—'],
+          ['备注 Remark',
+            beText(bePick(oldO, ['remark', 'remarks', 'note', 'notes'])),
+            beText(bePick(newO, ['remark', 'remarks', 'note', 'notes']))]
+        ];
+        return rows.filter(function (r) { return r[1] !== '—' || r[2] !== '—'; });
+      }
+      function loadBulkEditRequests() {
+        var wrap = $('bulk-edit-req-list');
+        if (!wrap) return;
+        wrap.innerHTML = '<p class="empty">正在加载… Loading…</p>';
+        apiFetch('/api/bulk/edit-requests').then(function (data) {
+          var all = bulkEditListFromData(data);
+          var pending = all.filter(function (r) { return r && (!r.status || r.status === 'pending'); });
+          setEntryBadge('badge-bulk-edit', pending.length);
+          renderBulkEditRequests(pending);
+        }).catch(function (e) {
+          wrap.innerHTML = '<p class="empty">' + esc(errText(e.code)) + '</p>';
+        });
+      }
+      function renderBulkEditRequests(list) {
+        var wrap = $('bulk-edit-req-list');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        if (!list.length) { wrap.innerHTML = '<p class="empty">没有待批准的订单修改申请。No pending order edit requests.</p>'; return; }
+        list.forEach(function (r, idx) {
+          var oldO = beParseData(r.old_data !== undefined ? r.old_data : (r.oldData !== undefined ? r.oldData : r.before));
+          var newO = beParseData(r.new_data !== undefined ? r.new_data : (r.newData !== undefined ? r.newData : r.after));
+          var orderNo = r.order_no || r.order_number || r.orderNo ||
+            bePick(oldO, ['order_no', 'orderNo', 'no', 'order_number', 'orderNumber', 'code']) ||
+            bePick(newO, ['order_no', 'orderNo', 'no', 'order_number', 'orderNumber', 'code']) ||
+            r.row_id || '';
+          var requester = r.requested_by_name || r.requested_by || r.requester_name || r.requester || r.created_by_name || r.created_by || '';
+          var summary = r.changes_summary || r.changesSummary || r.summary || r.reason || '';
+          var createdAt = r.created_at || r.createdAt || r.requested_at || '';
+          var row = document.createElement('div');
+          row.className = 'list-row';
+          var info = document.createElement('div');
+          info.style.flex = '1 1 260px';
+          info.style.minWidth = '0';
+          info.innerHTML =
+            '<span class="main">订单号 Order：' + esc(orderNo || '（无单号 No order no.）') + '</span>' +
+            '<div class="meta">' +
+            '申请人 Requested by：' + esc(requester) +
+            (summary ? '<br />改动摘要 Changes：' + esc(summary) : '') +
+            (createdAt ? '<br />' + esc(typeof createdAt === 'number' || /^\d+$/.test(String(createdAt)) ? fmtTime(createdAt) : String(createdAt)) : '') +
+            '</div>';
+          row.appendChild(info);
+          var sp = document.createElement('span'); sp.className = 'spacer'; row.appendChild(sp);
+          var tag = document.createElement('span'); tag.className = 'tag pending'; tag.textContent = '待批准 Pending'; row.appendChild(tag);
+          var detail = document.createElement('div');
+          detail.className = 'be-detail hidden';
+          detail.id = 'be-detail-' + idx;
+          var fieldRows = beFieldRows(oldO, newO);
+          if (!fieldRows.length) {
+            detail.innerHTML = '<p class="empty">这条申请没有带改前 / 改后数据。<br />This request carries no before / after data.</p>';
+          } else {
+            var html = '<div class="be-compare">' +
+              '<div class="be-row be-head"><div>项目 Field</div><div>改前 Before</div><div>改后 After</div></div>';
+            fieldRows.forEach(function (fr) {
+              var changed = fr[1] !== fr[2];
+              html += '<div class="be-row' + (changed ? ' changed' : '') + '"><div class="be-field">' + esc(fr[0]) + '</div>' +
+                '<div class="be-old">' + esc(fr[1]) + '</div><div class="be-new">' + esc(fr[2]) + '</div></div>';
+            });
+            html += '</div>';
+            detail.innerHTML = html;
+          }
+          var toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button'; toggleBtn.className = 'btn ghost small'; toggleBtn.textContent = '查看对照 View changes';
+          toggleBtn.setAttribute('aria-expanded', 'false');
+          toggleBtn.addEventListener('click', function () {
+            var nowHidden = detail.classList.toggle('hidden');
+            toggleBtn.textContent = nowHidden ? '查看对照 View changes' : '收起 Hide';
+            toggleBtn.setAttribute('aria-expanded', nowHidden ? 'false' : 'true');
+          });
+          row.appendChild(toggleBtn);
+          var okBtn = document.createElement('button');
+          okBtn.type = 'button'; okBtn.className = 'btn small'; okBtn.textContent = '批准 Approve';
+          okBtn.addEventListener('click', function () { confirmBulkEditDecide(r, 'approve', okBtn, orderNo, requester, summary); });
+          row.appendChild(okBtn);
+          var noBtn = document.createElement('button');
+          noBtn.type = 'button'; noBtn.className = 'btn ghost small'; noBtn.textContent = '拒绝 Reject';
+          noBtn.addEventListener('click', function () { confirmBulkEditDecide(r, 'reject', noBtn, orderNo, requester, summary); });
+          row.appendChild(noBtn);
+          row.appendChild(detail);
+          wrap.appendChild(row);
+        });
+      }
+      /* 批准 / 拒绝前先弹确认框，把订单号、申请人和改动摘要列清楚，不能盲批。
+         Confirm before deciding, showing the order, requester and summary. */
+      function confirmBulkEditDecide(r, action, btn, orderNo, requester, summary) {
+        var isApprove = action === 'approve';
+        openModal(
+          isApprove ? '确认批准修改 Confirm Approval' : '确认拒绝 Confirm Rejection',
+          (isApprove ? '要批准这条订单修改吗？批准后订单会按改后的数据生效。' : '要拒绝这条订单修改吗？拒绝后订单保持原来的数据不变。') +
+          '<br />订单号 Order：' + esc(orderNo || '（无单号 No order no.）') +
+          '<br />申请人 Requested by：' + esc(requester || '') +
+          (summary ? '<br />改动摘要 Changes：' + esc(summary) : '') +
+          '<span class="en-line">' + (isApprove
+            ? 'Approving applies the new data to this bulk order.'
+            : 'Rejecting leaves the bulk order exactly as it is.') + '</span>',
+          isApprove ? '批准修改 Approve' : '拒绝 Reject',
+          function () { decideBulkEditRequest(r.id, action, btn); }
+        );
+      }
+      function decideBulkEditRequest(id, action, btn) {
+        if (btn) btn.disabled = true;
+        showMsg('admin-msg', '');
+        apiFetch('/api/bulk/edit-requests/' + encodeURIComponent(id) + '/' + action, { method: 'POST', body: {} })
+        .then(function () {
+          showMsg('admin-msg', action === 'approve' ? '已批准，订单已按新数据修改。\nApproved — the order has been updated with the new data.' : '已拒绝这条订单修改申请，订单不变。\nOrder edit rejected — the order is unchanged.', true);
+          loadBulkEditRequests();
+          refreshPendingCounts();
+          fetchNotifications();
+        }).catch(function (e) { if (btn) btn.disabled = false; showMsg('admin-msg', errText(e.code)); });
+      }
+      $('bulk-edit-req-refresh').addEventListener('click', loadBulkEditRequests);
 
       /* ---------- Delete requests ---------- */
       function loadRequests() {
