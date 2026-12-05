@@ -968,10 +968,12 @@
         last_admin: '不能停用或降级最后一个管理员，至少要留一个管理员。\nYou cannot disable or demote the last admin — at least one admin must remain.',
         cannot_change_self: '不能停用或降级你自己。\nYou cannot disable or demote yourself.',
         not_pending: '这条申请已经处理过了。\nThis request has already been decided.',
-        invalid_request: '填写有问题，请检查后再试（密码最短 6 位）。\nSomething is invalid — please check the form (passwords need at least 6 characters).',
+        invalid_request: '填写有问题，请检查后再试（密码最短 8 位）。\nSomething is invalid — please check the form (passwords need at least 8 characters).',
         confirm_required: '需要确认后才能清空。\nConfirmation is required.',
         forbidden: '只有管理员能修改低库存设置。\nOnly admins can change the low stock settings.',
         admin_required: '只有管理员能修改低库存设置。\nOnly admins can change the low stock settings.',
+        unauthorized: '登录已过期，请重新登录。\nYour session has expired — please sign in again.',
+        session_expired: '登录已过期，请重新登录。\nYour session has expired — please sign in again.',
         network: '网络连接失败，请检查网络后再试。登录不会因为断网被退出。\nNetwork connection failed — please check your connection and try again. You are not logged out.',
         timeout: '请求超时，服务器或网络太慢，请再试一次。\nThe request timed out — the network or server is slow. Please try again.'
       };
@@ -1006,6 +1008,28 @@
         try { return new URLSearchParams(window.location.search).get('next') || ''; } catch (e) { return ''; }
       }
 
+      /* 登录过期统一处理：任何接口返回 401（令牌失效）都清掉本地登录态、
+         回到登录页并说明原因，而不是停在原页面报一串看不懂的错误码。
+         退出登录接口本身除外（它就是来结束会话的）。
+         Any 401 means the session is over: clear local state and return to
+         the sign-in screen with a clear message (the logout call is exempt). */
+      var sessionExpiredShown = false;
+      function handleSessionExpired() {
+        if (sessionExpiredShown) return;
+        sessionExpiredShown = true;
+        setToken('');
+        me = null;
+        notifCache = []; notifUnread = 0; notifError = false;
+        closeNotifPanel();
+        updateBell();
+        var lb = $('login-btn');
+        if (lb) lb.disabled = false;
+        var lp = $('login-password');
+        if (lp) lp.value = '';
+        showView('login');
+        showMsg('login-msg', ERROR_LABELS.unauthorized);
+      }
+
       function apiFetch(path, opts) {
         opts = opts || {};
         var headers = {};
@@ -1035,6 +1059,7 @@
               var err = new Error((data && data.error) || ('http_' + res.status));
               err.code = (data && data.error) || '';
               err.status = res.status;
+              if (res.status === 401 && path !== '/api/auth/logout') handleSessionExpired();
               throw err;
             }
             return data;
@@ -1389,6 +1414,7 @@
             return data;
           });
         }).then(function (data) {
+          sessionExpiredShown = false;
           setToken(data.token);
           me = data.user;
           return loadMe().catch(function () { return me; }).then(function () {
@@ -1418,6 +1444,13 @@
         var done = function () {
           setToken(''); me = null;
           notifCache = []; notifUnread = 0; closeNotifPanel(); updateBell();
+          /* 登录按钮在提交时被禁用、成功后没恢复，退出后必须在这里复位，
+             否则不刷新页面就没法再登录；顺带清掉密码框。
+             The login button is disabled on submit and never re-enabled on
+             success — reset it here so signing back in works without a reload. */
+          $('login-btn').disabled = false;
+          $('login-password').value = '';
+          showMsg('login-msg', '');
           showView('login');
         };
         apiFetch('/api/auth/logout', { method: 'POST', body: {} }).then(done, done);
@@ -1431,7 +1464,15 @@
           if (!canAccessSite(pair[1])) {
             ev.preventDefault();
             showMsg('hub-msg', NO_ACCESS_MSG);
+            return;
           }
+          /* 普通左键点击直接带一次性登录码过去，省掉「先跳到目标站、
+             目标站没令牌又跳回工作台换码」的来回一圈；换码失败就按原链接跳。
+             Modified/middle clicks keep the browser's default behaviour. */
+          if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+          ev.preventDefault();
+          var target = cardEl.href;
+          redirectWithCode(target).catch(function () { window.location.href = target; });
         });
       });
       $('back-hub-btn').addEventListener('click', function () { showAdminMain(); showView('hub'); window.scrollTo(0, 0); });
@@ -1653,7 +1694,7 @@
         $('uf-username').disabled = false;
         $('uf-password').value = '';
         $('uf-password').required = true;
-        $('uf-password').placeholder = '';
+        $('uf-password').placeholder = '至少 8 位 At least 8 characters';
         $('uf-role').value = 'staff';
         setDutyForm('');
         writePerms('ufp', blankPerms());
@@ -1686,12 +1727,12 @@
         showMsg('admin-msg', '');
         var password = $('uf-password').value;
         if (!editingUserId) {
-          if (!password || password.length < 6) {
-            showMsg('admin-msg', '密码最短 6 位。\nPassword must be at least 6 characters.');
+          if (!password || password.length < 8) {
+            showMsg('admin-msg', '密码最短 8 位。\nPassword must be at least 8 characters.');
             return;
           }
-        } else if (password && password.length < 6) {
-          showMsg('admin-msg', '新密码最短 6 位。\nNew password must be at least 6 characters.');
+        } else if (password && password.length < 8) {
+          showMsg('admin-msg', '新密码最短 8 位。\nNew password must be at least 8 characters.');
           return;
         }
         var duty = currentDuty();
