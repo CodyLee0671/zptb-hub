@@ -1053,6 +1053,12 @@
                 <span class="entry-badge hidden" id="badge-bulk-edit">0</span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
+              <button type="button" class="btn accounts-entry-btn hidden" id="open-bulk-delete-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="16" rx="2" /><path d="M9 4.5V3h6v1.5" /><path d="m9.6 12.2 4.8 4.8M14.4 12.2l-4.8 4.8" /></svg></span>
+                <span class="entry-text"><span class="entry-name">大货删除审批<span class="en">Bulk Order Delete Approvals</span></span><span class="entry-desc">批准或拒绝大货订单的删除申请（老板 / 文员A / 管理员）Approve or reject bulk order deletions</span></span>
+                <span class="entry-badge hidden" id="badge-bulk-delete">0</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
             </div>
           </div>
 
@@ -1109,7 +1115,7 @@
             <div class="form-row">
               <div class="field">
                 <label for="uf-username">用户名<span class="en">Username</span></label>
-                <input type="text" id="uf-username" required />
+                <input type="text" id="uf-username" maxlength="64" required />
               </div>
               <div class="field">
                 <label for="uf-password">密码<span class="en">Password</span></label>
@@ -1184,6 +1190,22 @@
             <div id="bulk-edit-req-list"><p class="empty">正在加载… Loading…</p></div>
             <div class="btn-row">
               <button type="button" class="btn ghost small" id="bulk-edit-req-refresh">刷新 Refresh</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bulk order delete approvals sub-page -->
+        <div id="admin-bulk-delete" class="hidden">
+          <div class="accounts-topbar">
+            <button type="button" class="btn ghost back-to-admin">← 返回设置 Back to Settings</button>
+            <span class="who">大货删除审批<span class="en">Bulk Order Delete Approvals</span></span>
+          </div>
+          <div class="panel" id="panel-bulk-delete-requests">
+            <h2>大货订单删除申请<span class="en">Bulk Order Delete Requests</span></h2>
+            <p class="desc">大货订单里申请删除订单的，都在这里批准。批准后订单会被删除并同步到所有设备，删掉找不回来；拒绝则订单保持不变。老板、文员A、管理员都能审批。<br />Requests to delete a bulk order are approved here. Approving deletes the order and syncs the deletion to all devices — it cannot be undone; rejecting leaves the order untouched. The boss, Clerk A and admins can decide.</p>
+            <div id="bulk-delete-req-list"><p class="empty">正在加载… Loading…</p></div>
+            <div class="btn-row">
+              <button type="button" class="btn ghost small" id="bulk-delete-req-refresh">刷新 Refresh</button>
             </div>
           </div>
         </div>
@@ -1305,7 +1327,7 @@
                 <h3>款式<span class="en">Styles</span></h3>
                 <div class="cfg-items" id="cfg-styles"></div>
                 <div class="cfg-add">
-                  <input type="text" id="cfg-styles-input" maxlength="60" placeholder="新款式 New style" />
+                  <input type="text" id="cfg-styles-input" maxlength="40" placeholder="新款式 New style" />
                   <button type="button" class="btn ghost" data-cfg-add="styles">添加 Add</button>
                 </div>
               </div>
@@ -1372,7 +1394,7 @@
         suit_orders: '西装订单 Suit Order',
         purchase_orders: '采购单 Purchase Order',
         bulk_orders: '大货订单 Bulk Order',
-        bulk_customers: '大货客户 Bulk Customer'
+        customers: '大货客户 Bulk Customer'
       };
       var ACTION_LABELS = {
         push: '同步数据 Sync Push',
@@ -1385,12 +1407,21 @@
         clear: '一键清空 Data Cleared',
         user_create: '新建账号 Account Created',
         user_patch: '修改账号 Account Updated',
-        bulk_status_request_create: '大货订单申请改状态 Bulk Status Change Requested',
-        bulk_status_request_approve: '大货订单批准改状态 Bulk Status Change Approved',
-        bulk_status_request_reject: '大货订单拒绝改状态 Bulk Status Change Rejected',
+        order_status_request: '大货订单申请改状态 Bulk Status Change Requested',
+        order_status_approve: '大货订单批准改状态 Bulk Status Change Approved',
+        order_status_reject: '大货订单拒绝改状态 Bulk Status Change Rejected',
+        order_status_change: '大货订单改状态 Bulk Order Status Changed',
         order_edit_request: '申请修改大货订单 Bulk Order Edit Requested',
         order_edit_approve: '批准修改大货订单 Bulk Order Edit Approved',
-        order_edit_reject: '拒绝修改大货订单 Bulk Order Edit Rejected'
+        order_edit_reject: '拒绝修改大货订单 Bulk Order Edit Rejected',
+        settings_update: '修改设置 Settings Updated',
+        bulk_config_update: '修改尺码 / 款式 / 颜色 Pick-lists Updated',
+        backup_download: '下载备份 Backup Downloaded',
+        backup_scheduled: '自动备份 Scheduled Backup',
+        backup_failed: '自动备份失败 Scheduled Backup Failed',
+        file_upload: '上传附件 File Uploaded',
+        po_stock_in: '采购单入库 PO Stocked In',
+        po_stock_in_duplicate: '采购单重复入库被拦 Duplicate PO Stock-in Blocked'
       };
       var CLEAR_LABELS = {
         all: '全部业务数据 All Business Data',
@@ -1405,7 +1436,14 @@
         last_admin: '不能停用或降级最后一个管理员，至少要留一个管理员。\nYou cannot disable or demote the last admin — at least one admin must remain.',
         cannot_change_self: '不能停用或降级你自己。\nYou cannot disable or demote yourself.',
         not_pending: '这条申请已经处理过了。\nThis request has already been decided.',
-        invalid_request: '填写有问题，请检查后再试（密码最短 8 位）。\nSomething is invalid — please check the form (passwords need at least 8 characters).',
+        invalid_request: '填写有问题，请检查后再试。\nSomething is invalid — please check the form and try again.',
+        password_too_short: '密码最短 8 位。\nPassword must be at least 8 characters.',
+        too_many_attempts: '失败次数太多，这个账号 / 网络已被临时锁定，请过一会儿再试。\nToo many failed attempts — temporarily locked. Please wait a while and try again.',
+        request_pending: '已经有一条待审批的申请了，等审批完再提交。\nThere is already a pending request — wait for it to be decided first.',
+        unknown_recipient: '通知人里有账号不存在了，请重新打开这个页面再保存。\nOne of the selected recipients no longer exists — reopen this page and save again.',
+        conflict: '这条数据刚被别人改过了，请刷新后再批，避免覆盖新数据。\nThis data was just changed by someone else — refresh before deciding so nothing newer is overwritten.',
+        not_found: '这条记录在服务器上已经不存在了（可能已被删除）。\nThis record no longer exists on the server (it may have been deleted).',
+        row_not_found: '这条记录在服务器上已经不存在了（可能已被删除）。\nThis record no longer exists on the server (it may have been deleted).',
         confirm_required: '需要确认后才能清空。\nConfirmation is required.',
         forbidden: '只有管理员能修改低库存设置。\nOnly admins can change the low stock settings.',
         admin_required: '只有管理员能修改低库存设置。\nOnly admins can change the low stock settings.',
@@ -1425,8 +1463,23 @@
           return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
         });
       }
-      function errText(code) {
-        if (code && ERROR_LABELS[code]) return ERROR_LABELS[code];
+      /* 报错要说真实原因：优先用错误码对应的人话；服务器在 detail 里给了
+         具体原因时（比如哪个字段不对、缺哪个权限），原样附在后面；
+         都没有时才给通用提示并带上错误码，方便对照排查。
+         Errors must state the real reason: the label for the code first,
+         then the server's own `detail` when it sent one (which field was
+         invalid, which permission is missing); the bare code is the
+         last resort so a failure is never a mystery. */
+      function errText(err) {
+        var code = '', detail = '';
+        if (typeof err === 'string') code = err;
+        else if (err && typeof err === 'object') { code = err.code || ''; detail = err.detail || ''; }
+        if (code && ERROR_LABELS[code]) {
+          var label = ERROR_LABELS[code];
+          if (detail && (code === 'invalid_request' || code === 'forbidden')) return label + '\n' + detail;
+          return label;
+        }
+        if (detail) return '出错了：' + detail + '\nSomething went wrong: ' + detail;
         return '出错了，请再试一次。' + (code ? '（' + code + '）' : '') + '\nSomething went wrong, please try again.' + (code ? ' (' + code + ')' : '');
       }
       function fmtTime(ms) {
@@ -1495,6 +1548,7 @@
             if (!res.ok) {
               var err = new Error((data && data.error) || ('http_' + res.status));
               err.code = (data && data.error) || '';
+              err.detail = (data && data.detail) || '';
               err.status = res.status;
               if (res.status === 401 && path !== '/api/auth/logout') handleSessionExpired();
               throw err;
@@ -1597,18 +1651,22 @@
         var perms = me.permissions || {};
         return !!(perms.bulk && perms.bulk.approve);
       }
-      /* 设置首页入口可见性：订单修改审批入口只给有 bulk.approve 的人看；
-         不是管理员但有审批权的人（老板 / 文员A）进设置后只看得到这一项，
-         账号、删除 / 仓储修改审批、基础资料和数据区都不显示。
-         Settings entry visibility: the Order Edit Approvals entry shows only
-         to bulk approvers. A non-admin approver (boss / Clerk A) who opens
-         Settings sees just that entry — account, delete / warehouse-edit,
-         master-data and data entries stay hidden for them. */
+      /* 设置首页入口可见性：订单修改审批和大货删除审批两个入口只给有
+         bulk.approve 的人看；不是管理员但有审批权的人（老板 / 文员A）
+         进设置后只看得到这两项，账号、删除 / 仓储修改审批、基础资料
+         和数据区都不显示。
+         Settings entry visibility: the Order Edit Approvals and Bulk Order
+         Delete Approvals entries show only to bulk approvers. A non-admin
+         approver (boss / Clerk A) who opens Settings sees just those two
+         entries — account, delete / warehouse-edit, master-data and data
+         entries stay hidden for them. */
       function applyAdminMenuVisibility() {
         var bulkBtn = $('open-bulk-edit-btn');
         if (!bulkBtn) return;
         var canBulk = hasBulkApprove();
         bulkBtn.classList.toggle('hidden', !canBulk);
+        var bulkDelBtn = $('open-bulk-delete-btn');
+        if (bulkDelBtn) bulkDelBtn.classList.toggle('hidden', !canBulk);
         if (!me) return;
         if (me.role === 'admin') {
           ['open-accounts-btn', 'open-delete-btn', 'open-edit-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-log-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
@@ -1925,6 +1983,27 @@
           listEl.appendChild(a);
         });
       }
+      /* 服务器每次拉取有行数上限，数据多时返回 has_more + server_time
+         （已送达最后一行的时间戳）；只拉第一页会漏掉后面的订单。
+         顺着 server_time 继续拉，直到拉完（上限 20 页防死循环）；
+         边界行会重复送达，opExtractOrders 按 id 去重取最新。
+         The pull endpoint caps each response and answers has_more +
+         server_time when truncated; page through from that watermark
+         (max 20 pages) and merge — the extractor de-dupes by id. */
+      function opPullAll() {
+        var allRows = [];
+        function page(since, pagesLeft) {
+          return apiFetch('/api/sync/pull?since=' + encodeURIComponent(since)).then(function (data) {
+            if (data && Array.isArray(data.rows)) allRows = allRows.concat(data.rows);
+            if (data && data.has_more && pagesLeft > 0 &&
+                typeof data.server_time === 'number' && data.server_time > 0) {
+              return page(data.server_time, pagesLeft - 1);
+            }
+            return { rows: allRows };
+          });
+        }
+        return page(0, 20);
+      }
       function loadOrderProgress() {
         if (opLoading || !canSeeOrderProgress()) return;
         opLoading = true;
@@ -1932,7 +2011,7 @@
         $('op-error').classList.add('hidden');
         var refreshBtn = $('op-refresh');
         if (refreshBtn) refreshBtn.disabled = true;
-        apiFetch('/api/sync/pull?since=0').then(function (data) {
+        opPullAll().then(function (data) {
           if (getToken() !== tok) return;
           var orders = opExtractOrders(data);
           opRenderPanel($('op-bulk-list'), $('op-bulk-summary'), orders.bulk, 'https://zptb-orders.1316668677.workers.dev/', 'bulk');
@@ -2129,6 +2208,28 @@
           }, 80);
           return;
         }
+        /* 大货订单的删除申请跳大货删除审批页：老板 / 文员A / 管理员都能批，
+           不必是管理员。通知列表接口不回 table_name，所以除了 table_name
+           字段（回了就用），还看正文——服务器给大货删除通知的正文里写明
+           「大货订单 + 单号」，其它表的删除通知写的是「删除X的一行数据」。
+           Bulk-order delete requests land on the Bulk Order Delete
+           Approvals page — any bulk.approve holder can decide them, not
+           just admins. The notification list returns no table_name, so
+           fall back to the body, which names the bulk order for these. */
+        if (n.type === 'delete_request') {
+          var isBulkDelete = n.table_name === 'bulk_orders' || n.table_name === 'customers' ||
+            (typeof n.body === 'string' && n.body.indexOf('大货订单') >= 0);
+          if (isBulkDelete) {
+            if (!me || !hasBulkApprove()) { showDenyMsg(); return; }
+            openAdmin();
+            openBulkDeleteRequests();
+            setTimeout(function () {
+              var el = $('panel-bulk-delete-requests');
+              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 80);
+            return;
+          }
+        }
         if (link === 'admin-delete-requests') {
           if (!me || me.role !== 'admin') { showDenyMsg(); return; }
           openAdmin();
@@ -2232,6 +2333,7 @@
             if (!res.ok) {
               var err = new Error((data && data.error) || ('http_' + res.status));
               err.code = (data && data.error) || '';
+              err.detail = (data && data.detail) || '';
               throw err;
             }
             return data;
@@ -2247,7 +2349,7 @@
               if (site && canAccessSite(site)) {
                 return redirectWithCode(next).catch(function (e) {
                   btn.disabled = false;
-                  showMsg('login-msg', errText(e.code));
+                  showMsg('login-msg', errText(e));
                 });
               }
               clearNextParam();
@@ -2259,7 +2361,7 @@
           if (loginTimer) clearTimeout(loginTimer);
           btn.disabled = false;
           if (e && !e.code) e.code = (e.name === 'AbortError') ? 'timeout' : 'network';
-          showMsg('login-msg', errText(e.code));
+          showMsg('login-msg', errText(e));
         });
       });
 
@@ -2303,6 +2405,7 @@
       $('open-accounts-btn').addEventListener('click', function () { openAccounts(); });
       $('open-edit-btn').addEventListener('click', function () { openEditRequests(); });
       $('open-bulk-edit-btn').addEventListener('click', function () { openBulkEditRequests(); });
+      $('open-bulk-delete-btn').addEventListener('click', function () { openBulkDeleteRequests(); });
       $('open-delete-btn').addEventListener('click', function () { openDeleteRequests(); });
       $('open-clear-btn').addEventListener('click', function () { openAdminSub('admin-clear'); });
       $('open-log-btn').addEventListener('click', function () { openLogPage(); });
@@ -2434,7 +2537,7 @@
       }
 
       /* ---------- Users admin ---------- */
-      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig', 'admin-bulk-edit'];
+      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig', 'admin-bulk-edit', 'admin-bulk-delete'];
       function showAdminMain() {
         var main = $('admin-main');
         if (main) main.classList.remove('hidden');
@@ -2454,6 +2557,7 @@
       function openAccounts() { openAdminSub('admin-accounts'); loadUsers(); }
       function openEditRequests() { openAdminSub('admin-edit'); loadEditRequests(); }
       function openBulkEditRequests() { openAdminSub('admin-bulk-edit'); loadBulkEditRequests(); }
+      function openBulkDeleteRequests() { openAdminSub('admin-bulk-delete'); loadBulkDeleteRequests(); }
       function openDeleteRequests() { openAdminSub('admin-delete'); loadRequests(); }
       function openLogPage() { openAdminSub('admin-log'); loadLog(); }
       function openLowStock() { openAdminSub('admin-lowstock'); loadLowStock(); }
@@ -2495,6 +2599,10 @@
             var list = bulkEditListFromData(data);
             setEntryBadge('badge-bulk-edit', list.filter(function (r) { return !r.status || r.status === 'pending'; }).length);
           }).catch(function () {});
+          apiFetch('/api/bulk/delete-requests').then(function (data) {
+            var list = bulkDeleteListFromData(data);
+            setEntryBadge('badge-bulk-delete', list.filter(function (r) { return !r.status || r.status === 'pending'; }).length);
+          }).catch(function () {});
         }
       }
 
@@ -2504,7 +2612,7 @@
           usersCache = data.users || [];
           renderUsers();
         }).catch(function (e) {
-          $('users-list').innerHTML = '<p class="empty">' + esc(errText(e.code)) + '</p>';
+          $('users-list').innerHTML = '<p class="empty">' + esc(errText(e)) + '</p>';
         });
       }
       function renderUsers() {
@@ -2615,7 +2723,7 @@
             showMsg('admin-msg', '账号已创建。\nAccount created.', true);
             resetUserForm();
             loadUsers();
-          }).catch(function (e) { done(); showMsg('admin-msg', errText(e.code)); });
+          }).catch(function (e) { done(); showMsg('admin-msg', errText(e)); });
         } else {
           var body = { role: role, duty: duty, permissions: perms, disabled: !!$('uf-disabled').checked };
           if (password) body.password = password;
@@ -2626,7 +2734,7 @@
             resetUserForm();
             loadUsers();
             loadMe().then(renderHubKeep).catch(function () {});
-          }).catch(function (e) { done(); showMsg('admin-msg', errText(e.code)); });
+          }).catch(function (e) { done(); showMsg('admin-msg', errText(e)); });
         }
       });
       /* 保存账号后用最新 /me 原地刷新顶栏和卡片，但不离开管理页。
@@ -2650,7 +2758,7 @@
         apiFetch('/api/edit-requests').then(function (data) {
           renderEditRequests((data && data.requests) || []);
         }).catch(function (e) {
-          $('edit-req-list').innerHTML = '<p class="empty">' + esc(errText(e.code)) + '</p>';
+          $('edit-req-list').innerHTML = '<p class="empty">' + esc(errText(e)) + '</p>';
         });
       }
       function renderEditRequests(list) {
@@ -2704,7 +2812,7 @@
           showMsg('admin-msg', action === 'approve' ? '已批准，货物数据已按申请修改。\nApproved — the item data has been updated.' : '已拒绝这条修改申请，原数据不变。\nEdit request rejected — the original data is unchanged.', true);
           loadEditRequests();
           fetchNotifications();
-        }).catch(function (e) { btn.disabled = false; showMsg('admin-msg', errText(e.code)); });
+        }).catch(function (e) { btn.disabled = false; showMsg('admin-msg', errText(e)); });
       }
       $('edit-req-refresh').addEventListener('click', loadEditRequests);
 
@@ -2824,7 +2932,7 @@
           setEntryBadge('badge-bulk-edit', pending.length);
           renderBulkEditRequests(pending);
         }).catch(function (e) {
-          wrap.innerHTML = '<p class="empty">' + esc(errText(e.code)) + '</p>';
+          wrap.innerHTML = '<p class="empty">' + esc(errText(e)) + '</p>';
         });
       }
       function renderBulkEditRequests(list) {
@@ -2921,9 +3029,120 @@
           loadBulkEditRequests();
           refreshPendingCounts();
           fetchNotifications();
-        }).catch(function (e) { if (btn) btn.disabled = false; showMsg('admin-msg', errText(e.code)); });
+        }).catch(function (e) { if (btn) btn.disabled = false; showMsg('admin-msg', errText(e)); });
       }
       $('bulk-edit-req-refresh').addEventListener('click', loadBulkEditRequests);
+
+      /* ---------- Bulk order delete approvals ----------
+         GET /api/bulk/delete-requests lists the bulk_orders delete
+         requests (pending ones for approvers); each row carries the
+         delete_requests fields plus order_no and an order_summary
+         { customer_name, company, phone, delivery_date, status, ... }
+         captured server-side from the order. Any bulk.approve holder
+         （老板 / 文员A / admin) may decide via
+         POST /api/bulk/delete-requests/:id/approve|reject — the admin
+         delete page for the other tables is a separate flow and is
+         not touched here. Field reads stay defensive like the other
+         approval pages. */
+      function bulkDeleteListFromData(data) {
+        if (Array.isArray(data)) return data;
+        if (data && typeof data === 'object') {
+          var arr = data.requests || data.items || data.rows || data.data || [];
+          if (Array.isArray(arr)) return arr;
+        }
+        return [];
+      }
+      function loadBulkDeleteRequests() {
+        var wrap = $('bulk-delete-req-list');
+        if (!wrap) return;
+        wrap.innerHTML = '<p class="empty">正在加载… Loading…</p>';
+        apiFetch('/api/bulk/delete-requests').then(function (data) {
+          var all = bulkDeleteListFromData(data);
+          var pending = all.filter(function (r) { return r && (!r.status || r.status === 'pending'); });
+          setEntryBadge('badge-bulk-delete', pending.length);
+          renderBulkDeleteRequests(pending);
+        }).catch(function (e) {
+          wrap.innerHTML = '<p class="empty">' + esc(errText(e)) + '</p>';
+        });
+      }
+      function renderBulkDeleteRequests(list) {
+        var wrap = $('bulk-delete-req-list');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        if (!list.length) { wrap.innerHTML = '<p class="empty">没有待批准的大货订单删除申请。No pending bulk order delete requests.</p>'; return; }
+        list.forEach(function (r) {
+          var sum = (r.order_summary && typeof r.order_summary === 'object') ? r.order_summary : {};
+          var orderNo = r.order_no || sum.order_no || '';
+          var customer = '';
+          var cName = sum.customer_name ? String(sum.customer_name) : '';
+          var cCompany = sum.company ? String(sum.company) : '';
+          if (cName && cCompany && cName !== cCompany) customer = cName + ' · ' + cCompany;
+          else customer = cName || cCompany;
+          var dueText = '';
+          if (sum.delivery_date !== undefined && sum.delivery_date !== null && sum.delivery_date !== '') {
+            var dd = null;
+            try { dd = opParseDate(sum.delivery_date); } catch (e) { dd = null; }
+            dueText = dd ? opFmtDate(dd) : String(sum.delivery_date);
+          }
+          var requester = r.requested_by_name || r.requested_by || '';
+          var row = document.createElement('div');
+          row.className = 'list-row';
+          var info = document.createElement('div');
+          info.style.flex = '1 1 260px';
+          info.style.minWidth = '0';
+          info.innerHTML =
+            '<span class="main">订单号 Order：' + esc(orderNo || '（无单号 No order no.）') + '</span>' +
+            '<div class="meta">' +
+            (customer ? '客户 Customer：' + esc(customer) + '<br />' : '') +
+            (dueText ? '交货日期 Delivery：' + esc(dueText) + '<br />' : '') +
+            '申请人 Requested by：' + esc(requester) +
+            (r.reason ? '<br />原因 Reason：' + esc(r.reason) : '') +
+            (r.created_at ? '<br />' + esc(typeof r.created_at === 'number' || /^\d+$/.test(String(r.created_at)) ? fmtTime(r.created_at) : String(r.created_at)) : '') +
+            '</div>';
+          row.appendChild(info);
+          var sp = document.createElement('span'); sp.className = 'spacer'; row.appendChild(sp);
+          var tag = document.createElement('span'); tag.className = 'tag pending'; tag.textContent = '待批准 Pending'; row.appendChild(tag);
+          var okBtn = document.createElement('button');
+          okBtn.type = 'button'; okBtn.className = 'btn small'; okBtn.textContent = '批准删除 Approve Delete';
+          okBtn.addEventListener('click', function () { confirmBulkDeleteDecide(r, 'approve', okBtn, orderNo, customer, requester); });
+          row.appendChild(okBtn);
+          var noBtn = document.createElement('button');
+          noBtn.type = 'button'; noBtn.className = 'btn ghost small'; noBtn.textContent = '拒绝 Reject';
+          noBtn.addEventListener('click', function () { confirmBulkDeleteDecide(r, 'reject', noBtn, orderNo, customer, requester); });
+          row.appendChild(noBtn);
+          wrap.appendChild(row);
+        });
+      }
+      /* 批准删除前先弹确认框，把订单号、客户和申请人列清楚，删了找不回来。
+         Confirm before deciding, naming the order, customer and requester. */
+      function confirmBulkDeleteDecide(r, action, btn, orderNo, customer, requester) {
+        var isApprove = action === 'approve';
+        openModal(
+          isApprove ? '确认批准删除 Confirm Delete' : '确认拒绝 Confirm Rejection',
+          (isApprove ? '要批准删除这张大货订单吗？批准后订单会被删除并同步到所有设备，删掉找不回来。' : '要拒绝这条删除申请吗？拒绝后订单保持不变。') +
+          '<br />订单号 Order：' + esc(orderNo || '（无单号 No order no.）') +
+          (customer ? '<br />客户 Customer：' + esc(customer) : '') +
+          '<br />申请人 Requested by：' + esc(requester || '') +
+          (r.reason ? '<br />原因 Reason：' + esc(r.reason) : '') +
+          '<span class="en-line">' + (isApprove
+            ? 'Approving deletes this bulk order on the server and syncs the deletion to all devices. This cannot be undone.'
+            : 'Rejecting leaves the bulk order exactly as it is.') + '</span>',
+          isApprove ? '批准删除 Approve Delete' : '拒绝 Reject',
+          function () { decideBulkDeleteRequest(r.id, action, btn); }
+        );
+      }
+      function decideBulkDeleteRequest(id, action, btn) {
+        if (btn) btn.disabled = true;
+        showMsg('admin-msg', '');
+        apiFetch('/api/bulk/delete-requests/' + encodeURIComponent(id) + '/' + action, { method: 'POST', body: {} })
+        .then(function () {
+          showMsg('admin-msg', action === 'approve' ? '已批准，这张大货订单已删除。\nApproved — the bulk order has been deleted.' : '已拒绝这条删除申请，订单不变。\nDelete request rejected — the order is unchanged.', true);
+          loadBulkDeleteRequests();
+          refreshPendingCounts();
+          fetchNotifications();
+        }).catch(function (e) { if (btn) btn.disabled = false; showMsg('admin-msg', errText(e)); });
+      }
+      $('bulk-delete-req-refresh').addEventListener('click', loadBulkDeleteRequests);
 
       /* ---------- Delete requests ---------- */
       function loadRequests() {
@@ -2931,7 +3150,7 @@
         apiFetch('/api/admin/delete-requests').then(function (data) {
           renderRequests(data.requests || []);
         }).catch(function (e) {
-          $('req-list').innerHTML = '<p class="empty">' + esc(errText(e.code)) + '</p>';
+          $('req-list').innerHTML = '<p class="empty">' + esc(errText(e)) + '</p>';
         });
       }
       function renderRequests(list) {
@@ -2998,7 +3217,7 @@
           showMsg('admin-msg', action === 'approve' ? '已批准，这条数据已删除。\nApproved — the record has been deleted.' : '已拒绝这条删除申请。\nDelete request rejected.', true);
           loadRequests();
           fetchNotifications();
-        }).catch(function (e) { btn.disabled = false; showMsg('admin-msg', errText(e.code)); });
+        }).catch(function (e) { btn.disabled = false; showMsg('admin-msg', errText(e)); });
       }
       $('req-refresh').addEventListener('click', loadRequests);
 
@@ -3046,7 +3265,7 @@
           }
           showMsg('admin-msg', '已清空「' + label + '」。' + (parts.length ? '\n' + parts.join('\n') : '') + '\nCleared.', true);
           loadLog();
-        }).catch(function (e) { showMsg('admin-msg', errText(e.code)); });
+        }).catch(function (e) { showMsg('admin-msg', errText(e)); });
       }
       var clearBtns = document.querySelectorAll('[data-clear]');
       for (var ci = 0; ci < clearBtns.length; ci++) {
@@ -3081,10 +3300,10 @@
           logLoading = false;
           var more2 = $('log-more');
           if (more2) more2.disabled = false;
-          if (!append) $('log-list').innerHTML = '<p class="empty">' + esc(errText(e.code)) + '</p>';
+          if (!append) $('log-list').innerHTML = '<p class="empty">' + esc(errText(e)) + '</p>';
           /* 加载更多失败也要出声，不能点了没反应。
              A failed "load more" must say so, not silently do nothing. */
-          else showMsg('admin-msg', errText(e.code));
+          else showMsg('admin-msg', errText(e));
         });
       }
       /* 操作记录只显示人话：谁、做了什么、什么时候。
@@ -3102,6 +3321,8 @@
         if (d.charAt(0) === '{' || d.charAt(0) === '[') return ''; /* 原始 JSON 不显示 Raw JSON is never shown */
         d = d.replace(UUID_RE, ' ');
         d = d.replace(/\b[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{2,}){2,}\b/g, ' '); /* 被截断的 UUID 碎片 Truncated UUID fragments */
+        d = d.replace(/\(\s*\)/g, ' '); /* UUID 删掉后剩下的空括号 Empty parens left behind */
+        d = d.replace(/\s+/g, ' ').trim();
         d = d.replace(/\b[0-9a-fA-F]{16,}\b/g, ' '); /* 长串十六进制内部编号 Long hex internal ids */
         if (/["{}[\]]/.test(d)) return ''; /* 剩下的像代码 / JSON 碎片就不显示 Leftover code-like fragments are dropped */
         if (/^\d+$/.test(d)) return ''; /* 纯数字（条数等）不是对象名 A bare count is not an object name */
@@ -3197,7 +3418,7 @@
           showMsg('admin-msg', '操作记录已导出（共 ' + rows.length + ' 条，含完整细节）。\nAudit log exported (' + rows.length + ' entries, with full details).', true);
         }).catch(function (e) {
           done();
-          showMsg('admin-msg', errText(e.code));
+          showMsg('admin-msg', errText(e));
         });
       }
       $('log-export').addEventListener('click', exportLog);
@@ -3234,14 +3455,23 @@
           if (threshold == null || threshold === '' || isNaN(Number(threshold))) threshold = 10;
           $('ls-threshold').value = String(Number(threshold));
           var saved = settings.low_stock_recipients;
-          var hasSaved = Array.isArray(saved);
+          /* 服务器返回的通知人是「实际生效名单」：没存过时是按职责
+             （老板 + 采购）现算的默认名单，并带 low_stock_recipients_default
+             标记。这种默认名单不能当成已保存的名单——否则管理员一保存，
+             默认名单就被写死，以后新加的老板 / 采购账号不再自动收到。
+             The returned recipients are the EFFECTIVE list: when nothing
+             was saved, the server resolves the duty default （老板 + 采购）
+             and flags it. Don't treat that as a saved list, or saving once
+             would freeze it and future boss/procurement accounts would
+             stop being picked up automatically. */
+          var hasSaved = Array.isArray(saved) && settings.low_stock_recipients_default !== true;
           var savedSet = {};
           if (hasSaved) saved.forEach(function (id) { savedSet[String(id)] = true; });
           renderLowStockRecipients(users, hasSaved, savedSet);
           lsReady = true;
           $('ls-save').disabled = false;
         }).catch(function (e) {
-          $('ls-recipients').innerHTML = '<p class="empty">' + esc(errText(e.code)) + '</p>';
+          $('ls-recipients').innerHTML = '<p class="empty">' + esc(errText(e)) + '</p>';
         });
       }
       function renderLowStockRecipients(users, hasSaved, savedSet) {
@@ -3294,7 +3524,7 @@
           showMsg('lowstock-msg', '低库存设置已保存。\nLow stock settings saved.', true);
         }).catch(function (e) {
           btn.disabled = false;
-          showMsg('lowstock-msg', errText(e.code));
+          showMsg('lowstock-msg', errText(e));
         });
       });
 
@@ -3327,7 +3557,7 @@
           CFG_KEYS.forEach(function (k) {
             $('cfg-' + k).innerHTML = '<p class="empty">加载失败，请检查网络后点「重新加载」。保存已暂停，避免覆盖已有选项。<br />Failed to load — saving is paused so nothing gets overwritten. Check your connection and tap Reload.</p>';
           });
-          showMsg('bulkconfig-msg', errText(e.code));
+          showMsg('bulkconfig-msg', errText(e));
         });
       }
       function renderCfgList(key) {
@@ -3354,10 +3584,25 @@
           wrap.appendChild(chip);
         });
       }
+      var CFG_GROUP_LABELS = { sizes: '尺码 Sizes', styles: '款式 Styles', colors: '颜色 Colours' };
       function addCfgItem(key) {
         var input = $('cfg-' + key + '-input');
         var val = input.value.trim();
         if (!val) { input.focus(); return; }
+        /* 服务器每个选项最长 40 个字、每组最多 100 个，超了整份保存会被拒；
+           在这里先拦下来并说明是哪一组的问题。
+           The server caps each option at 40 characters and each list at
+           100 items and rejects the whole save otherwise — catch it here
+           and name the offending list. */
+        if (val.length > 40) {
+          showMsg('bulkconfig-msg', '「' + val + '」太长了，每个选项最多 40 个字。\nThat option is too long — each option can be at most 40 characters.');
+          input.select();
+          return;
+        }
+        if (cfgData[key].length >= 100) {
+          showMsg('bulkconfig-msg', CFG_GROUP_LABELS[key] + ' 已经有 100 个选项了，不能再加。\n' + CFG_GROUP_LABELS[key] + ' already has 100 options — no more can be added.');
+          return;
+        }
         var lower = val.toLowerCase();
         var dup = cfgData[key].some(function (x) { return x.toLowerCase() === lower; });
         if (dup) {
@@ -3387,6 +3632,28 @@
           showMsg('bulkconfig-msg', '选项还没加载完或加载失败，请先重新加载再保存。\nThe lists have not loaded yet — reload them before saving.');
           return;
         }
+        /* 和服务器同一套规则先自查：每组至少留 1 个、最多 100 个，
+           每个选项不超过 40 个字；不合规则直接说明是哪一组，
+           不让整份保存被服务器拒掉还看不懂原因。
+           Pre-check the server's own rules (1–100 items per list, each
+           at most 40 characters) and name the offending list. */
+        for (var vi = 0; vi < CFG_KEYS.length; vi++) {
+          var vk = CFG_KEYS[vi];
+          var vlist = cfgData[vk];
+          if (!vlist.length) {
+            showMsg('bulkconfig-msg', CFG_GROUP_LABELS[vk] + ' 一个都没有了，每组至少要留一个选项。\n' + CFG_GROUP_LABELS[vk] + ' is empty — every list needs at least one option.');
+            return;
+          }
+          if (vlist.length > 100) {
+            showMsg('bulkconfig-msg', CFG_GROUP_LABELS[vk] + ' 超过 100 个选项了，删掉一些再保存。\n' + CFG_GROUP_LABELS[vk] + ' has over 100 options — remove some before saving.');
+            return;
+          }
+          var tooLong = vlist.filter(function (x) { return String(x).length > 40; });
+          if (tooLong.length) {
+            showMsg('bulkconfig-msg', CFG_GROUP_LABELS[vk] + ' 里的「' + tooLong[0] + '」超过 40 个字，改短再保存。\nAn option in ' + CFG_GROUP_LABELS[vk] + ' is over 40 characters — shorten it before saving.');
+            return;
+          }
+        }
         var btn = $('cfg-save');
         btn.disabled = true;
         apiFetch('/api/bulk/config', {
@@ -3397,7 +3664,7 @@
           showMsg('bulkconfig-msg', '已保存，大货订单、仓储、采购三个站都会用这份选项。\nSaved — Bulk Orders, Warehousing and Procurement now use these lists.', true);
         }).catch(function (e) {
           btn.disabled = false;
-          showMsg('bulkconfig-msg', errText(e.code));
+          showMsg('bulkconfig-msg', errText(e));
         });
       });
 
