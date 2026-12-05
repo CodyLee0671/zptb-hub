@@ -8,129 +8,129 @@
     <title>ZPTB 工作台 · ZPTB Workbench</title>
     <style>
       :root {
-        --bg: #f2f4f7;
-        --card-bg: #ffffff;
-        --card-border: #dde3ea;
-        --ink: #16222e;
-        --ink-soft: #5a6a78;
-        --accent: #1b3a5c;
-        --accent-2: #2c5f8a;
-        --gold: #c9a86a;
-        --danger: #b3352b;
-        --danger-bg: #fdf0ef;
-        --ok: #1e7a3c;
-        --ok-bg: #edf7f0;
-        --err-bg: #fdf0ef;
-        --field-bg: #ffffff;
-        --field-border: #c3cedb;
-        --notif-unread-bg: #eaf1f8;
-        --shadow: 0 10px 28px rgba(22, 42, 66, 0.10);
-        --shadow-hover: 0 16px 36px rgba(22, 42, 66, 0.16);
+        color-scheme: light dark;
+        --bg:#f2f5f8; --surface:#ffffff; --surface2:#f7f9fc; --ink:#1b2c40; --ink2:#5c7189;
+        --line:#dde4ed; --line-soft:#e7edf3; --navy:#10304f; --navy2:#0b243c; --blue:#1280cf; --blue-d:#0d6ab0;
+        --yellow:#f5b921; --red:#c93a2e; --red-bg:#fdf0ee; --red-line:#ecc6c1;
+        --green:#1d7a46; --green-bg:#e7f4ec;
+        --warn-bg:#fbf3da; --warn-ink:#71591a; --warn-line:#eadfae;
+        --chip:#e8eff6; --focus-ring:rgba(18,128,207,.16);
+        --shadow:0 1px 2px rgba(16,48,79,.05),0 8px 22px rgba(16,48,79,.05);
+        --shadow-lg:0 2px 4px rgba(16,48,79,.06),0 18px 44px rgba(16,48,79,.10);
+        --radius:14px;
+        --card-bg:var(--surface); --card-border:var(--line); --ink-soft:var(--ink2);
+        --accent:var(--navy); --accent-2:var(--blue); --gold:var(--yellow);
+        --danger:var(--red); --danger-bg:var(--red-bg); --ok:var(--green); --ok-bg:var(--green-bg);
+        --err-bg:var(--red-bg); --field-bg:var(--surface); --field-border:var(--line);
+        --notif-unread-bg:#e8eff6; --shadow-hover:var(--shadow-lg);
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0e151d;
-          --card-bg: #18222d;
-          --card-border: #2a3745;
-          --ink: #eef3f8;
-          --ink-soft: #9db0c0;
-          --accent: #7db3e0;
-          --accent-2: #a8cdf0;
-          --danger: #ff9a8f;
-          --danger-bg: #3a2320;
-          --ok: #7fd79a;
-          --ok-bg: #1d3325;
-          --err-bg: #3a2320;
-          --field-bg: #101a24;
-          --field-border: #3a4c61;
-          --notif-unread-bg: #22374d;
-          --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-          --shadow-hover: 0 16px 36px rgba(0, 0, 0, 0.45);
+          --bg:#0b131e; --surface:#16222f; --surface2:#1a2838; --ink:#e9eff6; --ink2:#9db1c6;
+          --line:#2b3f58; --line-soft:#243650; --chip:#1e3049;
+          --red-bg:#3a1c17; --red-line:#6e3a33; --green-bg:#153420;
+          --warn-bg:#38300f; --warn-ink:#eed88a; --warn-line:#66591d;
+          --focus-ring:rgba(64,156,224,.28);
+          --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.25);
+          --shadow-lg:0 2px 4px rgba(0,0,0,.4),0 18px 44px rgba(0,0,0,.3);
+          --notif-unread-bg:#1e3049;
         }
       }
       * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust:100%; }
       html, body { margin: 0; padding: 0; }
       body {
-        font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", -apple-system, "Segoe UI", Roboto, sans-serif;
+        font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Segoe UI",sans-serif;
         background: var(--bg);
         color: var(--ink);
         min-height: 100vh;
+        font-size:15px;
         line-height: 1.65;
         -webkit-font-smoothing: antialiased;
       }
+      button { font:inherit; }
+      :focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
       .hidden { display: none !important; }
 
-      /* ---------- Top bar: deep blue gradient, centered logo ---------- */
+      /* ---------- Top bar: warehouse sticky navy bar ---------- */
       .topbar {
-        position: relative;
-        background: linear-gradient(160deg, #122a44 0%, #1b3a5c 55%, #2c5f8a 100%);
-        padding: 64px 24px 56px;
-        text-align: center;
-        box-shadow: 0 6px 24px rgba(18, 42, 68, 0.28);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);
+        color:#fff;
+        box-shadow: 0 1px 0 rgba(0,0,0,.15),0 6px 18px rgba(9,30,52,.22);
+        padding: 18px max(20px, calc((100% - 1060px)/2));
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-rows: auto auto;
+        column-gap: 15px;
+        align-items: center;
+        text-align: left;
       }
       .topbar img.logo {
-        width: 196px;
-        max-width: 60vw;
-        height: auto;
+        grid-row: 1 / span 2;
+        grid-column: 1;
+        height: 44px;
+        width: auto;
+        max-width: 170px;
+        object-fit: contain;
         display: block;
-        margin: 0 auto;
+        margin: 0;
       }
       .topbar h1 {
-        margin: 32px 0 0;
+        grid-column: 2;
+        grid-row: 1;
+        margin: 0;
         color: #ffffff;
-        font-size: 29px;
-        font-weight: 600;
-        letter-spacing: 0.10em;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: .02em;
+        line-height: 1.3;
+      }
+      .topbar .rule { display: none; }
+      .topbar .sub {
+        grid-column: 2;
+        grid-row: 2;
+        margin: 0;
+        color: rgba(255,255,255,.75);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: .04em;
         line-height: 1.4;
       }
-      .topbar .rule {
-        width: 46px;
-        height: 2px;
-        margin: 18px auto 0;
-        background: #c9a86a;
-        border-radius: 2px;
-      }
-      .topbar .sub {
-        margin: 16px 0 0;
-        color: rgba(255, 255, 255, 0.78);
-        font-size: 15px;
-        letter-spacing: 0.14em;
-        line-height: 1.6;
-      }
 
-      /* ---------- Layout ---------- */
+      /* ---------- Layout: warehouse main width / spacing ---------- */
       main {
-        max-width: 1240px;
+        max-width: 1060px;
         margin: 0 auto;
-        padding: 44px 28px 72px;
+        padding: 26px 20px 120px;
       }
       .narrow { max-width: 520px; margin: 0 auto; }
       .mid { max-width: 860px; margin: 0 auto; }
 
-      /* ---------- Cards ---------- */
+      /* ---------- Cards: warehouse home-card ---------- */
       .cards {
         display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        gap: 28px;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px;
+        margin-top: 6px;
       }
-      @media (max-width: 900px) {
+      @media (max-width: 680px) {
         .cards { grid-template-columns: 1fr; gap: 22px; }
-        .topbar { padding: 52px 20px 46px; }
-        .topbar h1 { font-size: 25px; }
-        main { padding: 36px 20px 60px; }
       }
       a.card, button.card {
         display: flex;
         flex-direction: column;
-        gap: 14px;
-        background: var(--card-bg);
-        border: 1px solid var(--card-border);
-        border-radius: 16px;
-        padding: 38px 32px 32px;
+        gap: 10px;
+        background: var(--surface);
+        border: 1px solid var(--line-soft);
+        border-radius: 20px;
+        padding: 44px 34px;
         text-decoration: none;
         color: var(--ink);
         box-shadow: var(--shadow);
-        transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+        transition: transform .15s, box-shadow .15s, border-color .15s;
         min-height: 44px;
         text-align: left;
         font: inherit;
@@ -138,96 +138,100 @@
         width: 100%;
       }
       a.card:hover, a.card:focus-visible, button.card:hover, button.card:focus-visible {
-        box-shadow: var(--shadow-hover);
-        transform: translateY(-2px);
-        border-color: var(--accent-2);
+        box-shadow: var(--shadow-lg);
+        transform: translateY(-3px);
+        border-color: var(--line);
         outline: none;
       }
-      a.card:active, button.card:active { transform: translateY(0); }
+      a.card:active, button.card:active { transform: translateY(1px); }
       .card .icon {
-        width: 56px;
-        height: 56px;
-        border-radius: 12px;
-        background: linear-gradient(150deg, #1b3a5c, #2c5f8a);
+        width: 54px;
+        height: 54px;
+        border-radius: 15px;
+        background: var(--navy);
+        color:#fff;
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
       }
-      .card .icon svg { width: 28px; height: 28px; }
+      @media (prefers-color-scheme: dark){ .card .icon{ background:var(--blue); } }
+      .card .icon svg { width: 27px; height: 27px; }
       .card h2 {
         margin: 0;
-        font-size: 21px;
-        font-weight: 600;
-        line-height: 1.45;
+        font-size: 20px;
+        font-weight: 800;
+        line-height: 1.4;
       }
       .card h2 .en {
         display: block;
-        font-size: 15px;
-        font-weight: 500;
-        color: var(--ink-soft);
-        margin-top: 6px;
+        font-size: 14.5px;
+        font-weight: 600;
+        color: var(--ink2);
+        margin-top: 4px;
       }
       .card p {
         margin: 0;
-        font-size: 14.5px;
-        line-height: 1.8;
-        color: var(--ink-soft);
+        font-size: 14px;
+        line-height: 1.85;
+        color: var(--ink2);
       }
       .card p .en-line { display: block; margin-top: 4px; }
       .card .go {
         margin-top: auto;
-        padding-top: 20px;
-        font-size: 15px;
-        font-weight: 600;
-        color: var(--accent);
+        padding-top: 12px;
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--blue);
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 7px;
       }
       .card .go .arrow { font-size: 17px; line-height: 1; }
 
-      /* ---------- User bar ---------- */
+      /* ---------- User bar: warehouse sync-bar / item surface ---------- */
       .userbar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 14px 20px;
-        background: var(--card-bg);
-        border: 1px solid var(--card-border);
-        border-radius: 16px;
+        gap: 12px 18px;
+        background: var(--surface);
+        border: 1px solid var(--line-soft);
+        border-radius: var(--radius);
         box-shadow: var(--shadow);
-        padding: 22px 26px;
-        margin-bottom: 30px;
+        padding: 16px 18px;
+        margin-bottom: 22px;
       }
-      .userbar .who { font-size: 16px; font-weight: 600; }
-      .userbar .who .en { font-weight: 500; color: var(--ink-soft); font-size: 13.5px; margin-left: 6px; }
-      .userbar .meta { font-size: 13.5px; color: var(--ink-soft); }
+      .userbar .who { font-size: 15.5px; font-weight: 700; }
+      .userbar .who .en { font-weight: 500; color: var(--ink2); font-size: 13px; margin-left: 6px; }
+      .userbar .meta { font-size: 13.5px; color: var(--ink2); }
       .userbar .spacer { flex: 1; }
 
-      /* ---------- Notifications (bell, top-right of the top bar) ---------- */
+      /* ---------- Notifications ---------- */
       .notif-wrap {
         position: absolute;
-        top: 18px;
-        right: 18px;
+        top: 50%;
+        right: max(20px, calc((100% - 1060px)/2));
+        transform: translateY(-50%);
         z-index: 60;
       }
       .bell-btn {
         position: relative;
-        width: 50px;
-        height: 50px;
-        border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.45);
-        background: rgba(255, 255, 255, 0.14);
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 1px solid rgba(255,255,255,.45);
+        background: transparent;
         color: #ffffff;
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
         padding: 0;
+        transition: background .15s;
       }
-      .bell-btn:hover, .bell-btn:focus-visible { background: rgba(255, 255, 255, 0.26); outline: none; }
-      .bell-btn svg { width: 23px; height: 23px; }
+      .bell-btn:hover, .bell-btn:focus-visible { background: rgba(255,255,255,.12); outline: none; }
+      .bell-btn svg { width: 21px; height: 21px; }
       .notif-badge {
         position: absolute;
         top: -6px;
@@ -236,47 +240,47 @@
         height: 21px;
         padding: 0 5px;
         border-radius: 999px;
-        background: #d43a2f;
+        background: var(--red);
         color: #ffffff;
         font-size: 12px;
         font-weight: 700;
         line-height: 21px;
         text-align: center;
-        border: 2px solid #17334f;
+        border: 2px solid var(--navy2);
       }
       .notif-panel {
         position: absolute;
         right: 0;
-        top: 60px;
+        top: 54px;
         width: min(400px, calc(100vw - 24px));
         max-height: min(70vh, 560px);
         overflow-y: auto;
-        background: var(--card-bg);
+        background: var(--surface);
         color: var(--ink);
-        border: 1px solid var(--card-border);
-        border-radius: 14px;
-        box-shadow: var(--shadow-hover);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-lg);
         text-align: left;
       }
       .notif-head {
         position: sticky;
         top: 0;
         z-index: 1;
-        background: var(--card-bg);
+        background: var(--surface);
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 16px 18px;
-        border-bottom: 1px solid var(--card-border);
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line-soft);
       }
-      .notif-head .notif-title { font-size: 16px; font-weight: 600; flex: 1; }
-      .notif-head .notif-title .en { font-size: 13px; font-weight: 500; color: var(--ink-soft); margin-left: 6px; }
+      .notif-head .notif-title { font-size: 15.5px; font-weight: 700; flex: 1; }
+      .notif-head .notif-title .en { font-size: 12.5px; font-weight: 500; color: var(--ink2); margin-left: 6px; }
       .notif-item {
         display: block;
         width: 100%;
-        padding: 18px 18px;
+        padding: 16px 16px;
         border: none;
-        border-bottom: 1px solid var(--card-border);
+        border-bottom: 1px solid var(--line-soft);
         background: transparent;
         color: inherit;
         font: inherit;
@@ -284,250 +288,272 @@
         cursor: pointer;
       }
       .notif-item:last-child { border-bottom: none; }
-      .notif-item:hover, .notif-item:focus-visible { filter: brightness(0.98); outline: none; }
+      .notif-item:hover, .notif-item:focus-visible { background: var(--surface2); outline: none; }
       .notif-item.unread { background: var(--notif-unread-bg); }
-      .notif-item .n-title { font-size: 15px; font-weight: 500; line-height: 1.6; word-break: break-word; }
+      .notif-item .n-title { font-size: 14.5px; font-weight: 500; line-height: 1.6; word-break: break-word; }
       .notif-item.unread .n-title { font-weight: 700; }
-      .notif-item .n-body { font-size: 13.5px; color: var(--ink-soft); line-height: 1.7; margin-top: 6px; white-space: pre-wrap; word-break: break-word; }
-      .notif-item .n-time { font-size: 12.5px; color: var(--ink-soft); margin-top: 8px; }
-      .notif-empty { padding: 32px 18px; text-align: center; color: var(--ink-soft); font-size: 14.5px; line-height: 1.7; }
+      .notif-item .n-body { font-size: 13.5px; color: var(--ink2); line-height: 1.7; margin-top: 5px; white-space: pre-wrap; word-break: break-word; }
+      .notif-item .n-time { font-size: 12.5px; color: var(--ink2); margin-top: 7px; }
+      .notif-empty { padding: 30px 18px; text-align: center; color: var(--ink2); font-size: 14px; line-height: 1.7; }
 
-      /* ---------- Panels & forms ---------- */
+      /* ---------- Panels & forms: warehouse item / modal surfaces ---------- */
       .panel {
-        background: var(--card-bg);
-        border: 1px solid var(--card-border);
-        border-radius: 16px;
+        background: var(--surface);
+        border: 1px solid var(--line-soft);
+        border-radius: var(--radius);
         box-shadow: var(--shadow);
-        padding: 36px 32px;
-        margin-bottom: 30px;
+        padding: 26px;
+        margin-bottom: 22px;
       }
       .panel h2 {
-        margin: 0 0 10px;
-        font-size: 20px;
-        font-weight: 600;
+        margin: 0 0 8px;
+        font-size: 17.5px;
+        font-weight: 700;
         line-height: 1.45;
       }
-      .panel h2 .en { font-size: 14px; font-weight: 500; color: var(--ink-soft); margin-left: 8px; }
+      .panel h2 .en { font-size: 13px; font-weight: 500; color: var(--ink2); margin-left: 8px; }
       .panel h3 {
-        margin: 32px 0 14px;
+        margin: 26px 0 12px;
         font-size: 16px;
-        font-weight: 600;
+        font-weight: 700;
         line-height: 1.5;
       }
-      .panel h3 .en { font-size: 13px; font-weight: 500; color: var(--ink-soft); margin-left: 6px; }
-      .panel p.desc { margin: 0 0 20px; font-size: 14px; line-height: 1.8; color: var(--ink-soft); }
-      .field { margin-bottom: 22px; }
+      .panel h3 .en { font-size: 12.5px; font-weight: 500; color: var(--ink2); margin-left: 6px; }
+      .panel p.desc { margin: 0 0 16px; font-size: 14px; line-height: 1.75; color: var(--ink2); }
+      .field { margin-bottom: 16px; }
       .field label {
         display: block;
-        font-size: 14px;
+        font-size: 12.5px;
         font-weight: 600;
-        margin-bottom: 10px;
+        color: var(--ink2);
+        margin-bottom: 6px;
         line-height: 1.5;
       }
-      .field label .en { font-weight: 500; color: var(--ink-soft); font-size: 12.5px; margin-left: 5px; }
+      .field label .en { font-weight: 500; color: var(--ink2); font-size: 12px; margin-left: 5px; }
       .field input[type="text"], .field input[type="password"], .field input[type="number"], .field select {
         width: 100%;
-        min-height: 56px;
-        padding: 14px 16px;
+        min-height: 3rem;
+        padding: 10px 14px;
         font: inherit;
-        font-size: 16px;
-        line-height: 1.5;
+        font-size: 15px;
+        line-height: 1.55;
         color: var(--ink);
-        background: var(--field-bg);
-        border: 1px solid var(--field-border);
-        border-radius: 12px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        transition: border-color .15s, box-shadow .15s;
       }
       .field input:focus, .field select:focus {
-        outline: 2px solid var(--accent-2);
-        outline-offset: 1px;
-        border-color: var(--accent-2);
+        outline: none;
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px var(--focus-ring);
       }
-      .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
       @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
 
       .btn {
+        border: 1px solid var(--blue);
+        background: var(--blue);
+        color: #fff;
+        border-radius: 9px;
+        padding: 10px 20px;
+        min-height: 3rem;
+        font: inherit;
+        font-size: 14.5px;
+        font-weight: 600;
+        line-height: 1.45;
+        cursor: pointer;
         display: inline-flex;
         align-items: center;
+        gap: 7px;
         justify-content: center;
-        gap: 8px;
-        min-height: 56px;
-        padding: 14px 28px;
-        font: inherit;
-        font-size: 15.5px;
-        font-weight: 600;
-        line-height: 1.4;
-        color: #ffffff;
-        background: linear-gradient(150deg, #1b3a5c, #2c5f8a);
-        border: 1px solid transparent;
-        border-radius: 12px;
-        cursor: pointer;
+        transition: background .15s, border-color .15s;
         text-decoration: none;
       }
-      .btn:hover, .btn:focus-visible { filter: brightness(1.1); outline: none; }
-      .btn:disabled { opacity: 0.55; cursor: default; filter: none; }
+      .btn svg { width:17px; height:17px; flex:none; }
+      .btn:hover { background: var(--blue-d); border-color: var(--blue-d); }
+      .btn:active { transform: translateY(1px); }
+      .btn:disabled { opacity: .5; cursor: not-allowed; }
       .btn.block { width: 100%; }
       .btn.ghost {
-        background: var(--card-bg);
-        color: var(--accent);
-        border-color: var(--field-border);
+        background: var(--surface);
+        color: var(--ink);
+        border-color: var(--line);
       }
-      .btn.small { min-height: 48px; padding: 10px 20px; font-size: 14px; border-radius: 10px; }
-      .btn.danger { background: var(--danger); }
-      .btn.danger:hover { filter: brightness(1.08); }
-      .btn-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
+      .btn.ghost:hover { background: var(--surface2); border-color: var(--line); }
+      .btn.small { min-height: 2.65rem; padding: 7px 16px; font-size: 13.5px; }
+      .btn.danger { background: var(--surface); color: var(--red); border-color: var(--red-line); }
+      .btn.danger:hover { background: var(--red-bg); border-color: var(--red-line); }
+      .btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
 
       .msg {
-        border-radius: 12px;
-        padding: 16px 18px;
-        font-size: 14.5px;
-        line-height: 1.75;
-        margin-bottom: 22px;
+        border-radius: 9px;
+        padding: 12px 14px;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 16px;
         white-space: pre-wrap;
         word-break: break-word;
+        border: 1px solid transparent;
       }
-      .msg.err { background: var(--err-bg); color: var(--danger); }
-      .msg.ok { background: var(--ok-bg); color: var(--ok); }
+      .msg.err { background: var(--red-bg); color: var(--red); border-color: var(--red-line); }
+      .msg.ok { background: var(--green-bg); color: var(--green); }
 
       /* ---------- Permission checkboxes ---------- */
       .perm-group {
-        border: 1px solid var(--card-border);
+        border: 1px solid var(--line-soft);
+        background: var(--surface2);
         border-radius: 12px;
-        padding: 20px 20px 12px;
-        margin-bottom: 18px;
+        padding: 16px 16px 8px;
+        margin-bottom: 14px;
       }
-      .perm-group .pg-title { font-size: 14.5px; font-weight: 600; margin-bottom: 14px; line-height: 1.5; }
-      .perm-group .pg-title .en { font-weight: 500; color: var(--ink-soft); font-size: 12.5px; margin-left: 5px; }
-      .perm-items { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+      .perm-group .pg-title { font-size: 14.5px; font-weight: 700; margin-bottom: 10px; line-height: 1.5; }
+      .perm-group .pg-title .en { font-weight: 500; color: var(--ink2); font-size: 12.5px; margin-left: 5px; }
+      .perm-items { display: flex; flex-wrap: wrap; gap: 8px 22px; }
       .perm-items label {
         display: inline-flex;
         align-items: center;
         gap: 8px;
         font-size: 14.5px;
-        min-height: 44px;
+        min-height: 2.25rem;
         cursor: pointer;
       }
-      .perm-items input[type="checkbox"] { width: 20px; height: 20px; accent-color: #1b3a5c; flex: none; }
+      .perm-items input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--blue); flex: none; }
       .checkline {
         display: inline-flex;
         align-items: center;
         gap: 10px;
         font-size: 14.5px;
-        min-height: 48px;
+        min-height: 2.6rem;
         cursor: pointer;
       }
-      .checkline input[type="checkbox"] { width: 20px; height: 20px; accent-color: #1b3a5c; }
+      .checkline input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--blue); }
 
-      /* ---------- Lists (users / delete requests / audit log) ---------- */
+      /* ---------- Lists ---------- */
       .list-row {
-        border: 1px solid var(--card-border);
-        border-radius: 12px;
-        padding: 20px 20px;
+        border: 1px solid var(--line-soft);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        background: var(--surface);
+        padding: 18px 18px;
         margin-bottom: 14px;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 12px 18px;
+        gap: 10px 16px;
         line-height: 1.6;
       }
-      .list-row .main { font-size: 15.5px; font-weight: 600; word-break: break-all; line-height: 1.5; }
-      .list-row .meta { font-size: 13.5px; color: var(--ink-soft); line-height: 1.7; word-break: break-word; }
+      .list-row .main { font-size: 15.5px; font-weight: 700; word-break: break-all; line-height: 1.5; }
+      .list-row .meta { font-size: 13.5px; color: var(--ink2); line-height: 1.65; word-break: break-word; }
       .list-row .spacer { flex: 1; }
       .tag {
         display: inline-block;
-        font-size: 12.5px;
-        font-weight: 600;
-        padding: 5px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 3px 11px;
         border-radius: 999px;
-        border: 1px solid var(--field-border);
-        color: var(--ink-soft);
+        background: var(--chip);
+        border: 1px solid transparent;
+        color: var(--ink2);
         line-height: 1.4;
       }
-      .tag.admin { color: var(--accent); border-color: var(--accent-2); }
-      .tag.off { color: var(--danger); border-color: var(--danger); }
-      .tag.pending { color: #8a6d1f; border-color: var(--gold); }
-      @media (prefers-color-scheme: dark) { .tag.pending { color: var(--gold); } }
-      .empty { font-size: 14.5px; color: var(--ink-soft); padding: 16px 0 8px; line-height: 1.7; }
+      .tag.admin { background: var(--chip); color: var(--navy); }
+      @media (prefers-color-scheme: dark){ .tag.admin{ color:#8fc3ee; } }
+      .tag.off { background: var(--red-bg); color: var(--red); }
+      .tag.pending { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-line); }
+      .empty { font-size: 14px; color: var(--ink2); padding: 16px 0 8px; line-height: 1.7; }
       .log-row {
-        border-bottom: 1px solid var(--card-border);
-        padding: 16px 4px;
+        border-bottom: 1px solid var(--line-soft);
+        padding: 14px 2px;
         font-size: 14px;
-        line-height: 1.75;
+        line-height: 1.7;
       }
       .log-row:last-child { border-bottom: none; }
-      .log-row .when { color: var(--ink-soft); font-size: 13px; }
-      .log-row .who { font-weight: 600; }
+      .log-row .when { color: var(--ink2); font-size: 13px; }
+      .log-row .who { font-weight: 700; }
 
       .user-row { cursor: pointer; }
-      .user-row:hover, .user-row:focus-visible { border-color: var(--accent-2); outline: none; }
+      .user-row:hover, .user-row:focus-visible { border-color: var(--line); background: var(--surface2); outline: none; }
 
       .danger-zone .btn { flex: 1 1 200px; }
 
       /* ---------- Accounts entry & sub-page ---------- */
       .accounts-entry-btn {
-        min-height: 76px;
-        font-size: 17px;
-        border-radius: 14px;
+        min-height: 3.3rem;
+        font-size: 15.5px;
+        border-radius: var(--radius);
       }
-      .accounts-entry-btn .arrow { font-size: 19px; line-height: 1; margin-left: 4px; }
+      .accounts-entry-btn .arrow { font-size: 18px; line-height: 1; margin-left: 4px; }
       .accounts-topbar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 14px 20px;
-        margin-bottom: 30px;
+        gap: 12px 18px;
+        margin-bottom: 22px;
       }
-      .accounts-topbar .who { font-size: 18px; font-weight: 600; line-height: 1.5; }
-      .accounts-topbar .who .en { font-weight: 500; color: var(--ink-soft); font-size: 14px; margin-left: 6px; }
-      .admin-menu { display: grid; gap: 18px; }
-      .admin-menu .accounts-entry-btn { width: 100%; justify-content: space-between; padding-left: 28px; padding-right: 28px; }
+      .accounts-topbar .who { font-size: 17px; font-weight: 700; line-height: 1.5; }
+      .accounts-topbar .who .en { font-weight: 500; color: var(--ink2); font-size: 13px; margin-left: 6px; }
+      .admin-menu { display: grid; gap: 14px; }
+      .admin-menu .accounts-entry-btn { width: 100%; justify-content: space-between; padding-left: 20px; padding-right: 20px; background: var(--surface); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow); }
+      .admin-menu .accounts-entry-btn:hover { background: var(--surface2); border-color: var(--line); }
       .admin-menu .accounts-entry-btn .entry-label { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; text-align: left; }
-      .admin-menu .accounts-entry-btn .entry-label .en { font-size: 14px; font-weight: 500; opacity: 0.82; }
+      .admin-menu .accounts-entry-btn .entry-label .en { font-size: 13px; font-weight: 500; color: var(--ink2); }
 
-      /* ---------- Modal (in-page confirm) ---------- */
+      /* ---------- Modal ---------- */
       .modal-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(10, 20, 32, 0.55);
+        background: rgba(8,20,34,.55);
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 24px;
-        z-index: 50;
+        padding: 18px;
+        z-index: 60;
       }
       .modal {
-        background: var(--card-bg);
+        background: var(--surface);
         color: var(--ink);
         border-radius: 16px;
-        box-shadow: var(--shadow-hover);
-        max-width: 480px;
+        box-shadow: 0 16px 44px rgba(0,0,0,.3);
+        max-width: 560px;
         width: 100%;
-        padding: 34px 30px;
+        padding: 26px;
       }
-      .modal h3 { margin: 0 0 14px; font-size: 18px; font-weight: 600; line-height: 1.5; }
-      .modal p { margin: 0 0 12px; font-size: 15px; line-height: 1.8; }
-      .modal p .en-line { display: block; color: var(--ink-soft); font-size: 13.5px; margin-top: 4px; }
-      .modal .btn-row { margin-top: 24px; }
+      .modal h3 { margin: 0 0 8px; font-size: 17.5px; font-weight: 700; line-height: 1.5; }
+      .modal p { margin: 0 0 12px; font-size: 14px; line-height: 1.75; }
+      .modal p .en-line { display: block; color: var(--ink2); font-size: 13.5px; margin-top: 4px; }
+      .modal .btn-row { margin-top: 20px; gap: 12px; }
       .modal .btn-row .btn { flex: 1; }
 
-      .loading { text-align: center; color: var(--ink-soft); font-size: 15px; padding: 44px 0; line-height: 1.7; }
+      .loading { text-align: center; color: var(--ink2); font-size: 14.5px; padding: 42px 0; line-height: 1.7; }
 
       footer {
         text-align: center;
-        padding: 8px 24px 52px;
-        color: var(--ink-soft);
+        padding: 8px 20px 40px;
+        color: var(--ink2);
         font-size: 13px;
-        letter-spacing: 0.05em;
+        letter-spacing: .02em;
         line-height: 1.6;
       }
-      @media (max-width: 640px) {
-        .panel { padding: 28px 22px; }
-        a.card, button.card { padding: 30px 24px 26px; }
-        .userbar { padding: 18px 20px; }
-        .modal { padding: 28px 22px; }
+      @media (max-width: 560px) {
+        main { padding: 22px 16px 112px; }
+        .topbar { padding: 12px 12px; column-gap: 9px; }
+        .topbar img.logo { height: 36px; }
+        .topbar h1 { font-size: 15px; }
+        .topbar .sub { font-size: 9.5px; letter-spacing: .01em; }
+        .notif-wrap { right: 12px; }
+        .bell-btn { width: 36px; height: 36px; }
+        .bell-btn svg { width: 18px; height: 18px; }
+        .notif-panel { top: 46px; }
+        .panel { padding: 20px; }
+        a.card, button.card { padding: 38px 30px; }
+        .userbar { padding: 14px 16px; }
+        .modal { padding: 20px; }
       }
       @media (prefers-reduced-motion: reduce) {
-        a.card, button.card { transition: none; }
+        a.card, button.card, .btn, input, select { transition: none; }
         a.card:hover, button.card:hover { transform: none; }
+        .btn:active, a.card:active, button.card:active { transform: none; }
       }
     </style>
   </head>
@@ -635,6 +661,24 @@
             <span class="go">进入系统 Enter <span class="arrow" aria-hidden="true">→</span></span>
           </a>
 
+          <a class="card" id="card-bulk" href="https://zptb-orders.1316668677.workers.dev/">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="4.5" width="14" height="16" rx="2" />
+                <path d="M9 4.5V3h6v1.5" />
+                <path d="M9 10.5h6" />
+                <path d="M9 14h6" />
+                <path d="M9 17.5h4" />
+              </svg>
+            </span>
+            <h2>大货订单<span class="en">Bulk Orders</span></h2>
+            <p>
+              大批量制作下单（新客户 / 老客户）、一单多款、查订单、补纸样和用量、打印排产单；改订单状态按文员级别审批。
+              <span class="en-line">Bulk production orders for new and returning customers — multiple styles per order, order lookup, pattern and usage updates, printable production sheets, and level-based approval for status changes.</span>
+            </p>
+            <span class="go">进入系统 Enter <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+
           <button type="button" class="card hidden" id="card-admin">
             <span class="icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -711,6 +755,8 @@
                 <select id="uf-duty">
                   <option value="">未选 Not selected</option>
                   <option value="文员">文员 Clerk</option>
+                  <option value="文员A">文员A（总负责）Clerk A – Lead</option>
+                  <option value="文员B">文员B（普通员工）Clerk B – Staff</option>
                   <option value="采购">采购 Procurement</option>
                   <option value="程序员">程序员 Programmer</option>
                   <option value="老板">老板 Boss</option>
@@ -723,6 +769,7 @@
               <input type="text" id="uf-duty-custom" maxlength="64" />
             </div>
             <p class="desc">选了职责会自动填一套建议权限，下面每一项都能再改。<br />Choosing a duty fills in suggested permissions — every item below can still be changed.</p>
+            <p class="desc">大货订单分文员级别：<strong>文员A 是总负责</strong>，能直接改订单状态，也能批准别人的改状态申请；<strong>文员B 是普通员工</strong>，改订单状态要先提交，等文员A（或老板、管理员）批准后才生效。谁能审批，看下面「大货订单」里的「审批状态」有没有勾上——职责选文员A 会自动勾上，你也能单独改。<br />Bulk orders use clerk levels: Clerk A (lead) can change order status directly and approve other people’s requests; Clerk B (staff) submits status changes for approval by Clerk A, the boss, or an admin. Approval rights come from the “Approve Status” permission under Bulk Orders below — choosing Clerk A ticks it automatically, and you can change it per person.</p>
             <div id="uf-perms"></div>
             <div class="field hidden" id="uf-disabled-wrap">
               <label class="checkline"><input type="checkbox" id="uf-disabled" /> 停用这个账号<span>Disable this account</span></label>
@@ -781,6 +828,7 @@
               <button type="button" class="btn danger" data-clear="warehouse">清空仓库数据 Clear Warehouse</button>
               <button type="button" class="btn danger" data-clear="procurement">清空采购数据 Clear Procurement</button>
               <button type="button" class="btn danger" data-clear="suit">清空西装数据 Clear Suit</button>
+              <button type="button" class="btn danger" data-clear="bulk">清空大货订单数据 Clear Bulk Orders</button>
             </div>
           </div>
         </div>
@@ -874,6 +922,10 @@
         { key: 'procurement', zh: '采购', en: 'Procurement', perms: [
           ['view', '查看 View'], ['create', '新建 Create'], ['edit', '修改 Edit'], ['export', '导出 Export']
         ]},
+        { key: 'bulk', zh: '大货订单', en: 'Bulk Orders', perms: [
+          ['view', '查看 View'], ['create', '下单 Create'], ['edit', '修改 Edit'],
+          ['approve', '审批状态 Approve Status'], ['export', '导出 / 打印 Export / Print']
+        ]},
         { key: 'admin', zh: '管理', en: 'Admin', perms: [
           ['users', '管账号 Users'], ['permissions', '管权限 Permissions'],
           ['approveDelete', '批删除 Approve Delete'], ['clear', '一键清空 Clear']
@@ -884,7 +936,9 @@
         warehouse_sessions: '仓储 Warehouse Session',
         warehouse_checks: '仓库查货 / 入库 Warehouse Check / Inbound',
         suit_orders: '西装订单 Suit Order',
-        purchase_orders: '采购单 Purchase Order'
+        purchase_orders: '采购单 Purchase Order',
+        bulk_orders: '大货订单 Bulk Order',
+        bulk_customers: '大货客户 Bulk Customer'
       };
       var ACTION_LABELS = {
         push: '同步数据 Sync Push',
@@ -896,13 +950,17 @@
         edit_request_reject: '拒绝修改 Edit Rejected',
         clear: '一键清空 Data Cleared',
         user_create: '新建账号 Account Created',
-        user_patch: '修改账号 Account Updated'
+        user_patch: '修改账号 Account Updated',
+        bulk_status_request_create: '大货订单申请改状态 Bulk Status Change Requested',
+        bulk_status_request_approve: '大货订单批准改状态 Bulk Status Change Approved',
+        bulk_status_request_reject: '大货订单拒绝改状态 Bulk Status Change Rejected'
       };
       var CLEAR_LABELS = {
         all: '全部业务数据 All Business Data',
         warehouse: '仓库数据 Warehouse Data',
         suit: '西装数据 Suit Data',
-        procurement: '采购数据 Procurement Data'
+        procurement: '采购数据 Procurement Data',
+        bulk: '大货订单数据 Bulk Order Data'
       };
       var ERROR_LABELS = {
         invalid_credentials: '用户名或密码不正确。\nIncorrect username or password.',
@@ -1027,7 +1085,8 @@
       var SITE_HOSTS = {
         'zptb-warehouse.1316668677.workers.dev': 'warehouse',
         'zptb-suit.1316668677.workers.dev': 'suit',
-        'zptb-cai-gou.1316668677.workers.dev': 'procurement'
+        'zptb-cai-gou.1316668677.workers.dev': 'procurement',
+        'zptb-orders.1316668677.workers.dev': 'bulk'
       };
       var NO_ACCESS_MSG = '你没有这个网站的权限，请联系管理员。\nYou don’t have access to this site. Please contact the admin.';
       function siteForUrl(raw) {
@@ -1066,12 +1125,13 @@
         var perms = me.permissions || {};
         var isAdmin = me.role === 'admin';
         function has(site) { return isAdmin || !!(perms[site] && perms[site].view); }
-        var w = has('warehouse'), s = has('suit'), p = has('procurement');
+        var w = has('warehouse'), s = has('suit'), p = has('procurement'), b = has('bulk');
         $('card-warehouse').classList.toggle('hidden', !w);
         $('card-suit').classList.toggle('hidden', !s);
         $('card-procurement').classList.toggle('hidden', !p);
+        $('card-bulk').classList.toggle('hidden', !b);
         $('card-admin').classList.toggle('hidden', !isAdmin);
-        $('no-sites').classList.toggle('hidden', !!(w || s || p || isAdmin));
+        $('no-sites').classList.toggle('hidden', !!(w || s || p || b || isAdmin));
         $('me-name').textContent = me.username || '';
         $('me-meta').textContent =
           (me.duty ? '职责 Duty：' + me.duty + '　·　' : '') +
@@ -1249,7 +1309,9 @@
           'warehouse-lookup': 'https://zptb-warehouse.1316668677.workers.dev/#lookup',
           'warehouse': 'https://zptb-warehouse.1316668677.workers.dev/',
           'suit': 'https://zptb-suit.1316668677.workers.dev/',
-          'procurement': 'https://zptb-cai-gou.1316668677.workers.dev/'
+          'procurement': 'https://zptb-cai-gou.1316668677.workers.dev/',
+          'bulk': 'https://zptb-orders.1316668677.workers.dev/',
+          'bulk-orders': 'https://zptb-orders.1316668677.workers.dev/'
         };
         var url = targets[link];
         if (url) {
@@ -1362,7 +1424,7 @@
       });
 
       $('card-admin').addEventListener('click', function () { openAdmin(); });
-      [['card-warehouse', 'warehouse'], ['card-suit', 'suit'], ['card-procurement', 'procurement']].forEach(function (pair) {
+      [['card-warehouse', 'warehouse'], ['card-suit', 'suit'], ['card-procurement', 'procurement'], ['card-bulk', 'bulk']].forEach(function (pair) {
         var cardEl = $(pair[0]);
         if (!cardEl) return;
         cardEl.addEventListener('click', function (ev) {
@@ -1397,17 +1459,29 @@
       function presetForDuty(duty) {
         var o = blankPerms();
         function set(site, keys) { keys.forEach(function (k) { if (o[site] && k in o[site]) o[site][k] = true; }); }
-        if (duty === '文员') {
+        if (duty === '文员' || duty === '文员A' || duty === '文员B') {
           set('warehouse', ['view', 'add', 'edit', 'check', 'inbound', 'export']);
           set('suit', ['view', 'create', 'edit', 'export']);
           set('procurement', ['view']);
+          /* 文员A 是总负责：多给大货订单的审批状态权限，能批文员B 的改状态申请；
+             文员B 和未分级的文员不给审批，改状态要向上提交等批准。
+             Clerk A (lead) also gets bulk approve; Clerk B / ungraded clerks do not. */
+          if (duty === '文员A') set('bulk', ['view', 'create', 'edit', 'approve', 'export']);
+          else set('bulk', ['view', 'create', 'edit', 'export']);
         } else if (duty === '采购') {
           set('procurement', ['view', 'create', 'edit', 'export']);
           set('warehouse', ['view', 'check']);
-        } else if (duty === '老板' || duty === '程序员') {
+          set('bulk', ['view']);
+        } else if (duty === '老板') {
           set('warehouse', ['view']);
           set('suit', ['view']);
           set('procurement', ['view']);
+          set('bulk', ['view', 'approve', 'export']);
+        } else if (duty === '程序员') {
+          set('warehouse', ['view']);
+          set('suit', ['view']);
+          set('procurement', ['view']);
+          set('bulk', ['view']);
         }
         return o;
       }
@@ -1485,7 +1559,7 @@
         return v;
       }
       function setDutyForm(duty) {
-        var known = ['文员', '采购', '程序员', '老板'];
+        var known = ['文员', '文员A', '文员B', '采购', '程序员', '老板'];
         if (!duty) { $('uf-duty').value = ''; $('uf-duty-custom').value = ''; }
         else if (known.indexOf(duty) >= 0) { $('uf-duty').value = duty; $('uf-duty-custom').value = ''; }
         else { $('uf-duty').value = '__custom__'; $('uf-duty-custom').value = duty; }
