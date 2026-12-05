@@ -1064,10 +1064,11 @@
           </div>
           <div class="panel">
             <h2>操作记录<span class="en">Audit Log</span></h2>
-            <p class="desc">谁、做了什么、什么时候，按时间从新到旧。<br />Who did what, and when — newest first.</p>
+            <p class="desc">谁、做了什么、什么时候，按时间从新到旧。页面上只显示简要内容；完整细节（记录编号、原始详情）只在导出的文件里。<br />Who did what, and when — newest first. The page shows a short version only; full details (record IDs, raw detail) are in the export file.</p>
             <div id="log-list"><p class="empty">正在加载… Loading…</p></div>
             <div class="btn-row">
               <button type="button" class="btn ghost small" id="log-refresh">刷新 Refresh</button>
+              <button type="button" class="btn ghost small" id="log-export">导出 Export</button>
               <button type="button" class="btn ghost small hidden" id="log-more">加载更多 Load More</button>
             </div>
           </div>
@@ -2376,6 +2377,74 @@
       }
       $('log-refresh').addEventListener('click', loadLog);
       $('log-more').addEventListener('click', function () { fetchLogPage(true); });
+
+      /* 导出操作记录：完整细节（记录ID、detail 原文、原始动作/表名）只出现在
+         导出文件里，页面列表保持简要版。导出拉全部记录（每页 100 条循环拉，
+         上限 10000 条防死循环），生成带 BOM 的 CSV，Excel 打开不乱码。
+         Export: full details (record id, raw detail, raw action/table) appear
+         ONLY in the exported file; the on-page list stays plain. Fetches every
+         entry page by page (100 at a time, capped at 10000) and downloads a
+         BOM-prefixed CSV so Excel opens it without mojibake. */
+      function csvCell(v) {
+        var s = v == null ? '' : String(v);
+        if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      }
+      var logExporting = false;
+      function exportLog() {
+        if (logExporting) return;
+        logExporting = true;
+        var btn = $('log-export');
+        var oldText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '导出中… Exporting…';
+        function done() {
+          logExporting = false;
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }
+        var all = [];
+        var off = 0;
+        function nextPage() {
+          return apiFetch('/api/admin/audit-log?limit=' + LOG_PAGE + '&offset=' + off).then(function (data) {
+            var entries = (data && data.entries) || [];
+            all = all.concat(entries);
+            off += entries.length;
+            if (entries.length === LOG_PAGE && off < 10000) return nextPage();
+            return all;
+          });
+        }
+        nextPage().then(function (rows) {
+          var lines = ['时间 Time,操作人 Username,动作 Action,对象/表 Table,记录ID Record ID,详情 Detail'];
+          rows.forEach(function (en) {
+            lines.push([
+              fmtTime(en.created_at),
+              en.username || '',
+              en.action || '',
+              en.table_name || '',
+              en.row_id || '',
+              en.detail == null ? '' : String(en.detail)
+            ].map(csvCell).join(','));
+          });
+          var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          var d = new Date();
+          var stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          a.href = url;
+          a.download = 'zptb-audit-log-' + stamp + '.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          done();
+          showMsg('admin-msg', '操作记录已导出（共 ' + rows.length + ' 条，含完整细节）。\nAudit log exported (' + rows.length + ' entries, with full details).', true);
+        }).catch(function (e) {
+          done();
+          showMsg('admin-msg', errText(e.code));
+        });
+      }
+      $('log-export').addEventListener('click', exportLog);
 
       /* ---------- Low stock settings ---------- */
       var lsReady = false;
