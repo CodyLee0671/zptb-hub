@@ -1467,7 +1467,7 @@
           </div>
           <div class="panel">
             <h2>账号与课程<span class="en">Accounts &amp; Courses</span></h2>
-            <p class="desc">逐人设置：勾上「能登录学习网站」这个人才能进学习网站；再勾他要学的课程，每门课可以填一个截止日期，填好点这个人下面的「保存课程」。只勾学习网站、不给其它站权限的账号，在工作台只会看到去学习网站的入口。<br />Per person: tick “Can sign in to the learning site”, tick the courses they must take, optionally set a deadline per course, then tap “Save Courses” under that person. An account with learning access only sees just the way to the learning site in the Workbench.</p>
+            <p class="desc">逐人设置：勾上「登录学习网站」这个人才能进学习网站；再勾他要学的课程，每门课可以填一个截止日期，填好点这个人下面的「保存课程」。勾上「课程设置」的人也能进这里给别人派课，但这个开关只有管理员能改。只勾学习网站、不给其它站权限的账号，在工作台只会看到去学习网站的入口。<br />Per person: tick “Learn Login” so they can sign in to the learning site, tick the courses they must take, optionally set a deadline per course, then tap “Save Courses” under that person. “Course Settings” holders can also assign courses here, but only an admin can change that switch. An account with learning access only sees just the way to the learning site in the Workbench.</p>
             <div id="learn-msg" class="msg hidden" role="alert"></div>
             <div id="learn-users"><p class="empty">正在加载… Loading…</p></div>
             <div class="btn-row">
@@ -1529,7 +1529,8 @@
           ['approve', '审批状态 Approve Status'], ['export', '导出 / 打印 Export / Print']
         ]},
         { key: 'learn', zh: '学习网站', en: 'Learning Site', perms: [
-          ['access', '能登录学习网站 Learning Access']
+          ['access', '登录学习网站 Learn Login'],
+          ['manage', '课程设置 Course Settings']
         ]},
         { key: 'admin', zh: '管理', en: 'Admin', perms: [
           ['users', '管账号 Users'], ['permissions', '管权限 Permissions'],
@@ -1780,6 +1781,17 @@
         var perms = me.permissions || {};
         return !!(perms.learn && (perms.learn.access || perms.learn.view));
       }
+      /* 课程设置权限 learn.manage：能进「学习网站设置」给别人开登录、
+         派课、设截止、看成绩；但授予/取消这个权限本身只有管理员能做。
+         Course-settings right (learn.manage): may open Learning Settings
+         to toggle logins, assign courses/deadlines and view scores, but
+         only an admin can grant or revoke this right itself. */
+      function hasLearnManage() {
+        if (!me) return false;
+        if (me.role === 'admin') return true;
+        var perms = me.permissions || {};
+        return !!(perms.learn && perms.learn.manage);
+      }
       function clearNextParam() {
         try {
           var u = new URL(window.location.href);
@@ -1819,9 +1831,10 @@
          进设置后只看得到这两项，账号、删除 / 仓储修改审批、基础资料
          和数据区都不显示。
          Settings entry visibility: the Order Edit Approvals and Bulk Order
-         Delete Approvals entries show only to bulk approvers. A non-admin
-         approver (boss / Clerk A) who opens Settings sees just those two
-         entries — account, delete / warehouse-edit, master-data and data
+         Delete Approvals entries show only to bulk approvers, and the
+         Learning Settings entry shows to admins and learn.manage holders.
+         A non-admin who opens Settings sees just the entries their rights
+         allow — account, delete / warehouse-edit, master-data and data
          entries stay hidden for them. */
       function applyAdminMenuVisibility() {
         var bulkBtn = $('open-bulk-edit-btn');
@@ -1839,17 +1852,23 @@
           for (var i = 0; i < groups.length; i++) groups[i].classList.remove('hidden');
           return;
         }
-        if (canBulk) {
-          ['open-accounts-btn', 'open-learn-btn', 'open-delete-btn', 'open-edit-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-log-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
-            var el = $(id); if (el) el.classList.add('hidden');
-          });
-          var groups2 = document.querySelectorAll('#admin-main .menu-group');
-          for (var j = 0; j < groups2.length; j++) {
-            var btns = groups2[j].querySelectorAll('.accounts-entry-btn');
-            var anyVisible = false;
-            for (var k = 0; k < btns.length; k++) if (!btns[k].classList.contains('hidden')) anyVisible = true;
-            groups2[j].classList.toggle('hidden', !anyVisible);
-          }
+        /* 非管理员：大货审批入口看 bulk.approve，学习网站设置入口看
+           learn.manage，其余入口全藏；空分组整组藏起来。
+           Non-admins: bulk approval entries follow bulk.approve, the
+           Learning Settings entry follows learn.manage, everything else
+           stays hidden, and empty groups are hidden whole. */
+        var canLearn = hasLearnManage();
+        ['open-accounts-btn', 'open-delete-btn', 'open-edit-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-log-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
+          var el = $(id); if (el) el.classList.add('hidden');
+        });
+        var learnBtn = $('open-learn-btn');
+        if (learnBtn) learnBtn.classList.toggle('hidden', !canLearn);
+        var groups2 = document.querySelectorAll('#admin-main .menu-group');
+        for (var j = 0; j < groups2.length; j++) {
+          var btns = groups2[j].querySelectorAll('.accounts-entry-btn');
+          var anyVisible = false;
+          for (var k = 0; k < btns.length; k++) if (!btns[k].classList.contains('hidden')) anyVisible = true;
+          groups2[j].classList.toggle('hidden', !anyVisible);
         }
       }
       function paintHubChrome() {
@@ -1858,7 +1877,7 @@
         var isAdmin = me.role === 'admin';
         function has(site) { return isAdmin || !!(perms[site] && perms[site].view); }
         var w = has('warehouse'), s = has('suit'), p = has('procurement'), b = has('bulk');
-        var canSettings = isAdmin || hasBulkApprove();
+        var canSettings = isAdmin || hasBulkApprove() || hasLearnManage();
         /* 只开学习网站的账号：五站卡片和设置都不显示，只给学习站入口和退出，
            不报错、不绕圈。Learning-only accounts see just the learning-site
            entry and log out — no error, no redirect loop. */
@@ -3849,7 +3868,8 @@
          学习网站设置：逐人开/关学习权限、勾课程和截止日期、看进度成绩、
          导出 Excel 报表、证书查真伪。接口：
            GET  /api/learn/admin/overview
-           POST /api/learn/admin/access      { user_id, access }
+           POST /api/learn/admin/access      { user_id, access?, manage? }
+             （manage 只有管理员能改 Only an admin may change manage)
            POST /api/learn/admin/assignments { user_id, courses: [{ course_id, deadline }] }
            GET  /api/learn/certificates/:certNo
          overview 的字段名以防御式读取（多种候选名、嵌套/平铺两种形状都认），
@@ -3997,7 +4017,7 @@
         var byUser = {};
         function userBucket(uid) {
           var key = String(uid);
-          if (!byUser[key]) byUser[key] = { access: null, assigned: {}, rows: {} };
+          if (!byUser[key]) byUser[key] = { access: null, manage: null, assigned: {}, rows: {} };
           return byUser[key];
         }
         function noteCourseRow(uid, raw) {
@@ -4037,6 +4057,17 @@
             access = en.permissions.learn.access;
           }
           if (access !== undefined) bucket.access = learnBool(access);
+          var manage = learnPick(en, ['learn_manage', 'manage', 'can_manage']);
+          if (manage === undefined && en.permissions && en.permissions.learn) {
+            manage = en.permissions.learn.manage;
+          }
+          if (manage !== undefined) bucket.manage = learnBool(manage);
+          if (bucket.role === undefined) {
+            var role = learnPick(en, ['role']);
+            if (role !== undefined) bucket.role = String(role);
+            var disabled = learnPick(en, ['disabled']);
+            if (disabled !== undefined) bucket.disabled = learnBool(disabled);
+          }
           if (isFlatRow) { noteCourseRow(uid, en); return; }
           if (Array.isArray(courseList)) {
             courseList.forEach(function (c) { noteCourseRow(uid, c); });
@@ -4061,16 +4092,21 @@
         (adminUsers || []).forEach(function (u) {
           if (!u || u.id === undefined) return;
           seen[String(u.id)] = true;
-          var bucket = byUser[String(u.id)] || { access: null, assigned: {}, rows: {} };
+          var bucket = byUser[String(u.id)] || { access: null, manage: null, assigned: {}, rows: {} };
           var access = bucket.access;
           if (access === null || access === undefined) {
             access = !!(u.permissions && u.permissions.learn &&
               (u.permissions.learn.access || u.permissions.learn.view));
           }
+          var manage = bucket.manage;
+          if (manage === null || manage === undefined) {
+            manage = !!(u.permissions && u.permissions.learn && u.permissions.learn.manage);
+          }
           users.push({
             id: u.id, username: u.username || '', duty: u.duty || '',
             role: u.role || 'staff', disabled: !!u.disabled,
-            access: !!access, assigned: bucket.assigned, rows: bucket.rows
+            access: !!access, manage: u.role === 'admin' || !!manage,
+            assigned: bucket.assigned, rows: bucket.rows
           });
         });
         /* overview 里有、账号名单里没有的人也列出来，不漏人 */
@@ -4079,8 +4115,10 @@
           var bucket = byUser[key];
           users.push({
             id: key, username: bucket.username || key, duty: bucket.duty || '',
-            role: 'staff', disabled: false,
-            access: !!bucket.access, assigned: bucket.assigned, rows: bucket.rows
+            role: bucket.role || 'staff', disabled: !!bucket.disabled,
+            access: !!bucket.access,
+            manage: bucket.role === 'admin' || !!bucket.manage,
+            assigned: bucket.assigned, rows: bucket.rows
           });
         });
 
@@ -4188,13 +4226,34 @@
           accessCb.type = 'checkbox';
           accessCb.checked = !!u.access;
           accessCb.disabled = !learnReady;
-          accessCb.setAttribute('aria-label', '能登录学习网站 Learning access: ' + (u.username || ''));
+          accessCb.setAttribute('aria-label', '登录学习网站 Learn Login: ' + (u.username || ''));
           accessLab.appendChild(accessCb);
-          accessLab.appendChild(document.createTextNode('能登录学习网站 Learning Access'));
+          accessLab.appendChild(document.createTextNode('登录学习网站 Learn Login'));
           head.appendChild(accessLab);
+          /* 课程设置开关：只有管理员能改，有课程设置权的人进来只能看
+             （禁用状态），管理员账号本身默认有、也禁用免得误关。
+             Course Settings switch: only an admin may change it; course
+             managers see it disabled, and admin accounts hold it by
+             default so theirs is disabled too. */
+          var manageLab = document.createElement('label');
+          manageLab.className = 'checkline learn-access';
+          var manageCb = document.createElement('input');
+          manageCb.type = 'checkbox';
+          manageCb.checked = !!u.manage;
+          manageCb.disabled = !learnReady || !me || me.role !== 'admin' || u.role === 'admin';
+          manageCb.setAttribute('aria-label', '课程设置 Course Settings: ' + (u.username || ''));
+          if (manageCb.disabled && me && me.role !== 'admin') {
+            manageLab.title = '只有管理员能改课程设置权限 Only an admin can change Course Settings';
+          }
+          manageLab.appendChild(manageCb);
+          manageLab.appendChild(document.createTextNode('课程设置 Course Settings'));
+          head.appendChild(manageLab);
           card.appendChild(head);
           accessCb.addEventListener('change', function () {
             saveLearnAccess(u, accessCb);
+          });
+          manageCb.addEventListener('change', function () {
+            saveLearnManage(u, manageCb);
           });
 
           var courseBoxes = [];
@@ -4271,6 +4330,26 @@
         }).catch(function (e) {
           cb.checked = !!u.access;
           cb.disabled = !learnReady;
+          showMsg('learn-msg', errText(e));
+        });
+      }
+
+      function saveLearnManage(u, cb) {
+        var want = !!cb.checked;
+        cb.disabled = true;
+        showMsg('learn-msg', '');
+        apiFetch('/api/learn/admin/access', {
+          method: 'POST',
+          body: { user_id: u.id, manage: want }
+        }).then(function () {
+          u.manage = want;
+          cb.disabled = !learnReady || !me || me.role !== 'admin' || u.role === 'admin';
+          showMsg('learn-msg', (want
+            ? '已开通「' + u.username + '」的课程设置权限。\nCourse Settings turned on for ' + u.username + '.'
+            : '已关闭「' + u.username + '」的课程设置权限。\nCourse Settings turned off for ' + u.username + '.'), true);
+        }).catch(function (e) {
+          cb.checked = !!u.manage;
+          cb.disabled = !learnReady || !me || me.role !== 'admin' || u.role === 'admin';
           showMsg('learn-msg', errText(e));
         });
       }
