@@ -991,6 +991,7 @@
         </div>
         <div id="head-account" class="head-account hidden">
           <span class="acct-pill"><span class="acct-avatar" id="head-acct-avatar" aria-hidden="true"></span><span class="who-name" id="head-acct-name"></span></span>
+          <button type="button" class="acct-pill" id="head-password" aria-label="修改密码 Change Password">改密码<span class="en">Password</span></button>
           <button type="button" class="acct-pill" id="head-logout">退出<span class="en">Log out</span></button>
         </div>
       </div>
@@ -1264,7 +1265,7 @@
                 <input type="text" id="uf-username" maxlength="64" required />
               </div>
               <div class="field">
-                <label for="uf-password">密码<span class="en">Password</span></label>
+                <label for="uf-password" id="uf-password-label">密码<span class="en">Password</span></label>
                 <input type="password" id="uf-password" autocomplete="new-password" />
               </div>
             </div>
@@ -1532,6 +1533,33 @@
     <footer>ZPTB · Chongwe, Zambia</footer>
 
     <!-- In-page confirm modal -->
+
+    <div id="pw-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+      <div class="modal">
+        <h3 id="pw-title">修改密码<span class="en">Change Password</span></h3>
+        <p>账号名字不能改，只能改密码。改完以后，其他手机上的登录会失效，要用新密码重新登录；这台手机不用重新登录。<span class="en-line">Your username cannot be changed, only your password. After changing it, other devices will be signed out and must log in with the new password. This device stays signed in.</span></p>
+        <div id="pw-msg" class="msg err hidden" role="alert"></div>
+        <form id="pw-form" autocomplete="off">
+          <div class="field">
+            <label for="pw-current">当前密码<span class="en">Current Password</span></label>
+            <input type="password" id="pw-current" autocomplete="current-password" required />
+          </div>
+          <div class="field">
+            <label for="pw-new">新密码（至少 8 位）<span class="en">New Password (at least 8 characters)</span></label>
+            <input type="password" id="pw-new" autocomplete="new-password" required />
+          </div>
+          <div class="field">
+            <label for="pw-confirm">再输入一次新密码<span class="en">Confirm New Password</span></label>
+            <input type="password" id="pw-confirm" autocomplete="new-password" required />
+          </div>
+          <div class="btn-row">
+            <button type="button" id="pw-cancel" class="btn ghost">取消 Cancel</button>
+            <button type="submit" id="pw-submit" class="btn">确认修改 Change</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
       <div class="modal">
         <h3 id="modal-title"></h3>
@@ -1591,6 +1619,7 @@
         clear: '一键清空 Data Cleared',
         user_create: '新建账号 Account Created',
         user_patch: '修改账号 Account Updated',
+        password_change: '修改密码 Password Changed',
         order_status_request: '大货订单申请改状态 Bulk Status Change Requested',
         order_status_approve: '大货订单批准改状态 Bulk Status Change Approved',
         order_status_reject: '大货订单拒绝改状态 Bulk Status Change Rejected',
@@ -1734,7 +1763,7 @@
               err.code = (data && data.error) || '';
               err.detail = (data && data.detail) || '';
               err.status = res.status;
-              if (res.status === 401 && path !== '/api/auth/logout') handleSessionExpired();
+              if (res.status === 401 && path !== '/api/auth/logout' && path !== '/api/auth/change-password') handleSessionExpired();
               throw err;
             }
             return data;
@@ -2601,6 +2630,64 @@
         };
         apiFetch('/api/auth/logout', { method: 'POST', body: {} }).then(done, done);
       }
+
+      /* ---------- 修改密码 Change password ---------- */
+      function pwShowMsg(text, ok) {
+        var el = $('pw-msg');
+        el.textContent = text;
+        el.className = 'msg ' + (ok ? 'ok' : 'err');
+      }
+      function openPw() {
+        $('pw-current').value = '';
+        $('pw-new').value = '';
+        $('pw-confirm').value = '';
+        $('pw-msg').className = 'msg err hidden';
+        $('pw-submit').disabled = false;
+        $('pw-overlay').classList.remove('hidden');
+        $('pw-current').focus();
+      }
+      function closePw() { $('pw-overlay').classList.add('hidden'); }
+      $('head-password').addEventListener('click', openPw);
+      $('pw-cancel').addEventListener('click', closePw);
+      $('pw-overlay').addEventListener('click', function (ev) {
+        if (ev.target === $('pw-overlay')) closePw();
+      });
+      $('pw-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var current = $('pw-current').value;
+        var next = $('pw-new').value;
+        if (next.length < 8) {
+          pwShowMsg('新密码至少要 8 位。\nNew password must be at least 8 characters.');
+          return;
+        }
+        if (next !== $('pw-confirm').value) {
+          pwShowMsg('两次输入的新密码不一样，请重新输入。\nThe two new passwords do not match.');
+          return;
+        }
+        $('pw-submit').disabled = true;
+        apiFetch('/api/auth/change-password', {
+          method: 'POST',
+          body: { current_password: current, new_password: next }
+        }).then(function () {
+          pwShowMsg('密码改好了，下次登录用新密码。\nPassword changed. Use the new password next time you log in.', true);
+          $('pw-current').value = '';
+          $('pw-new').value = '';
+          $('pw-confirm').value = '';
+          setTimeout(closePw, 1600);
+        }).catch(function (e) {
+          $('pw-submit').disabled = false;
+          if (e && e.code === 'invalid_credentials') {
+            pwShowMsg('当前密码不正确，请重新输入。\nCurrent password is incorrect.');
+          } else if (e && e.code === 'password_too_short') {
+            pwShowMsg('新密码至少要 8 位。\nNew password must be at least 8 characters.');
+          } else if (e && e.code === 'too_many_attempts') {
+            pwShowMsg('试错太多次了，请过一会儿再试。\nToo many failed attempts. Please try again later.');
+          } else {
+            pwShowMsg('修改失败，请检查网络后再试。\nCould not change the password. Check your connection and try again.');
+          }
+        });
+      });
+
       $('head-logout').addEventListener('click', doLogout);
       $('learn-only-logout').addEventListener('click', doLogout);
       $('learn-only-link').addEventListener('click', function (ev) {
@@ -2897,6 +2984,7 @@
         $('uf-username').disabled = false;
         $('uf-password').value = '';
         $('uf-password').required = true;
+        $('uf-password-label').innerHTML = '密码<span class="en">Password</span>';
         $('uf-password').placeholder = '至少 8 位 At least 8 characters';
         $('uf-role').value = 'staff';
         setDutyForm('');
@@ -2913,7 +3001,8 @@
         $('uf-username').disabled = true;
         $('uf-password').value = '';
         $('uf-password').required = false;
-        $('uf-password').placeholder = '不改密码就留空 Leave blank to keep the password';
+        $('uf-password-label').innerHTML = '重置密码<span class="en">Reset Password</span>';
+        $('uf-password').placeholder = '不重置就留空；填了新密码，他要用新密码登录 Leave blank to keep it; a new password takes effect at once';
         $('uf-role').value = u.role === 'admin' ? 'admin' : 'staff';
         setDutyForm(u.duty || '');
         writePerms('ufp', u.permissions);
