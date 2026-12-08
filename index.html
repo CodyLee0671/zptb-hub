@@ -929,6 +929,20 @@
         a.card:hover, button.card:hover { transform: none; }
         .btn:active, a.card:active, button.card:active { transform: none; }
       }
+    
+      /* Account menu: change password / log out live behind the name chip */
+      .head-account { position: relative; flex: none; min-width: 0; }
+      .acct-chip { cursor: pointer; font: inherit; max-width: 100%; }
+      .acct-caret { font-size: 10px; opacity: .8; flex: none; }
+      .acct-menu { position: absolute; right: 0; top: calc(100% + 10px); width: min(248px, calc(100vw - 24px)); background: var(--surface, #ffffff); color: var(--ink, #10233d); border: 1px solid var(--line, #dbe3ee); border-radius: 14px; box-shadow: 0 18px 40px rgba(9,30,52,.28); padding: 6px; z-index: 90; }
+      .acct-menu-item { display: flex; align-items: baseline; width: 100%; padding: 13px 14px; background: none; border: 0; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; color: inherit; }
+      .acct-menu-item:hover, .acct-menu-item:focus-visible { background: rgba(11,42,91,.07); outline: none; }
+      .acct-menu-item .en { font-size: 12.5px; font-weight: 500; color: var(--ink2, #5b6b82); margin-left: 7px; }
+      @media (max-width: 560px) {
+        .head-right { gap: 7px; }
+        .acct-pill { padding: 0 9px; }
+        .acct-pill .who-name { max-width: 72px; }
+      }
     </style>
   <link rel="manifest" href="manifest.json" />
 <meta name="theme-color" content="#0a2d5f" />
@@ -990,9 +1004,11 @@
           </div>
         </div>
         <div id="head-account" class="head-account hidden">
-          <span class="acct-pill"><span class="acct-avatar" id="head-acct-avatar" aria-hidden="true"></span><span class="who-name" id="head-acct-name"></span></span>
-          <button type="button" class="acct-pill" id="head-password" aria-label="修改密码 Change Password">改密码<span class="en">Password</span></button>
-          <button type="button" class="acct-pill" id="head-logout">退出<span class="en">Log out</span></button>
+          <button type="button" class="acct-pill acct-chip" id="head-acct-btn" aria-haspopup="menu" aria-expanded="false" aria-label="账号菜单 Account menu"><span class="acct-avatar" id="head-acct-avatar" aria-hidden="true"></span><span class="who-name" id="head-acct-name"></span><span class="acct-caret" aria-hidden="true">▾</span></button>
+          <div id="acct-menu" class="acct-menu hidden" role="menu" aria-label="账号菜单 Account menu">
+            <button type="button" class="acct-menu-item" id="head-password" role="menuitem">修改密码<span class="en">Change Password</span></button>
+            <button type="button" class="acct-menu-item" id="head-logout" role="menuitem">退出登录<span class="en">Log out</span></button>
+          </div>
         </div>
       </div>
     </header>
@@ -2647,6 +2663,20 @@
         $('pw-current').focus();
       }
       function closePw() { $('pw-overlay').classList.add('hidden'); }
+            /* Account menu behind the name chip */
+      (function () {
+        var btn = $('head-acct-btn'), menu = $('acct-menu');
+        if (!btn || !menu) return;
+        function closeMenu() { menu.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); }
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var open = menu.classList.toggle('hidden') === false;
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        menu.addEventListener('click', function () { closeMenu(); });
+        document.addEventListener('click', function (e) { if (!menu.contains(e.target) && e.target !== btn) closeMenu(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+      })();
       $('head-password').addEventListener('click', openPw);
       $('pw-cancel').addEventListener('click', closePw);
       $('pw-overlay').addEventListener('click', function (ev) {
