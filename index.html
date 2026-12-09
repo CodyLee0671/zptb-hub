@@ -652,6 +652,11 @@
       .log-row:last-child { border-bottom: none; }
       .log-row .when { color: var(--ink2); font-size: 13px; }
       .log-row .who { font-weight: 700; }
+      .log-row .login-ok { color: var(--green); font-weight: 700; }
+      .log-row .login-fail { color: var(--red); font-weight: 700; }
+      .loginlog-filter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 6px; }
+      .loginlog-filter label { font-size: 14px; font-weight: 700; }
+      .loginlog-filter select { max-width: 100%; }
 
       /* ---------- Bulk order edit approvals: before / after compare ---------- */
       .be-detail { flex: 1 1 100%; width: 100%; min-width: 0; margin-top: 4px; }
@@ -1249,6 +1254,11 @@
                 <span class="entry-text"><span class="entry-name">操作记录<span class="en">Audit Log</span></span><span class="entry-desc">谁在什么时候做了什么 Who did what, and when</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
+              <button type="button" class="btn accounts-entry-btn" id="open-loginlog-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13A1.5 1.5 0 0 1 18.5 20H15" /><path d="M10.5 8 14.5 12l-4 4" /><path d="M14.5 12H4" /></svg></span>
+                <span class="entry-text"><span class="entry-name">登录记录<span class="en">Login Records</span></span><span class="entry-desc">谁什么时候登录了，成功还是失败 Who logged in, when, and whether it worked</span></span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
               <button type="button" class="btn accounts-entry-btn" id="open-backup-btn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5" /><path d="m7.8 10.8 4.2 4.2 4.2-4.2" /><path d="M4.5 19.5h15" /></svg></span>
                 <span class="entry-text"><span class="entry-name">备份下载<span class="en">Backup</span></span><span class="entry-desc">下载一份完整数据的备份 Download a full data backup</span></span>
@@ -1422,6 +1432,27 @@
               <button type="button" class="btn ghost small" id="log-refresh">刷新 Refresh</button>
               <button type="button" class="btn ghost small" id="log-export">导出 Export</button>
               <button type="button" class="btn ghost small hidden" id="log-more">加载更多 Load More</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Login records sub-page -->
+        <div id="admin-loginlog" class="hidden">
+          <div class="accounts-topbar">
+            <button type="button" class="btn ghost back-to-admin">← 返回设置 Back to Settings</button>
+            <span class="who">登录记录<span class="en">Login Records</span></span>
+          </div>
+          <div class="panel">
+            <h2>登录记录<span class="en">Login Records</span></h2>
+            <p class="desc">谁、什么时候登录，成功还是失败，用的什么设备，按时间从新到旧。工作台和学习网站的登录都记在这里；记录从这个功能上线后开始，之前的登录没有记录。<br />Who logged in, when, whether it succeeded, and on what device — newest first. Both Workbench and Learning logins appear here; recording starts when this feature goes live, earlier logins were not recorded.</p>
+            <div class="loginlog-filter">
+              <label for="loginlog-user">按人筛选<span class="en">Filter by person</span></label>
+              <select id="loginlog-user"><option value="">全部 All</option></select>
+            </div>
+            <div id="loginlog-list"><p class="empty">正在加载… Loading…</p></div>
+            <div class="btn-row">
+              <button type="button" class="btn ghost small" id="loginlog-refresh">刷新 Refresh</button>
+              <button type="button" class="btn ghost small hidden" id="loginlog-more">加载更多 Load More</button>
             </div>
           </div>
         </div>
@@ -1924,7 +1955,7 @@
         if (bulkDelBtn) bulkDelBtn.classList.toggle('hidden', !canBulk);
         if (!me) return;
         if (me.role === 'admin') {
-          ['open-accounts-btn', 'open-learn-btn', 'open-delete-btn', 'open-edit-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-log-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
+          ['open-accounts-btn', 'open-learn-btn', 'open-delete-btn', 'open-edit-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-log-btn', 'open-loginlog-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
             var el = $(id); if (el) el.classList.remove('hidden');
           });
           var groups = document.querySelectorAll('#admin-main .menu-group');
@@ -1937,7 +1968,7 @@
            Learning Settings entry follows learn.manage, everything else
            stays hidden, and empty groups are hidden whole. */
         var canLearn = hasLearnManage();
-        ['open-accounts-btn', 'open-delete-btn', 'open-edit-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-log-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
+        ['open-accounts-btn', 'open-delete-btn', 'open-edit-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-log-btn', 'open-loginlog-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
           var el = $(id); if (el) el.classList.add('hidden');
         });
         var learnBtn = $('open-learn-btn');
@@ -2755,6 +2786,7 @@
       $('open-delete-btn').addEventListener('click', function () { openDeleteRequests(); });
       $('open-clear-btn').addEventListener('click', function () { openAdminSub('admin-clear'); });
       $('open-log-btn').addEventListener('click', function () { openLogPage(); });
+      $('open-loginlog-btn').addEventListener('click', function () { openLoginLogPage(); });
       $('open-backup-btn').addEventListener('click', function () { openAdminSub('admin-backup'); });
       $('open-lowstock-btn').addEventListener('click', function () { openLowStock(); });
       $('open-bulkconfig-btn').addEventListener('click', function () { openBulkConfig(); });
@@ -2883,7 +2915,7 @@
       }
 
       /* ---------- Users admin ---------- */
-      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-learn', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig', 'admin-bulk-edit', 'admin-bulk-delete'];
+      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-learn', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-loginlog', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig', 'admin-bulk-edit', 'admin-bulk-delete'];
       function showAdminMain() {
         var main = $('admin-main');
         if (main) main.classList.remove('hidden');
@@ -2907,6 +2939,7 @@
       function openBulkDeleteRequests() { openAdminSub('admin-bulk-delete'); loadBulkDeleteRequests(); }
       function openDeleteRequests() { openAdminSub('admin-delete'); loadRequests(); }
       function openLogPage() { openAdminSub('admin-log'); loadLog(); }
+      function openLoginLogPage() { openAdminSub('admin-loginlog'); loadLoginLog(); }
       function openLowStock() { openAdminSub('admin-lowstock'); loadLowStock(); }
       function openBulkConfig() { openAdminSub('admin-bulkconfig'); loadBulkConfig(); }
       function openAdmin() {
@@ -3703,6 +3736,77 @@
       }
       $('log-refresh').addEventListener('click', loadLog);
       $('log-more').addEventListener('click', function () { fetchLogPage(true); });
+
+      /* ---------- Login records 登录记录 ---------- */
+      var LOGINLOG_PAGE = 100;
+      var loginLogOffset = 0;
+      var loginLogLoading = false;
+      function loadLoginLog() {
+        loginLogOffset = 0;
+        fetchLoginLogPage(false);
+      }
+      function fetchLoginLogPage(append) {
+        if (loginLogLoading) return;
+        loginLogLoading = true;
+        var moreBtn = $('loginlog-more');
+        if (!append) {
+          $('loginlog-list').innerHTML = '<p class="empty">正在加载… Loading…</p>';
+          if (moreBtn) moreBtn.classList.add('hidden');
+        }
+        if (moreBtn) moreBtn.disabled = true;
+        var who = $('loginlog-user').value;
+        var qs = '?limit=' + LOGINLOG_PAGE + '&offset=' + loginLogOffset +
+          (who ? '&username=' + encodeURIComponent(who) : '');
+        apiFetch('/api/admin/login-logs' + qs).then(function (data) {
+          var entries = (data && data.entries) || [];
+          loginLogOffset += entries.length;
+          renderLoginLog(entries, append);
+          if (!append && data && Array.isArray(data.usernames)) fillLoginLogUsers(data.usernames);
+          loginLogLoading = false;
+          var more = $('loginlog-more');
+          if (more) { more.classList.toggle('hidden', entries.length < LOGINLOG_PAGE); more.disabled = false; }
+        }).catch(function (e) {
+          loginLogLoading = false;
+          var more2 = $('loginlog-more');
+          if (more2) more2.disabled = false;
+          if (!append) $('loginlog-list').innerHTML = '<p class="empty">' + esc(errText(e)) + '</p>';
+          else showMsg('admin-msg', errText(e));
+        });
+      }
+      function fillLoginLogUsers(names) {
+        var sel = $('loginlog-user');
+        var current = sel.value;
+        sel.innerHTML = '<option value="">全部 All</option>';
+        names.forEach(function (n) {
+          var opt = document.createElement('option');
+          opt.value = n; opt.textContent = n;
+          sel.appendChild(opt);
+        });
+        sel.value = current;
+      }
+      function renderLoginLog(entries, append) {
+        var wrap = $('loginlog-list');
+        if (!append) wrap.innerHTML = '';
+        if (!entries.length) {
+          if (!append) wrap.innerHTML = '<p class="empty">还没有登录记录。记录从这个功能上线后开始。No login records yet — recording starts when this feature goes live.</p>';
+          return;
+        }
+        entries.forEach(function (en) {
+          var row = document.createElement('div');
+          row.className = 'log-row';
+          var ok = Number(en.success) === 1;
+          row.innerHTML =
+            '<span class="who">' + esc(en.username || '') + '</span>　' +
+            (ok ? '<span class="login-ok">登录成功 Logged in</span>'
+                : '<span class="login-fail">登录失败 Failed</span>') +
+            '<br /><span class="when">' + esc(fmtTime(en.created_at)) +
+            (en.device ? ' · ' + esc(en.device) : '') + '</span>';
+          wrap.appendChild(row);
+        });
+      }
+      $('loginlog-refresh').addEventListener('click', loadLoginLog);
+      $('loginlog-more').addEventListener('click', function () { fetchLoginLogPage(true); });
+      $('loginlog-user').addEventListener('change', loadLoginLog);
 
       /* 导出操作记录：完整细节（记录ID、detail 原文、原始动作/表名）只出现在
          导出文件里，页面列表保持简要版。导出拉全部记录（每页 100 条循环拉，
