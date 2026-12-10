@@ -1521,15 +1521,18 @@
                 <h3>款式<span class="en">Styles</span></h3>
                 <div class="cfg-items" id="cfg-styles"></div>
                 <div class="cfg-add">
-                  <input type="text" id="cfg-styles-input" maxlength="40" placeholder="新款式 New style" />
+                  <input type="text" id="cfg-styles-input" maxlength="40" placeholder="新款式中文名，如：连衣裙" />
+                  <input type="text" id="cfg-styles-input-en" maxlength="40" placeholder="English name, e.g. Dress" />
                   <button type="button" class="btn ghost" data-cfg-add="styles">添加 Add</button>
                 </div>
+                <p class="desc">款式和颜色都要有中文和英文，三个站显示的都是「中文 English」。Styles and colours need both Chinese and English names.</p>
               </div>
               <div class="cfg-group">
                 <h3>颜色<span class="en">Colours</span></h3>
                 <div class="cfg-items" id="cfg-colors"></div>
                 <div class="cfg-add">
-                  <input type="text" id="cfg-colors-input" maxlength="40" placeholder="新颜色 New colour" />
+                  <input type="text" id="cfg-colors-input" maxlength="40" placeholder="新颜色中文名，如：酒红色" />
+                  <input type="text" id="cfg-colors-input-en" maxlength="40" placeholder="English name, e.g. Wine Red" />
                   <button type="button" class="btn ghost" data-cfg-add="colors">添加 Add</button>
                 </div>
               </div>
@@ -3986,6 +3989,32 @@
          served by GET/POST /api/bulk/config ({ sizes, styles, colors }).
          Editing here is the only place these lists are managed now. */
       var CFG_KEYS = ['sizes', 'styles', 'colors'];
+      /* 旧配置里纯中文的款式/颜色，显示和保存时用词典补英文，
+         存成「中文 English」；词典没有的原样保留不报错 */
+      var CFG_BILINGUAL_DICT = {
+        'T恤':'T-Shirt','短袖T恤':'Short-Sleeve T-Shirt','长袖T恤':'Long-Sleeve T-Shirt','Polo':'Polo Shirt','POLO衫':'Polo Shirt','Polo衫':'Polo Shirt',
+        '校服':'School Uniform','军装':'Military Uniform','军队制服':'Military Uniform','衬衫':'Shirt','裤子':'Trousers','西裤':'Suit Trousers',
+        '裙子':'Skirt','外套':'Jacket','夹克':'Jacket','西装':'Suit','卫衣':'Hoodie','毛衣':'Sweater','背心':'Vest','短裤':'Shorts',
+        '连衣裙':'Dress','护士服':'Nurse Uniform','厨师服':'Chef Uniform','保安服':'Security Uniform','运动服':'Sportswear','工作服':'Workwear','礼服':'Ceremonial Dress','公司制服':'Company Uniform','制服':'Uniform','帽子':'Cap','领带':'Tie',
+        '白色':'White','黑色':'Black','红色':'Red','黄色':'Yellow','蓝色':'Blue','绿色':'Green','灰色':'Grey','藏青色':'Navy','藏青':'Navy',
+        '粉色':'Pink','橙色':'Orange','紫色':'Purple','棕色':'Brown','咖啡色':'Coffee','米色':'Beige','卡其色':'Khaki','酒红色':'Wine Red',
+        '天蓝色':'Sky Blue','深蓝色':'Dark Blue','浅蓝色':'Light Blue','军绿色':'Army Green','墨绿色':'Dark Green','金色':'Gold','银色':'Silver',
+        '白':'White','黑':'Black','红':'Red','黄':'Yellow','蓝':'Blue','绿':'Green','灰':'Grey','粉':'Pink','橙':'Orange','紫':'Purple','棕':'Brown'
+      };
+      function cfgBilingual(v) {
+        var t = String(v == null ? '' : v).trim(); if (!t) return '';
+        if (t === 'Polo' || t === 'POLO') return 'Polo衫 Polo Shirt';
+        var hasCJK = /[\u4e00-\u9fff]/.test(t), hasLatin = /[A-Za-z]/.test(t);
+        if (hasCJK && hasLatin) return t;
+        if (hasCJK) return CFG_BILINGUAL_DICT[t] ? t + ' ' + CFG_BILINGUAL_DICT[t] : t;
+        for (var k in CFG_BILINGUAL_DICT) if (CFG_BILINGUAL_DICT[k].toLowerCase() === t.toLowerCase()) return k + ' ' + t;
+        return t;
+      }
+      function cfgZhPart(v) {
+        var t = String(v == null ? '' : v).trim();
+        var m = /^([^\x00-\xff]+?)\s+[A-Za-z]/.exec(t);
+        return m ? m[1].trim() : t;
+      }
       var cfgData = { sizes: [], styles: [], colors: [] };
       var cfgReady = false;
       function loadBulkConfig() {
@@ -3999,6 +4028,7 @@
             var arr = cfg[k];
             cfgData[k] = Array.isArray(arr)
               ? arr.map(function (x) { return String(x); }).filter(function (x) { return x !== ''; })
+                  .map(function (x) { return k === 'sizes' ? x : cfgBilingual(x); })
               : [];
             renderCfgList(k);
           });
@@ -4042,6 +4072,17 @@
         var input = $('cfg-' + key + '-input');
         var val = input.value.trim();
         if (!val) { input.focus(); return; }
+        var enInput = $('cfg-' + key + '-input-en');
+        if (key !== 'sizes') {
+          var en = enInput ? enInput.value.trim() : '';
+          if (!en && CFG_BILINGUAL_DICT[val]) en = CFG_BILINGUAL_DICT[val];
+          if (!en && !/[A-Za-z]/.test(val)) {
+            showMsg('bulkconfig-msg', '「' + val + '」还要填英文名，款式和颜色都要中英文。\nPlease also fill in the English name — styles and colours need both Chinese and English.');
+            if (enInput) enInput.focus();
+            return;
+          }
+          val = en ? (cfgZhPart(val) + ' ' + en) : cfgBilingual(val);
+        }
         /* 服务器每个选项最长 40 个字、每组最多 100 个，超了整份保存会被拒；
            在这里先拦下来并说明是哪一组的问题。
            The server caps each option at 40 characters and each list at
@@ -4057,7 +4098,9 @@
           return;
         }
         var lower = val.toLowerCase();
-        var dup = cfgData[key].some(function (x) { return x.toLowerCase() === lower; });
+        var dup = cfgData[key].some(function (x) {
+          return x.toLowerCase() === lower || (key !== 'sizes' && cfgZhPart(x) === cfgZhPart(val));
+        });
         if (dup) {
           showMsg('bulkconfig-msg', '「' + val + '」已经有了，不用重复添加。\n“' + val + '” is already in the list.');
           input.select();
@@ -4066,6 +4109,7 @@
         showMsg('bulkconfig-msg', '');
         cfgData[key].push(val);
         input.value = '';
+        if (enInput) enInput.value = '';
         renderCfgList(key);
         input.focus();
       }
@@ -4075,6 +4119,10 @@
       }
       CFG_KEYS.forEach(function (k) {
         $('cfg-' + k + '-input').addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') { ev.preventDefault(); addCfgItem(k); }
+        });
+        var enEl = $('cfg-' + k + '-input-en');
+        if (enEl) enEl.addEventListener('keydown', function (ev) {
           if (ev.key === 'Enter') { ev.preventDefault(); addCfgItem(k); }
         });
       });
