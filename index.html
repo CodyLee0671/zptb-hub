@@ -1775,7 +1775,8 @@
           ['approve', '审批状态 Approve Status'], ['export', '导出 / 打印 Export / Print']
         ]},
         { key: 'fsa', zh: 'FSA 稽核', en: 'FSA Audit', perms: [
-          ['view', '查看 View'], ['deduct', '扣分 Deduct'], ['manage', '管理（申诉/标准）Manage']
+          ['view', '查看 View'], ['deduct', '扣分 Deduct'], ['manage', '管理（申诉）Manage'],
+          ['employees', '名单设置 Employee List Settings'], ['standards', '扣分标准 Deduction Standards']
         ]},
         { key: 'learn', zh: '学习网站', en: 'Learning Site', perms: [
           ['access', '登录学习网站 Learn Login'],
@@ -2064,6 +2065,24 @@
         var perms = me.permissions || {};
         return !!(perms.fsa && perms.fsa.manage);
       }
+      /* FSA 设置拆细：名单设置（员工名单+座位号）和扣分标准（条款分值+
+         奖金档位）分开勾；manage（申诉）的人默认两样都能改，和服务端一致。
+         Split FSA settings rights: employee/seat lists vs deduction
+         standards, ticked separately; manage holders can do both,
+         matching the server. */
+      function hasFsaEmployees() {
+        if (!me) return false;
+        if (me.role === 'admin') return true;
+        var perms = me.permissions || {};
+        return !!(perms.fsa && (perms.fsa.employees || perms.fsa.manage));
+      }
+      function hasFsaStandards() {
+        if (!me) return false;
+        if (me.role === 'admin') return true;
+        var perms = me.permissions || {};
+        return !!(perms.fsa && (perms.fsa.standards || perms.fsa.manage));
+      }
+      function hasFsaSettings() { return hasFsaEmployees() || hasFsaStandards(); }
       function clearNextParam() {
         try {
           var u = new URL(window.location.href);
@@ -2136,7 +2155,7 @@
         var learnBtn = $('open-learn-btn');
         if (learnBtn) learnBtn.classList.toggle('hidden', !canLearn);
         var fsaBtn = $('open-fsa-btn');
-        if (fsaBtn) fsaBtn.classList.toggle('hidden', !hasFsaManage());
+        if (fsaBtn) fsaBtn.classList.toggle('hidden', !hasFsaSettings());
         var groups2 = document.querySelectorAll('#admin-main .menu-group');
         for (var j = 0; j < groups2.length; j++) {
           var btns = groups2[j].querySelectorAll('.accounts-entry-btn');
@@ -2151,7 +2170,7 @@
         var isAdmin = me.role === 'admin';
         function has(site) { return isAdmin || !!(perms[site] && perms[site].view); }
         var w = has('warehouse'), s = has('suit'), p = has('procurement'), b = has('bulk'), f = has('fsa');
-        var canSettings = isAdmin || hasBulkApprove() || hasLearnManage() || hasFsaManage();
+        var canSettings = isAdmin || hasBulkApprove() || hasLearnManage() || hasFsaSettings();
         /* 只开学习网站的账号：五站卡片和设置都不显示，只给学习站入口和退出，
            不报错、不绕圈。Learning-only accounts see just the learning-site
            entry and log out — no error, no redirect loop. */
@@ -3093,7 +3112,7 @@
           /* 文员A 是总负责：多给大货订单的审批状态权限，能批文员B 的改状态申请；
              文员B 和未分级的文员不给审批，改状态要向上提交等批准。
              Clerk A (lead) also gets bulk approve; Clerk B / ungraded clerks do not. */
-          if (duty === '文员A') { set('bulk', ['view', 'create', 'edit', 'approve', 'export']); set('fsa', ['view', 'manage']); }
+          if (duty === '文员A') { set('bulk', ['view', 'create', 'edit', 'approve', 'export']); set('fsa', ['view', 'manage', 'employees', 'standards']); }
           else set('bulk', ['view', 'create', 'edit', 'export']);
         } else if (duty === '采购') {
           set('procurement', ['view', 'create', 'edit', 'export']);
@@ -3104,7 +3123,7 @@
           set('suit', ['view']);
           set('procurement', ['view']);
           set('bulk', ['view', 'approve', 'export']);
-          set('fsa', ['view', 'deduct', 'manage']);
+          set('fsa', ['view', 'deduct', 'manage', 'employees', 'standards']);
         } else if (duty === '稽核') {
           set('fsa', ['view', 'deduct']);
         } else if (duty === '程序员') {
@@ -3166,6 +3185,13 @@
           if (perms.warehouse && typeof perms.warehouse.outbound !== 'boolean' &&
               typeof perms.warehouse.edit === 'boolean') {
             o.warehouse.outbound = perms.warehouse.edit;
+          }
+          /* FSA 设置拆细前的老账号：有 manage 就默认名单设置和扣分标准都开，
+             编辑表单里先勾上，保存不会悄悄关掉。
+             Legacy FSA manage holders default both split settings on. */
+          if (perms.fsa && perms.fsa.manage) {
+            if (typeof perms.fsa.employees !== 'boolean') o.fsa.employees = true;
+            if (typeof perms.fsa.standards !== 'boolean') o.fsa.standards = true;
           }
         }
         PERM_GROUPS.forEach(function (g) {
@@ -4760,7 +4786,8 @@
       }
       function renderFsaSettings() {
         var h = '';
-        h += '<div class="panel"><h2>员工名单<span class="en">Employees</span></h2>' +
+        var canList = hasFsaEmployees(), canStd = hasFsaStandards();
+        if (canList) h += '<div class="panel"><h2>员工名单<span class="en">Employees</span></h2>' +
           '<p class="desc">扣分时填员工编号，姓名从这里带出来。编号重复添加就是修改这个人。<br />When deducting, the employee number brings up the name from this list. Adding an existing number updates that person.</p>' +
           (fsaSet.employees.length
             ? fsaSet.employees.map(function (e) {
@@ -4780,17 +4807,17 @@
           '<div class="field"><label for="fsa-import">批量导入：每行一个「编号,姓名,组别」<span class="en">Batch Import (one per line: No,Name,Team)</span></label>' +
           '<textarea id="fsa-import" rows="6" placeholder="E001,Mary Banda,A组&#10;E002,John Phiri,A组"></textarea></div>' +
           '<div class="btn-row"><button type="button" class="btn ghost" id="fsa-import-btn">批量导入 Import</button></div></div>';
-        h += '<div class="panel"><h2>座位号名单<span class="en">Seats</span></h2>' +
+        if (canList) h += '<div class="panel"><h2>座位号名单<span class="en">Seats</span></h2>' +
           '<p class="desc">可不填，扣分时座位号也能手写。填了的话扣分时可以选。<br />Optional — seat numbers can also be typed when deducting. If filled in, they can be picked instead.</p>' +
           '<div class="field"><label for="fsa-seats">每行一个座位号<span class="en">One seat per line</span></label>' +
           '<textarea id="fsa-seats" rows="5">' + esc(fsaSet.seats.join('\n')) + '</textarea></div>' +
           '<div class="btn-row"><button type="button" class="btn" id="fsa-seats-save">保存座位号 Save Seats</button></div></div>';
-        h += '<div class="panel"><h2>条款与分值<span class="en">Rules &amp; Points</span></h2>' +
+        if (canStd) h += '<div class="panel"><h2>条款与分值<span class="en">Rules &amp; Points</span></h2>' +
           '<p class="desc">满分 100 分，每月重新算。扣分时选条款，分值按这里自动扣。<br />Full score is 100, reset monthly. Points are deducted automatically by the rule chosen.</p>' +
           '<div id="fsa-rule-edit">' + fsaSet.rules.map(function (r, i) { return fsaRuleEditRow(r, i); }).join('') + '</div>' +
           '<div class="btn-row"><button type="button" class="btn ghost" id="fsa-rule-add">+ 加一条 Add Rule</button>' +
           '<button type="button" class="btn" id="fsa-rules-save">保存条款 Save Rules</button></div></div>';
-        h += '<div class="panel"><h2>奖金档位<span class="en">Bonus Tiers</span></h2>' +
+        if (canStd) h += '<div class="panel"><h2>奖金档位<span class="en">Bonus Tiers</span></h2>' +
           '<p class="desc">月底剩余分数达到全额线拿全额奖金，达到一半线拿一半，低于停工线停工培训。<br />Month-end score at or above the full line gets the full bonus, at or above the half line gets half, below the stop line means stop-work training.</p>' +
           '<div class="form-row">' +
           '<div class="field"><label for="fsa-bonus-full">全额奖金（≥）<span class="en">Full Bonus</span></label><input type="number" id="fsa-bonus-full" min="0" max="100" value="' + esc(fsaSet.bonus.full) + '" /></div>' +
@@ -4841,14 +4868,14 @@
               .catch(function (e) { showMsg('fsa-msg', errText(e)); });
           };
         });
-        $('fsa-emp-add').onclick = function () {
+        if ($('fsa-emp-add')) $('fsa-emp-add').onclick = function () {
           var emp = { emp_no: $('fsa-emp-no').value.trim(), name: $('fsa-emp-name').value.trim(), team: $('fsa-emp-team').value.trim() };
           if (!emp.emp_no || !emp.name) { showMsg('fsa-msg', '编号和姓名都要填。\nEmployee No. and name are both required.'); return; }
           apiFetch('/api/fsa/employees', { method: 'POST', body: { employees: [emp] } })
             .then(function (j) { fsaSet.employees = j.employees; renderFsaSettings(); showMsg('fsa-msg', '已保存。\nSaved.', true); })
             .catch(function (e) { showMsg('fsa-msg', errText(e)); });
         };
-        $('fsa-import-btn').onclick = function () {
+        if ($('fsa-import-btn')) $('fsa-import-btn').onclick = function () {
           var lines = $('fsa-import').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
           var emps = [];
           for (var i = 0; i < lines.length; i++) {
@@ -4864,22 +4891,22 @@
             .then(function (j) { fsaSet.employees = j.employees; renderFsaSettings(); showMsg('fsa-msg', '导入完成，共 ' + emps.length + ' 人。\nImported ' + emps.length + ' employees.', true); })
             .catch(function (e) { showMsg('fsa-msg', errText(e)); });
         };
-        $('fsa-seats-save').onclick = function () {
+        if ($('fsa-seats-save')) $('fsa-seats-save').onclick = function () {
           var seats = $('fsa-seats').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
           fsaSaveConfig({ seats: seats }, '座位号已保存。\nSeats saved.');
         };
-        $('fsa-rule-add').onclick = function () {
+        if ($('fsa-rule-add')) $('fsa-rule-add').onclick = function () {
           fsaSet.rules = fsaCollectRules().concat([{ id: '', zh: '', en: '', points: 5 }]);
           $('fsa-rule-edit').innerHTML = fsaSet.rules.map(function (r, i) { return fsaRuleEditRow(r, i); }).join('');
           bindFsaRuleDeletes();
         };
         bindFsaRuleDeletes();
-        $('fsa-rules-save').onclick = function () {
+        if ($('fsa-rules-save')) $('fsa-rules-save').onclick = function () {
           var rules = fsaCollectRules();
           if (!rules.length) { showMsg('fsa-msg', '至少留一条条款。\nKeep at least one rule.'); return; }
           fsaSaveConfig({ rules: rules }, '条款已保存。\nRules saved.', true);
         };
-        $('fsa-bonus-save').onclick = function () {
+        if ($('fsa-bonus-save')) $('fsa-bonus-save').onclick = function () {
           fsaSaveConfig({ bonus: {
             full: Number($('fsa-bonus-full').value),
             half: Number($('fsa-bonus-half').value),
