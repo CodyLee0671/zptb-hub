@@ -322,6 +322,9 @@
       .op-row.urgent-red .days { color: var(--red); }
       .op-row.urgent-yellow .days { color: var(--warn-ink); }
       .op-footnote { font-size: 12.5px; color: var(--ink2); line-height: 1.7; margin: 12px 2px 0; }
+      /* Lists scroll inside their panel so lots of data never makes
+         one huge block on the hub home. Headers stay fixed above. */
+      .op-scroll { max-height: min(320px, 40vh); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
       .op-error {
         display: flex;
         flex-wrap: wrap;
@@ -338,7 +341,7 @@
       }
 
 
-      /* ---------- FSA score ranking (hub home, top) ---------- */
+      /* ---------- FSA score ranking (hub home, below order progress) ---------- */
       .rank-panel { padding: 22px; cursor: pointer; }
       .rank-panel:hover, .rank-panel:focus-visible { border-color: var(--line); outline: none; }
       .rank-note {
@@ -1129,28 +1132,6 @@
       <section id="view-hub" class="hidden">
         <div id="hub-msg" class="msg err hidden" role="alert"></div>
 
-        <!-- FSA score ranking: this month, top of hub home.
-             Visible only to admins and fsa.view holders (toggled in paintHubChrome). -->
-        <section id="fsa-ranking" class="op-section hidden" aria-label="稽核分数排行榜 FSA Score Ranking">
-          <div class="op-head">
-            <h2 class="op-title">稽核分数排行榜<span class="en">FSA Score Ranking</span></h2>
-            <span class="op-summary" id="rank-month"></span>
-            <span class="spacer"></span>
-            <button type="button" class="btn ghost small" id="rank-refresh">刷新 Refresh</button>
-          </div>
-          <div id="rank-error" class="op-error hidden" role="alert">
-            <span>排行榜加载失败，请检查网络后重试。<br />Couldn’t load the ranking — check your connection and retry.</span>
-            <button type="button" class="btn ghost small" id="rank-retry">重试 Retry</button>
-          </div>
-          <div class="panel rank-panel" id="rank-panel" role="link" tabindex="0" aria-label="进入 FSA 稽核 Open FSA Audit">
-            <div id="rank-list"><p class="empty">正在加载… Loading…</p></div>
-            <div class="rank-expand-row hidden" id="rank-expand-row">
-              <button type="button" class="btn ghost small" id="rank-expand">展开全部 Show All</button>
-            </div>
-          </div>
-          <p class="op-footnote">本月分数，满分 100 分；点排行榜进入 FSA 稽核看完整排名。<br />This month’s scores out of 100 — tap the ranking to open FSA Audit for the full list.</p>
-        </section>
-
         <!-- Order progress: undelivered bulk + suit orders, nearest due date first.
              Visible to admins and boss / clerk duties only (toggled in paintHubChrome). -->
         <section id="order-progress" class="op-section hidden" aria-label="订单进度 Order Progress">
@@ -1169,17 +1150,39 @@
                 <h3 class="op-panel-title">大货订单<span class="en">Bulk Orders</span></h3>
                 <span class="op-summary" id="op-bulk-summary"></span>
               </div>
-              <div id="op-bulk-list"><p class="empty">正在加载… Loading…</p></div>
+              <div id="op-bulk-list" class="op-scroll"><p class="empty">正在加载… Loading…</p></div>
             </div>
             <div class="panel op-panel">
               <div class="op-panel-head">
                 <h3 class="op-panel-title">西装定制订单<span class="en">Suit Orders</span></h3>
                 <span class="op-summary" id="op-suit-summary"></span>
               </div>
-              <div id="op-suit-list"><p class="empty">正在加载… Loading…</p></div>
+              <div id="op-suit-list" class="op-scroll"><p class="empty">正在加载… Loading…</p></div>
             </div>
           </div>
           <p class="op-footnote">这里只显示未交货、且已上传服务器的订单；没上传的看不到，请在各系统里及时点「一键上传」。已交货的订单请到对应系统的查订单里看。<br />Only undelivered orders that have been uploaded to the server appear here — please tap “Upload” in each system so nothing is missed. Delivered orders are in each system’s order lookup.</p>
+        </section>
+
+        <!-- FSA score ranking: this month, below order progress on hub home.
+             Visible only to admins and fsa.view holders (toggled in paintHubChrome). -->
+        <section id="fsa-ranking" class="op-section hidden" aria-label="稽核分数排行榜 FSA Score Ranking">
+          <div class="op-head">
+            <h2 class="op-title">稽核分数排行榜<span class="en">FSA Score Ranking</span></h2>
+            <span class="op-summary" id="rank-month"></span>
+            <span class="spacer"></span>
+            <button type="button" class="btn ghost small" id="rank-refresh">刷新 Refresh</button>
+          </div>
+          <div id="rank-error" class="op-error hidden" role="alert">
+            <span>排行榜加载失败，请检查网络后重试。<br />Couldn’t load the ranking — check your connection and retry.</span>
+            <button type="button" class="btn ghost small" id="rank-retry">重试 Retry</button>
+          </div>
+          <div class="panel rank-panel" id="rank-panel" role="link" tabindex="0" aria-label="进入 FSA 稽核 Open FSA Audit">
+            <div id="rank-list" class="op-scroll"><p class="empty">正在加载… Loading…</p></div>
+            <div class="rank-expand-row hidden" id="rank-expand-row">
+              <button type="button" class="btn ghost small" id="rank-expand">展开全部 Show All</button>
+            </div>
+          </div>
+          <p class="op-footnote">本月分数，满分 100 分；点排行榜进入 FSA 稽核看完整排名。<br />This month’s scores out of 100 — tap the ranking to open FSA Audit for the full list.</p>
         </section>
 
         <div class="cards" id="hub-cards">
@@ -2167,9 +2170,9 @@
            Order progress: admins and boss / clerk duties only — every other
            duty never sees the section. Loads once when it first appears. */
         /* 稽核分数排行榜：只有能进 FSA 的人（管理员 / fsa.view）能看，
-           放在首页最上面、订单进度之前。第一次显示时自动拉一次。
-           FSA ranking: admins and fsa.view holders only, at the very top
-           of the hub home above order progress. Loads once when shown. */
+           放在订单进度下面。第一次显示时自动拉一次。
+           FSA ranking: admins and fsa.view holders only, below order progress
+           on the hub home. Loads once when shown. */
         var rankSec = $('fsa-ranking');
         if (rankSec) {
           var canRank = canAccessSite('fsa') && !learnOnly;
@@ -2503,7 +2506,7 @@
       $('op-refresh').addEventListener('click', function () { loadOrderProgress(); });
       $('op-retry').addEventListener('click', function () { loadOrderProgress(); });
 
-      /* ---------- FSA score ranking (hub home, top) ----------
+      /* ---------- FSA score ranking (hub home, below order progress) ----------
          GET /api/fsa/ranking?month=YYYY-MM (needs fsa.view): rows come
          sorted by score desc. Long lists show top 10 + last 5 with an
          expand button. Load failure only affects this section. */
