@@ -1147,6 +1147,21 @@
             <span class="go">进入系统 Enter <span class="arrow" aria-hidden="true">→</span></span>
           </a>
 
+          <a class="card" id="card-fsa" href="https://zptb-fsa.1316668677.workers.dev/">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3Z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </span>
+            <h2>FSA 稽核<span class="en">FSA Audit</span></h2>
+            <p>
+              稽核扣分、扣分记录、每月排名和奖金，电视通报播放。
+              <span class="en-line">Auditor point deductions, records, monthly ranking and bonuses, TV notice playback.</span>
+            </p>
+            <span class="go">进入系统 Enter <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+
           <button type="button" class="card hidden" id="card-admin">
             <span class="icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -1313,6 +1328,7 @@
                   <option value="采购">采购 Procurement</option>
                   <option value="程序员">程序员 Programmer</option>
                   <option value="老板">老板 Boss</option>
+                  <option value="稽核">稽核 FSA Auditor</option>
                   <option value="__custom__">自定义 Custom</option>
                 </select>
               </div>
@@ -1640,6 +1656,9 @@
           ['view', '查看 View'], ['create', '下单 Create'], ['edit', '修改 Edit'],
           ['approve', '审批状态 Approve Status'], ['export', '导出 / 打印 Export / Print']
         ]},
+        { key: 'fsa', zh: 'FSA 稽核', en: 'FSA Audit', perms: [
+          ['view', '查看 View'], ['deduct', '扣分 Deduct'], ['manage', '管理（申诉/标准）Manage']
+        ]},
         { key: 'learn', zh: '学习网站', en: 'Learning Site', perms: [
           ['access', '登录学习网站 Learn Login'],
           ['manage', '课程设置 Course Settings']
@@ -1656,6 +1675,8 @@
         suit_orders: '西装订单 Suit Order',
         purchase_orders: '采购单 Purchase Order',
         bulk_orders: '大货订单 Bulk Order',
+        fsa_deductions: 'FSA 扣分 FSA Deduction',
+        fsa_employees: 'FSA 员工名单 FSA Employees',
         customers: '大货客户 Bulk Customer'
       };
       var ACTION_LABELS = {
@@ -1679,6 +1700,12 @@
         order_edit_reject: '拒绝修改大货订单 Bulk Order Edit Rejected',
         settings_update: '修改设置 Settings Updated',
         bulk_config_update: '修改尺码 / 款式 / 颜色 Pick-lists Updated',
+        fsa_deduct: 'FSA 扣分 FSA Deduction',
+        fsa_deduction_cancel: 'FSA 取消扣分（退分）FSA Deduction Cancelled',
+        fsa_deduction_uphold: 'FSA 维持扣分 FSA Deduction Upheld',
+        fsa_employees_upsert: 'FSA 员工名单更新 FSA Employees Updated',
+        fsa_employee_delete: 'FSA 删除员工 FSA Employee Deleted',
+        fsa_config_update: 'FSA 标准更新 FSA Standards Updated',
         backup_download: '下载备份 Backup Downloaded',
         backup_scheduled: '自动备份 Scheduled Backup',
         backup_failed: '自动备份失败 Scheduled Backup Failed',
@@ -1871,7 +1898,8 @@
         'zptb-suit.1316668677.workers.dev': 'suit',
         'zptb-cai-gou.1316668677.workers.dev': 'procurement',
         'zptb-orders.1316668677.workers.dev': 'bulk',
-        'zptb-learn.1316668677.workers.dev': 'learn'
+        'zptb-learn.1316668677.workers.dev': 'learn',
+        'zptb-fsa.1316668677.workers.dev': 'fsa'
       };
       var NO_ACCESS_MSG = '你没有这个网站的权限，请联系管理员。\nYou don’t have access to this site. Please contact the admin.';
       function siteForUrl(raw) {
@@ -1989,19 +2017,20 @@
         var perms = me.permissions || {};
         var isAdmin = me.role === 'admin';
         function has(site) { return isAdmin || !!(perms[site] && perms[site].view); }
-        var w = has('warehouse'), s = has('suit'), p = has('procurement'), b = has('bulk');
+        var w = has('warehouse'), s = has('suit'), p = has('procurement'), b = has('bulk'), f = has('fsa');
         var canSettings = isAdmin || hasBulkApprove() || hasLearnManage();
         /* 只开学习网站的账号：五站卡片和设置都不显示，只给学习站入口和退出，
            不报错、不绕圈。Learning-only accounts see just the learning-site
            entry and log out — no error, no redirect loop. */
-        var learnOnly = !isAdmin && !w && !s && !p && !b && !canSettings && hasLearnAccess();
+        var learnOnly = !isAdmin && !w && !s && !p && !b && !f && !canSettings && hasLearnAccess();
         $('card-warehouse').classList.toggle('hidden', !w);
         $('card-suit').classList.toggle('hidden', !s);
         $('card-procurement').classList.toggle('hidden', !p);
         $('card-bulk').classList.toggle('hidden', !b);
+        $('card-fsa').classList.toggle('hidden', !f);
         $('card-admin').classList.toggle('hidden', !canSettings);
         $('learn-only').classList.toggle('hidden', !learnOnly);
-        $('no-sites').classList.toggle('hidden', !!(w || s || p || b || canSettings || learnOnly));
+        $('no-sites').classList.toggle('hidden', !!(w || s || p || b || f || canSettings || learnOnly));
         applyAdminMenuVisibility();
         /* 订单进度区：只有管理员和老板 / 文员（含文员A、文员B）能看，
            其它职责整个区都不显示。第一次显示时自动拉一次数据。
@@ -2762,7 +2791,7 @@
       });
 
       $('card-admin').addEventListener('click', function () { openAdmin(); });
-      [['card-warehouse', 'warehouse'], ['card-suit', 'suit'], ['card-procurement', 'procurement'], ['card-bulk', 'bulk']].forEach(function (pair) {
+      [['card-warehouse', 'warehouse'], ['card-suit', 'suit'], ['card-procurement', 'procurement'], ['card-bulk', 'bulk'], ['card-fsa', 'fsa']].forEach(function (pair) {
         var cardEl = $(pair[0]);
         if (!cardEl) return;
         cardEl.addEventListener('click', function (ev) {
@@ -2817,7 +2846,7 @@
           /* 文员A 是总负责：多给大货订单的审批状态权限，能批文员B 的改状态申请；
              文员B 和未分级的文员不给审批，改状态要向上提交等批准。
              Clerk A (lead) also gets bulk approve; Clerk B / ungraded clerks do not. */
-          if (duty === '文员A') set('bulk', ['view', 'create', 'edit', 'approve', 'export']);
+          if (duty === '文员A') { set('bulk', ['view', 'create', 'edit', 'approve', 'export']); set('fsa', ['view', 'manage']); }
           else set('bulk', ['view', 'create', 'edit', 'export']);
         } else if (duty === '采购') {
           set('procurement', ['view', 'create', 'edit', 'export']);
@@ -2828,6 +2857,9 @@
           set('suit', ['view']);
           set('procurement', ['view']);
           set('bulk', ['view', 'approve', 'export']);
+          set('fsa', ['view', 'deduct', 'manage']);
+        } else if (duty === '稽核') {
+          set('fsa', ['view', 'deduct']);
         } else if (duty === '程序员') {
           set('warehouse', ['view']);
           set('suit', ['view']);
