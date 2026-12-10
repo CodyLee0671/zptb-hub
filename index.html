@@ -337,6 +337,40 @@
         line-height: 1.6;
       }
 
+
+      /* ---------- FSA score ranking (hub home, top) ---------- */
+      .rank-panel { padding: 22px; cursor: pointer; }
+      .rank-panel:hover, .rank-panel:focus-visible { border-color: var(--line); outline: none; }
+      .rank-note {
+        background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink);
+        border-radius: 12px; padding: 11px 15px; margin-bottom: 12px;
+        font-size: 14px; font-weight: 700; line-height: 1.6;
+      }
+      .rank-row {
+        display: flex; align-items: center; gap: 12px;
+        background: var(--surface2); border: 1px solid var(--line-soft);
+        border-radius: 12px; padding: 10px 15px; margin-bottom: 8px; line-height: 1.5;
+      }
+      .rank-row:last-child { margin-bottom: 0; }
+      .rank-row.low { background: var(--red-bg); border-color: var(--red-line); }
+      .rank-no {
+        flex: none; width: 32px; height: 32px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 14.5px; font-weight: 800; background: var(--chip); color: var(--ink2);
+      }
+      .rank-no.m1 { background: #f5b921; color: #5c4300; }
+      .rank-no.m2 { background: #c9d3dd; color: #3d4c5c; }
+      .rank-no.m3 { background: #e0a878; color: #5c3600; }
+      .rank-who { flex: 1; min-width: 0; }
+      .rank-name { font-size: 15px; font-weight: 800; word-break: break-word; }
+      .rank-sub { font-size: 12.5px; color: var(--ink2); word-break: break-all; }
+      .rank-count { flex: none; font-size: 13px; color: var(--ink2); font-weight: 700; white-space: nowrap; }
+      .rank-score { flex: none; font-size: 19px; font-weight: 800; white-space: nowrap; }
+      .rank-score .of { font-size: 12px; font-weight: 600; color: var(--ink2); }
+      .rank-row.low .rank-score { color: var(--red); }
+      .rank-gap { text-align: center; color: var(--ink2); font-size: 13px; margin: 2px 0 10px; }
+      .rank-expand-row { text-align: center; margin-top: 12px; }
+
       /* ---------- User bar: warehouse sync-bar / item surface ---------- */
       .userbar {
         display: flex;
@@ -1094,6 +1128,28 @@
       <!-- Hub -->
       <section id="view-hub" class="hidden">
         <div id="hub-msg" class="msg err hidden" role="alert"></div>
+
+        <!-- FSA score ranking: this month, top of hub home.
+             Visible only to admins and fsa.view holders (toggled in paintHubChrome). -->
+        <section id="fsa-ranking" class="op-section hidden" aria-label="稽核分数排行榜 FSA Score Ranking">
+          <div class="op-head">
+            <h2 class="op-title">稽核分数排行榜<span class="en">FSA Score Ranking</span></h2>
+            <span class="op-summary" id="rank-month"></span>
+            <span class="spacer"></span>
+            <button type="button" class="btn ghost small" id="rank-refresh">刷新 Refresh</button>
+          </div>
+          <div id="rank-error" class="op-error hidden" role="alert">
+            <span>排行榜加载失败，请检查网络后重试。<br />Couldn’t load the ranking — check your connection and retry.</span>
+            <button type="button" class="btn ghost small" id="rank-retry">重试 Retry</button>
+          </div>
+          <div class="panel rank-panel" id="rank-panel" role="link" tabindex="0" aria-label="进入 FSA 稽核 Open FSA Audit">
+            <div id="rank-list"><p class="empty">正在加载… Loading…</p></div>
+            <div class="rank-expand-row hidden" id="rank-expand-row">
+              <button type="button" class="btn ghost small" id="rank-expand">展开全部 Show All</button>
+            </div>
+          </div>
+          <p class="op-footnote">本月分数，满分 100 分；点排行榜进入 FSA 稽核看完整排名。<br />This month’s scores out of 100 — tap the ranking to open FSA Audit for the full list.</p>
+        </section>
 
         <!-- Order progress: undelivered bulk + suit orders, nearest due date first.
              Visible to admins and boss / clerk duties only (toggled in paintHubChrome). -->
@@ -2110,6 +2166,16 @@
            其它职责整个区都不显示。第一次显示时自动拉一次数据。
            Order progress: admins and boss / clerk duties only — every other
            duty never sees the section. Loads once when it first appears. */
+        /* 稽核分数排行榜：只有能进 FSA 的人（管理员 / fsa.view）能看，
+           放在首页最上面、订单进度之前。第一次显示时自动拉一次。
+           FSA ranking: admins and fsa.view holders only, at the very top
+           of the hub home above order progress. Loads once when shown. */
+        var rankSec = $('fsa-ranking');
+        if (rankSec) {
+          var canRank = canAccessSite('fsa') && !learnOnly;
+          rankSec.classList.toggle('hidden', !canRank);
+          if (canRank && !rankLoading && rankLoadedFor !== ((me.username || '') + '|' + getToken())) loadFsaRanking();
+        }
         var opSec = $('order-progress');
         if (opSec) {
           var canOp = canSeeOrderProgress() && !learnOnly;
@@ -2436,6 +2502,109 @@
       }
       $('op-refresh').addEventListener('click', function () { loadOrderProgress(); });
       $('op-retry').addEventListener('click', function () { loadOrderProgress(); });
+
+      /* ---------- FSA score ranking (hub home, top) ----------
+         GET /api/fsa/ranking?month=YYYY-MM (needs fsa.view): rows come
+         sorted by score desc. Long lists show top 10 + last 5 with an
+         expand button. Load failure only affects this section. */
+      var rankLoading = false;
+      var rankLoadedFor = '';
+      var rankExpanded = false;
+      var rankRows = null;
+      function rankMonthStr() {
+        var d = new Date();
+        return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+      }
+      function rankRowHtml(r, idx) {
+        var score = Number(r.score);
+        var low = isFinite(score) && score < 70;
+        var medal = idx === 0 ? ' m1' : (idx === 1 ? ' m2' : (idx === 2 ? ' m3' : ''));
+        var count = Number(r.count) || 0;
+        return '<div class="rank-row' + (low ? ' low' : '') + '">' +
+          '<span class="rank-no' + medal + '">' + (idx + 1) + '</span>' +
+          '<span class="rank-who"><span class="rank-name">' + esc(r.name || '') + '</span>' +
+          '<span class="rank-sub" style="display:block">' + esc(r.emp_no || '') +
+          (r.team ? ' · ' + esc(r.team) : '') + '</span></span>' +
+          '<span class="rank-count">扣分 ' + count + ' 次<br />' + count + ' deduction' + (count === 1 ? '' : 's') + '</span>' +
+          '<span class="rank-score">' + esc(String(r.score)) + '<span class="of"> / 100</span></span></div>';
+      }
+      function renderFsaRanking() {
+        var listEl = $('rank-list');
+        var expandRow = $('rank-expand-row');
+        if (!listEl) return;
+        var rows = rankRows || [];
+        if (!rows.length) {
+          listEl.innerHTML = '<p class="empty">员工名单是空的，先去「设置 → FSA 稽核设置」添加员工。<br />No employees yet — add them in Settings → FSA Audit Settings.</p>';
+          if (expandRow) expandRow.classList.add('hidden');
+          return;
+        }
+        var anyDeduction = rows.some(function (r) { return (Number(r.count) || 0) > 0; });
+        var h = anyDeduction ? '' :
+          '<div class="rank-note">本月暂无扣分，全员 100 分。<br />No deductions this month — everyone is on 100.</div>';
+        if (rows.length > 15 && !rankExpanded) {
+          h += rows.slice(0, 10).map(rankRowHtml).join('') +
+            '<div class="rank-gap">⋯ 中间 ' + (rows.length - 15) + ' 人 · ' + (rows.length - 15) + ' more in between ⋯</div>' +
+            rows.slice(rows.length - 5).map(function (r, i) { return rankRowHtml(r, rows.length - 5 + i); }).join('');
+          if (expandRow) {
+            expandRow.classList.remove('hidden');
+            $('rank-expand').textContent = '展开全部（共 ' + rows.length + ' 人）Show All (' + rows.length + ')';
+          }
+        } else {
+          h += rows.map(rankRowHtml).join('');
+          if (expandRow) {
+            expandRow.classList.toggle('hidden', rows.length <= 15);
+            if (rows.length > 15) $('rank-expand').textContent = '收起 Show Less';
+          }
+        }
+        listEl.innerHTML = h;
+      }
+      function loadFsaRanking() {
+        if (rankLoading || !canAccessSite('fsa')) return;
+        rankLoading = true;
+        var tok = getToken();
+        var month = rankMonthStr();
+        $('rank-error').classList.add('hidden');
+        var refreshBtn = $('rank-refresh');
+        if (refreshBtn) refreshBtn.disabled = true;
+        apiFetch('/api/fsa/ranking?month=' + encodeURIComponent(month)).then(function (j) {
+          if (getToken() !== tok) return;
+          rankRows = (j && j.rows) || [];
+          rankExpanded = false;
+          $('rank-month').textContent = month + ' · 共 ' + rankRows.length + ' 人 · ' + rankRows.length + ' employees';
+          renderFsaRanking();
+          rankLoadedFor = (me ? (me.username || '') : '') + '|' + tok;
+        }).catch(function () {
+          if (getToken() !== tok) return;
+          /* 加载失败只影响排行榜这一块，首页其他内容照常。
+             Failure stays inside this section; the rest of home is fine. */
+          $('rank-error').classList.remove('hidden');
+          $('rank-list').innerHTML = '<p class="empty">加载失败 Load failed</p>';
+          $('rank-expand-row').classList.add('hidden');
+        }).then(function () {
+          rankLoading = false;
+          if (refreshBtn) refreshBtn.disabled = false;
+        });
+      }
+      $('rank-refresh').addEventListener('click', function () { loadFsaRanking(); });
+      $('rank-retry').addEventListener('click', function () { loadFsaRanking(); });
+      $('rank-expand').addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        rankExpanded = !rankExpanded;
+        renderFsaRanking();
+      });
+      /* 点排行榜进 FSA 站（SSO 一次性码，同卡片逻辑）。FSA 站不支持
+         #ranking 锚点直达排名页，先跳站首页，进站后点「扣分排名」。
+         Tap goes to the FSA site via one-time code, same as the card.
+         The FSA site has no #ranking deep link, so this lands on its home. */
+      function openFsaFromRanking() {
+        if (!canAccessSite('fsa')) { showMsg('hub-msg', NO_ACCESS_MSG); return; }
+        var target = 'https://zptb-fsa.1316668677.workers.dev/';
+        redirectWithCode(target).catch(function () { window.location.href = target; });
+      }
+      $('rank-panel').addEventListener('click', openFsaFromRanking);
+      $('rank-panel').addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openFsaFromRanking(); }
+      });
 
       function loadMe() {
         return apiFetch('/api/auth/me').then(function (data) {
