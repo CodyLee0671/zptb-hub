@@ -1772,7 +1772,8 @@
         ]},
         { key: 'bulk', zh: '大货订单', en: 'Bulk Orders', perms: [
           ['view', '查看 View'], ['create', '下单 Create'], ['edit', '修改 Edit'],
-          ['approve', '审批状态 Approve Status'], ['export', '导出 / 打印 Export / Print']
+          ['approve', '审批状态 Approve Status'], ['export', '导出 / 打印 Export / Print'],
+          ['payment_view', '查看收款 View Payments'], ['payment_add', '收款 Add Payments']
         ]},
         { key: 'fsa', zh: 'FSA 稽核', en: 'FSA Audit', perms: [
           ['view', '查看 View'], ['deduct', '扣分 Deduct'], ['manage', '管理（申诉）Manage'],
@@ -3112,7 +3113,7 @@
           /* 文员A 是总负责：多给大货订单的审批状态权限，能批文员B 的改状态申请；
              文员B 和未分级的文员不给审批，改状态要向上提交等批准。
              Clerk A (lead) also gets bulk approve; Clerk B / ungraded clerks do not. */
-          if (duty === '文员A') { set('bulk', ['view', 'create', 'edit', 'approve', 'export']); set('fsa', ['view', 'manage', 'employees', 'standards']); }
+          if (duty === '文员A') { set('bulk', ['view', 'create', 'edit', 'approve', 'export', 'payment_view', 'payment_add']); set('fsa', ['view', 'manage', 'employees', 'standards']); }
           else set('bulk', ['view', 'create', 'edit', 'export']);
         } else if (duty === '采购') {
           set('procurement', ['view', 'create', 'edit', 'export']);
@@ -3122,7 +3123,7 @@
           set('warehouse', ['view']);
           set('suit', ['view']);
           set('procurement', ['view']);
-          set('bulk', ['view', 'approve', 'export']);
+          set('bulk', ['view', 'approve', 'export', 'payment_view', 'payment_add']);
           set('fsa', ['view', 'deduct', 'manage', 'employees', 'standards']);
         } else if (duty === '稽核') {
           set('fsa', ['view', 'deduct']);
@@ -3186,6 +3187,21 @@
               typeof perms.warehouse.edit === 'boolean') {
             o.warehouse.outbound = perms.warehouse.edit;
           }
+          /* 查看收款/收款是后加的开关：老账号没有这两键时，有大货修改或
+             审批就默认都开（和服务器推导一致），编辑表单先勾上，
+             保存不会悄悄把收款关掉；管理员可手动取消。
+             Legacy accounts without the payment switches default both
+             on when they hold bulk edit/approve. */
+          if (perms.bulk) {
+            var payDerived = !!(perms.bulk.approve || perms.bulk.edit);
+            if (typeof perms.bulk.payment_view !== 'boolean') {
+              o.bulk.payment_view = perms.bulk.payment_add === true ? true : payDerived;
+            }
+            if (typeof perms.bulk.payment_add !== 'boolean') {
+              o.bulk.payment_add = o.bulk.payment_view ? payDerived : false;
+            }
+            if (!o.bulk.payment_view) o.bulk.payment_add = false;
+          }
           /* FSA 设置拆细前的老账号：有 manage 就默认名单设置和扣分标准都开，
              编辑表单里先勾上，保存不会悄悄关掉。
              Legacy FSA manage holders default both split settings on. */
@@ -3202,6 +3218,15 @@
         });
       }
       buildPermCheckboxes($('uf-perms'), 'ufp');
+      /* 收款必须同时能查看收款：勾「收款」自动勾「查看收款」，
+         取消「查看收款」自动取消「收款」。
+         Add Payments requires View Payments. */
+      (function () {
+        var pv = $('ufp-bulk-payment_view'), pa = $('ufp-bulk-payment_add');
+        if (!pv || !pa) return;
+        pa.addEventListener('change', function () { if (pa.checked) pv.checked = true; });
+        pv.addEventListener('change', function () { if (!pv.checked) pa.checked = false; });
+      })();
 
       function dutySelectChanged() {
         var v = $('uf-duty').value;
