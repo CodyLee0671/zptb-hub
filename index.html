@@ -1345,6 +1345,12 @@
                 <span class="entry-badge hidden" id="badge-bulk-delete">0</span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
+              <button type="button" class="btn accounts-entry-btn hidden" id="open-payment-delete-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18" /><path d="m9.6 13.6 4.8 3.4M14.4 13.6l-4.8 3.4" /></svg></span>
+                <span class="entry-text"><span class="entry-name">付款删除审批<span class="en">Payment Delete Approvals</span></span><span class="entry-desc">批准或拒绝大货订单付款记录的删除申请 Approve or reject payment deletions</span></span>
+                <span class="entry-badge hidden" id="badge-payment-delete">0</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
             </div>
           </div>
 
@@ -1503,6 +1509,22 @@
             <div id="bulk-delete-req-list"><p class="empty">正在加载… Loading…</p></div>
             <div class="btn-row">
               <button type="button" class="btn ghost small" id="bulk-delete-req-refresh">刷新 Refresh</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment delete approvals sub-page -->
+        <div id="admin-payment-delete" class="hidden">
+          <div class="accounts-topbar">
+            <button type="button" class="btn ghost back-to-admin">← 返回设置 Back to Settings</button>
+            <span class="who">付款删除审批<span class="en">Payment Delete Approvals</span></span>
+          </div>
+          <div class="panel" id="panel-payment-delete-requests">
+            <h2>付款删除申请<span class="en">Payment Delete Requests</span></h2>
+            <p class="desc">大货订单里申请删除一笔付款记录的，都在这里批准。批准后这笔付款会被删除，订单的已收 / 还欠随之变化；拒绝则付款保持不变。<br />Requests to delete a payment record on a bulk order are approved here. Approving deletes the payment and updates the paid / owing amounts; rejecting leaves it untouched.</p>
+            <div id="payment-delete-req-list"><p class="empty">正在加载… Loading…</p></div>
+            <div class="btn-row">
+              <button type="button" class="btn ghost small" id="payment-delete-req-refresh">刷新 Refresh</button>
             </div>
           </div>
         </div>
@@ -1775,6 +1797,11 @@
           ['approve', '审批状态 Approve Status'], ['export', '导出 / 打印 Export / Print'],
           ['payment_view', '查看收款 View Payments'], ['payment_add', '收款 Add Payments']
         ]},
+        { key: 'approve', zh: '审批权限', en: 'Approval Permissions', perms: [
+          ['delete', '删除审批 Delete Approvals'], ['edit', '修改审批 Edit Approvals'],
+          ['bulk_edit', '订单修改审批 Order Edit Approvals'], ['bulk_delete', '大货删除审批 Bulk Delete Approvals'],
+          ['payment_delete', '付款删除审批 Payment Delete Approvals']
+        ]},
         { key: 'fsa', zh: 'FSA 稽核', en: 'FSA Audit', perms: [
           ['view', '查看 View'], ['deduct', '扣分 Deduct'], ['manage', '管理（申诉）Manage'],
           ['employees', '名单设置 Employee List Settings'], ['standards', '扣分标准 Deduction Standards']
@@ -1828,6 +1855,10 @@
         fsa_deduction_uphold: 'FSA 维持扣分 FSA Deduction Upheld',
         fsa_employees_upsert: 'FSA 员工名单更新 FSA Employees Updated',
         ai_chat: 'AI助手提问 AI Chat',
+        payment_delete: '删除付款 Payment Deleted',
+        payment_delete_request: '申请删除付款 Payment Delete Requested',
+        payment_delete_approve: '批准删除付款 Payment Delete Approved',
+        payment_delete_reject: '拒绝删除付款 Payment Delete Rejected',
         fsa_employee_delete: 'FSA 删除员工 FSA Employee Deleted',
         fsa_config_update: 'FSA 标准更新 FSA Standards Updated',
         backup_download: '下载备份 Backup Downloaded',
@@ -2116,12 +2147,19 @@
          Bulk order edit approval rights: admins always have them; everyone
          else needs the Bulk Orders “Approve Status” permission (bulk.approve),
          which the boss and Clerk A presets include. */
-      function hasBulkApprove() {
+      function hasApprove(key) {
         if (!me) return false;
         if (me.role === 'admin') return true;
         var perms = me.permissions || {};
-        return !!(perms.bulk && perms.bulk.approve);
+        if (perms.approve && typeof perms.approve[key] === 'boolean') return perms.approve[key];
+        /* 旧缓存权限还没有 approve 组：按服务器推导，老板/文员A 和
+           有 bulk.approve 的人五项默认开。 */
+        return !!((perms.bulk && perms.bulk.approve) || me.duty === '老板' || me.duty === '文员A');
       }
+      function hasAnyApprove() {
+        return ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete'].some(hasApprove);
+      }
+      function hasBulkApprove() { return hasApprove('bulk_edit'); }
       /* 设置首页入口可见性：订单修改审批和大货删除审批两个入口只给有
          bulk.approve 的人看；不是管理员但有审批权的人（老板 / 文员A）
          进设置后只看得到这两项，账号、删除 / 仓储修改审批、基础资料
@@ -2133,32 +2171,33 @@
          allow — account, delete / warehouse-edit, master-data and data
          entries stay hidden for them. */
       function applyAdminMenuVisibility() {
-        var bulkBtn = $('open-bulk-edit-btn');
-        if (!bulkBtn) return;
-        var canBulk = hasBulkApprove();
-        bulkBtn.classList.toggle('hidden', !canBulk);
-        var bulkDelBtn = $('open-bulk-delete-btn');
-        if (bulkDelBtn) bulkDelBtn.classList.toggle('hidden', !canBulk);
         if (!me) return;
+        /* 五类审批入口逐项按审批权限显隐（管理员全开）。 */
+        var appr = {
+          'open-delete-btn': 'delete', 'open-edit-btn': 'edit',
+          'open-bulk-edit-btn': 'bulk_edit', 'open-bulk-delete-btn': 'bulk_delete',
+          'open-payment-delete-btn': 'payment_delete'
+        };
+        Object.keys(appr).forEach(function (id) {
+          var el = $(id);
+          if (el) el.classList.toggle('hidden', !hasApprove(appr[id]));
+        });
         if (me.role === 'admin') {
-          ['open-accounts-btn', 'open-learn-btn', 'open-delete-btn', 'open-edit-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-fsa-btn', 'open-log-btn', 'open-loginlog-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
+          ['open-accounts-btn', 'open-learn-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-fsa-btn', 'open-log-btn', 'open-loginlog-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
             var el = $(id); if (el) el.classList.remove('hidden');
           });
           var groups = document.querySelectorAll('#admin-main .menu-group');
           for (var i = 0; i < groups.length; i++) groups[i].classList.remove('hidden');
           return;
         }
-        /* 非管理员：大货审批入口看 bulk.approve，学习网站设置入口看
-           learn.manage，其余入口全藏；空分组整组藏起来。
-           Non-admins: bulk approval entries follow bulk.approve, the
-           Learning Settings entry follows learn.manage, everything else
-           stays hidden, and empty groups are hidden whole. */
-        var canLearn = hasLearnManage();
-        ['open-accounts-btn', 'open-delete-btn', 'open-edit-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-log-btn', 'open-loginlog-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
+        /* 非管理员：审批入口看各自开关，学习网站设置入口看
+           learn.manage，FSA 设置看名单/标准权限，其余入口全藏；
+           空分组整组藏起来（没任何审批权限就看不到审批组）。 */
+        ['open-accounts-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-log-btn', 'open-loginlog-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
           var el = $(id); if (el) el.classList.add('hidden');
         });
         var learnBtn = $('open-learn-btn');
-        if (learnBtn) learnBtn.classList.toggle('hidden', !canLearn);
+        if (learnBtn) learnBtn.classList.toggle('hidden', !hasLearnManage());
         var fsaBtn = $('open-fsa-btn');
         if (fsaBtn) fsaBtn.classList.toggle('hidden', !hasFsaSettings());
         var groups2 = document.querySelectorAll('#admin-main .menu-group');
@@ -2175,7 +2214,7 @@
         var isAdmin = me.role === 'admin';
         function has(site) { return isAdmin || !!(perms[site] && perms[site].view); }
         var w = has('warehouse'), s = has('suit'), p = has('procurement'), b = has('bulk'), f = has('fsa');
-        var canSettings = isAdmin || hasBulkApprove() || hasLearnManage() || hasFsaSettings();
+        var canSettings = isAdmin || hasAnyApprove() || hasLearnManage() || hasFsaSettings();
         /* 只开学习网站的账号：五站卡片和设置都不显示，只给学习站入口和退出，
            不报错、不绕圈。Learning-only accounts see just the learning-site
            entry and log out — no error, no redirect loop. */
@@ -2791,14 +2830,25 @@
         var link = n.link || '';
         /* 大货订单修改申请的通知一律跳到订单修改审批页，不看 link 指向哪。
            Order-edit notifications always land on the Order Edit Approvals page. */
-        if (n.type === 'order_edit_request') link = 'admin-bulk-edit-requests';
+        if (n.type === 'payment_delete_request') link = 'admin-payment-delete-requests';
+        else if (n.type === 'order_edit_request') link = 'admin-bulk-edit-requests';
         else if (!link) {
           if (n.type === 'delete_request') link = 'admin-delete-requests';
           else if (n.type === 'edit_request') link = 'admin-edit-requests';
           else if (n.type === 'po_new') link = 'warehouse-check-domestic';
         }
+        if (link === 'admin-payment-delete-requests') {
+          if (!me || !hasApprove('payment_delete')) { showDenyMsg(); return; }
+          openAdmin();
+          openPaymentDeleteRequests();
+          setTimeout(function () {
+            var el = $('panel-payment-delete-requests');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 80);
+          return;
+        }
         if (link === 'admin-bulk-edit-requests' || link === 'admin-order-edit-requests' || link === 'bulk-edit-requests' || link === 'order-edit-requests') {
-          if (!me || !hasBulkApprove()) { showDenyMsg(); return; }
+          if (!me || !hasApprove('bulk_edit')) { showDenyMsg(); return; }
           openAdmin();
           openBulkEditRequests();
           setTimeout(function () {
@@ -2819,7 +2869,7 @@
           var isBulkDelete = n.table_name === 'bulk_orders' || n.table_name === 'customers' ||
             (typeof n.body === 'string' && n.body.indexOf('大货订单') >= 0);
           if (isBulkDelete) {
-            if (!me || !hasBulkApprove()) { showDenyMsg(); return; }
+            if (!me || !hasApprove('bulk_delete')) { showDenyMsg(); return; }
             openAdmin();
             openBulkDeleteRequests();
             setTimeout(function () {
@@ -2830,7 +2880,7 @@
           }
         }
         if (link === 'admin-delete-requests') {
-          if (!me || me.role !== 'admin') { showDenyMsg(); return; }
+          if (!me || !hasApprove('delete')) { showDenyMsg(); return; }
           openAdmin();
           openDeleteRequests();
           setTimeout(function () {
@@ -2840,7 +2890,7 @@
           return;
         }
         if (link === 'admin-edit-requests') {
-          if (!me || me.role !== 'admin') { showDenyMsg(); return; }
+          if (!me || !hasApprove('edit')) { showDenyMsg(); return; }
           openAdmin();
           openEditRequests();
           setTimeout(function () {
@@ -3085,6 +3135,7 @@
       $('open-edit-btn').addEventListener('click', function () { openEditRequests(); });
       $('open-bulk-edit-btn').addEventListener('click', function () { openBulkEditRequests(); });
       $('open-bulk-delete-btn').addEventListener('click', function () { openBulkDeleteRequests(); });
+      $('open-payment-delete-btn').addEventListener('click', function () { openPaymentDeleteRequests(); });
       $('open-delete-btn').addEventListener('click', function () { openDeleteRequests(); });
       $('open-clear-btn').addEventListener('click', function () { openAdminSub('admin-clear'); });
       $('open-log-btn').addEventListener('click', function () { openLogPage(); });
@@ -3117,7 +3168,7 @@
           /* 文员A 是总负责：多给大货订单的审批状态权限，能批文员B 的改状态申请；
              文员B 和未分级的文员不给审批，改状态要向上提交等批准。
              Clerk A (lead) also gets bulk approve; Clerk B / ungraded clerks do not. */
-          if (duty === '文员A') { set('bulk', ['view', 'create', 'edit', 'approve', 'export', 'payment_view', 'payment_add']); set('fsa', ['view', 'manage', 'employees', 'standards']); set('ai', ['chat']); }
+          if (duty === '文员A') { set('bulk', ['view', 'create', 'edit', 'approve', 'export', 'payment_view', 'payment_add']); set('approve', ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete']); set('fsa', ['view', 'manage', 'employees', 'standards']); set('ai', ['chat']); }
           else set('bulk', ['view', 'create', 'edit', 'export']);
         } else if (duty === '采购') {
           set('procurement', ['view', 'create', 'edit', 'export']);
@@ -3128,6 +3179,7 @@
           set('suit', ['view']);
           set('procurement', ['view']);
           set('bulk', ['view', 'approve', 'export', 'payment_view', 'payment_add']);
+          set('approve', ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete']);
           set('fsa', ['view', 'deduct', 'manage', 'employees', 'standards']);
           set('ai', ['chat']);
         } else if (duty === '稽核') {
@@ -3207,6 +3259,14 @@
             }
             if (!o.bulk.payment_view) o.bulk.payment_add = false;
           }
+          /* 审批权限是后加的组：老账号没有 approve 时，有大货审批
+             就五项默认开（和服务器推导一致），保存不会悄悄关掉。 */
+          if (!perms.approve || typeof perms.approve !== 'object') {
+            var apprDerived = !!(perms.bulk && perms.bulk.approve);
+            ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete'].forEach(function (k) {
+              o.approve[k] = apprDerived;
+            });
+          }
           /* FSA 设置拆细前的老账号：有 manage 就默认名单设置和扣分标准都开，
              编辑表单里先勾上，保存不会悄悄关掉。
              Legacy FSA manage holders default both split settings on. */
@@ -3232,6 +3292,24 @@
         pa.addEventListener('change', function () { if (pa.checked) pv.checked = true; });
         pv.addEventListener('change', function () { if (!pv.checked) pa.checked = false; });
       })();
+      /* 审批开关勾上时自动勾对应查看：大货三类审批要能看大货订单，
+         付款删除还要能查看收款，修改审批要能看仓储。 */
+      (function () {
+        var map = {
+          'ufp-approve-bulk_edit': ['ufp-bulk-view'],
+          'ufp-approve-bulk_delete': ['ufp-bulk-view'],
+          'ufp-approve-payment_delete': ['ufp-bulk-view', 'ufp-bulk-payment_view'],
+          'ufp-approve-edit': ['ufp-warehouse-view']
+        };
+        Object.keys(map).forEach(function (id) {
+          var cb = $(id);
+          if (!cb) return;
+          cb.addEventListener('change', function () {
+            if (!cb.checked) return;
+            map[id].forEach(function (vid) { var v = $(vid); if (v) v.checked = true; });
+          });
+        });
+      })();
 
       function dutySelectChanged() {
         var v = $('uf-duty').value;
@@ -3253,7 +3331,7 @@
       }
 
       /* ---------- Users admin ---------- */
-      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-learn', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-loginlog', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig', 'admin-fsa', 'admin-bulk-edit', 'admin-bulk-delete'];
+      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-learn', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-loginlog', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig', 'admin-fsa', 'admin-bulk-edit', 'admin-bulk-delete', 'admin-payment-delete'];
       function showAdminMain() {
         var main = $('admin-main');
         if (main) main.classList.remove('hidden');
@@ -3261,7 +3339,7 @@
         applyAdminMenuVisibility();
         /* 每次回到设置首页都重新数待审批数量，批完回来角标就是最新的。
            Recount pending approvals every time the settings home is shown. */
-        if (me && getToken() && (me.role === 'admin' || hasBulkApprove())) refreshPendingCounts();
+        if (me && getToken() && hasAnyApprove()) refreshPendingCounts();
       }
       function openAdminSub(id) {
         var main = $('admin-main');
@@ -3275,6 +3353,7 @@
       function openEditRequests() { openAdminSub('admin-edit'); loadEditRequests(); }
       function openBulkEditRequests() { openAdminSub('admin-bulk-edit'); loadBulkEditRequests(); }
       function openBulkDeleteRequests() { openAdminSub('admin-bulk-delete'); loadBulkDeleteRequests(); }
+      function openPaymentDeleteRequests() { openAdminSub('admin-payment-delete'); loadPaymentDeleteRequests(); }
       function openDeleteRequests() { openAdminSub('admin-delete'); loadRequests(); }
       function openLogPage() { openAdminSub('admin-log'); loadLog(); }
       function openLoginLogPage() { openAdminSub('admin-loginlog'); loadLoginLog(); }
@@ -3303,24 +3382,34 @@
         }
       }
       function refreshPendingCounts() {
-        if (me && me.role === 'admin') {
+        if (hasApprove('delete')) {
           apiFetch('/api/admin/delete-requests').then(function (data) {
             var list = (data && data.requests) || [];
             setEntryBadge('badge-delete', list.filter(function (r) { return r.status === 'pending'; }).length);
           }).catch(function () {});
+        }
+        if (hasApprove('edit')) {
           apiFetch('/api/edit-requests').then(function (data) {
             var list = (data && data.requests) || [];
             setEntryBadge('badge-edit', list.filter(function (r) { return r.status === 'pending'; }).length);
           }).catch(function () {});
         }
-        if (hasBulkApprove()) {
+        if (hasApprove('bulk_edit')) {
           apiFetch('/api/bulk/edit-requests').then(function (data) {
             var list = bulkEditListFromData(data);
             setEntryBadge('badge-bulk-edit', list.filter(function (r) { return !r.status || r.status === 'pending'; }).length);
           }).catch(function () {});
+        }
+        if (hasApprove('bulk_delete')) {
           apiFetch('/api/bulk/delete-requests').then(function (data) {
             var list = bulkDeleteListFromData(data);
             setEntryBadge('badge-bulk-delete', list.filter(function (r) { return !r.status || r.status === 'pending'; }).length);
+          }).catch(function () {});
+        }
+        if (hasApprove('payment_delete')) {
+          apiFetch('/api/bulk/payment-delete-requests').then(function (data) {
+            var list = (data && data.requests) || [];
+            setEntryBadge('badge-payment-delete', list.filter(function (r) { return !r.status || r.status === 'pending'; }).length);
           }).catch(function () {});
         }
       }
@@ -3864,6 +3953,91 @@
         }).catch(function (e) { if (btn) btn.disabled = false; showMsg('admin-msg', errText(e)); });
       }
       $('bulk-delete-req-refresh').addEventListener('click', loadBulkDeleteRequests);
+
+      /* ---------- Payment delete approvals ----------
+         GET /api/bulk/payment-delete-requests lists pending requests
+         for approve.payment_delete holders; each row carries order_no,
+         payment {amount, currency, date, method, remark} and requester. */
+      function loadPaymentDeleteRequests() {
+        var wrap = $('payment-delete-req-list');
+        if (!wrap) return;
+        wrap.innerHTML = '<p class="empty">正在加载… Loading…</p>';
+        apiFetch('/api/bulk/payment-delete-requests').then(function (data) {
+          var all = (data && data.requests) || [];
+          var pending = all.filter(function (r) { return r && (!r.status || r.status === 'pending'); });
+          setEntryBadge('badge-payment-delete', pending.length);
+          renderPaymentDeleteRequests(pending);
+        }).catch(function (e) {
+          wrap.innerHTML = '<p class="empty">' + esc(errText(e)) + '</p>';
+        });
+      }
+      function renderPaymentDeleteRequests(list) {
+        var wrap = $('payment-delete-req-list');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        if (!list.length) { wrap.innerHTML = '<p class="empty">没有待批准的付款删除申请。No pending payment delete requests.</p>'; return; }
+        list.forEach(function (r) {
+          var pay = (r.payment && typeof r.payment === 'object') ? r.payment : {};
+          var amountText = (pay.amount !== undefined && pay.amount !== null ? String(pay.amount) : '—') +
+            (pay.currency ? ' ' + String(pay.currency) : '');
+          var requester = r.requested_by_name || r.requested_by || '';
+          var row = document.createElement('div');
+          row.className = 'list-row';
+          var info = document.createElement('div');
+          info.style.flex = '1 1 260px';
+          info.style.minWidth = '0';
+          info.innerHTML =
+            '<span class="main">订单号 Order：' + esc(r.order_no || '') + ' · 付款 Payment：' + esc(amountText) + '</span>' +
+            '<div class="meta">' +
+            (pay.date ? '付款日期 Date：' + esc(String(pay.date)) + '<br />' : '') +
+            (pay.method ? '方式 Method：' + esc(String(pay.method)) + '<br />' : '') +
+            (pay.remark ? '备注 Remark：' + esc(String(pay.remark)) + '<br />' : '') +
+            '申请人 Requested by：' + esc(requester) +
+            (r.reason ? '<br />原因 Reason：' + esc(r.reason) : '') +
+            (r.created_at ? '<br />' + esc(fmtTime(r.created_at)) : '') +
+            '</div>';
+          row.appendChild(info);
+          var sp = document.createElement('span'); sp.className = 'spacer'; row.appendChild(sp);
+          var tag = document.createElement('span'); tag.className = 'tag pending'; tag.textContent = '待批准 Pending'; row.appendChild(tag);
+          var okBtn = document.createElement('button');
+          okBtn.type = 'button'; okBtn.className = 'btn small'; okBtn.textContent = '批准删除 Approve Delete';
+          okBtn.addEventListener('click', function () { confirmPaymentDeleteDecide(r, 'approve', okBtn, amountText, requester); });
+          row.appendChild(okBtn);
+          var noBtn = document.createElement('button');
+          noBtn.type = 'button'; noBtn.className = 'btn ghost small'; noBtn.textContent = '拒绝 Reject';
+          noBtn.addEventListener('click', function () { confirmPaymentDeleteDecide(r, 'reject', noBtn, amountText, requester); });
+          row.appendChild(noBtn);
+          wrap.appendChild(row);
+        });
+      }
+      function confirmPaymentDeleteDecide(r, action, btn, amountText, requester) {
+        var isApprove = action === 'approve';
+        openModal(
+          isApprove ? '确认批准删除付款 Confirm Payment Delete' : '确认拒绝 Confirm Rejection',
+          (isApprove ? '要批准删除这笔付款吗？批准后这笔付款会被删除，订单已收 / 还欠随之变化。' : '要拒绝这条付款删除申请吗？拒绝后付款保持不变。') +
+          '<br />订单号 Order：' + esc(r.order_no || '') +
+          '<br />付款 Payment：' + esc(amountText) +
+          '<br />申请人 Requested by：' + esc(requester || '') +
+          (r.reason ? '<br />原因 Reason：' + esc(r.reason) : '') +
+          '<span class="en-line">' + (isApprove
+            ? 'Approving deletes this payment and updates the paid / owing amounts.'
+            : 'Rejecting leaves the payment exactly as it is.') + '</span>',
+          isApprove ? '批准删除 Approve Delete' : '拒绝 Reject',
+          function () { decidePaymentDeleteRequest(r.id, action, btn); }
+        );
+      }
+      function decidePaymentDeleteRequest(id, action, btn) {
+        if (btn) btn.disabled = true;
+        showMsg('admin-msg', '');
+        apiFetch('/api/bulk/payment-delete-requests/' + encodeURIComponent(id) + '/' + action, { method: 'POST', body: {} })
+        .then(function () {
+          showMsg('admin-msg', action === 'approve' ? '已批准，这笔付款已删除。\nApproved — the payment has been deleted.' : '已拒绝这条付款删除申请，付款不变。\nPayment delete rejected — the payment is unchanged.', true);
+          loadPaymentDeleteRequests();
+          refreshPendingCounts();
+          fetchNotifications();
+        }).catch(function (e) { if (btn) btn.disabled = false; showMsg('admin-msg', errText(e)); });
+      }
+      $('payment-delete-req-refresh').addEventListener('click', loadPaymentDeleteRequests);
 
       /* ---------- Delete requests ---------- */
       function loadRequests() {
