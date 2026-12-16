@@ -5589,7 +5589,7 @@
   #zptbAiBtn{ position:fixed; right:16px; bottom:calc(88px + env(safe-area-inset-bottom, 0px));
     z-index:90; width:56px; height:56px; border-radius:50%; border:none; cursor:pointer;
     background:#10304f; color:#fff; font-size:17px; font-weight:700; letter-spacing:.5px;
-    box-shadow:0 6px 18px rgba(8,20,34,.35); display:none; }
+    box-shadow:0 6px 18px rgba(8,20,34,.35); display:none; align-items:center; justify-content:center; }
   #zptbAiBtn:active{ transform:scale(.96); }
   #zptbAiPanel{ position:fixed; z-index:91; display:none; flex-direction:column;
     background:#fff; color:#17293c; border-radius:18px; overflow:hidden;
@@ -5629,7 +5629,7 @@
     padding:0 18px; font-size:15px; font-weight:600; cursor:pointer; }
   #zptbAiSend:disabled{ opacity:.5; }
 </style>
-<button id="zptbAiBtn" type="button" aria-label="AI助手 AI Assistant">AI</button>
+<button id="zptbAiBtn" type="button" aria-label="AI助手 AI Assistant"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2z" fill="#fff"/><path d="M19 14l.9 2.6L22.5 17.5l-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14z" fill="#f5b921"/><circle cx="5.5" cy="17.5" r="1.6" fill="#7fc4f0"/></svg></button>
 <div id="zptbAiPanel" role="dialog" aria-label="AI助手 AI Assistant">
   <div id="zptbAiHead">
     <div><div class="t">AI助手 AI Assistant</div>
@@ -5692,7 +5692,7 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         var ok = !!(j && canChat(j.user));
-        btn.style.display = ok ? 'block' : 'none';
+        btn.style.display = ok ? 'flex' : 'none';
         if (!ok) panel.style.display = 'none';
       })
       .catch(function () { /* keep hidden on network error */ });
@@ -5762,7 +5762,7 @@
   });
   document.getElementById('zptbAiClose').addEventListener('click', function () {
     panel.style.display = 'none';
-    btn.style.display = 'block';
+    btn.style.display = 'flex';
   });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
