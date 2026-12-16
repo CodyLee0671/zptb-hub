@@ -1783,6 +1783,9 @@
           ['access', '登录学习网站 Learn Login'],
           ['manage', '课程设置 Course Settings']
         ]},
+        { key: 'ai', zh: 'AI助手', en: 'AI Assistant', perms: [
+          ['chat', 'AI助手 AI Assistant']
+        ]},
         { key: 'admin', zh: '管理', en: 'Admin', perms: [
           ['users', '管账号 Users'], ['permissions', '管权限 Permissions'],
           ['approveDelete', '批删除 Approve Delete'], ['clear', '一键清空 Clear']
@@ -1824,6 +1827,7 @@
         fsa_deduction_cancel: 'FSA 取消扣分（退分）FSA Deduction Cancelled',
         fsa_deduction_uphold: 'FSA 维持扣分 FSA Deduction Upheld',
         fsa_employees_upsert: 'FSA 员工名单更新 FSA Employees Updated',
+        ai_chat: 'AI助手提问 AI Chat',
         fsa_employee_delete: 'FSA 删除员工 FSA Employee Deleted',
         fsa_config_update: 'FSA 标准更新 FSA Standards Updated',
         backup_download: '下载备份 Backup Downloaded',
@@ -3113,7 +3117,7 @@
           /* 文员A 是总负责：多给大货订单的审批状态权限，能批文员B 的改状态申请；
              文员B 和未分级的文员不给审批，改状态要向上提交等批准。
              Clerk A (lead) also gets bulk approve; Clerk B / ungraded clerks do not. */
-          if (duty === '文员A') { set('bulk', ['view', 'create', 'edit', 'approve', 'export', 'payment_view', 'payment_add']); set('fsa', ['view', 'manage', 'employees', 'standards']); }
+          if (duty === '文员A') { set('bulk', ['view', 'create', 'edit', 'approve', 'export', 'payment_view', 'payment_add']); set('fsa', ['view', 'manage', 'employees', 'standards']); set('ai', ['chat']); }
           else set('bulk', ['view', 'create', 'edit', 'export']);
         } else if (duty === '采购') {
           set('procurement', ['view', 'create', 'edit', 'export']);
@@ -3125,6 +3129,7 @@
           set('procurement', ['view']);
           set('bulk', ['view', 'approve', 'export', 'payment_view', 'payment_add']);
           set('fsa', ['view', 'deduct', 'manage', 'employees', 'standards']);
+          set('ai', ['chat']);
         } else if (duty === '稽核') {
           set('fsa', ['view', 'deduct']);
         } else if (duty === '程序员') {
@@ -5577,5 +5582,188 @@
         });
       })();
     </script>
-  </body>
+  <!-- ZPTB AI assistant floating widget (v20): how-to help + read-only
+     data questions. Self-contained; shows only when logged in with
+     ai.chat permission. Conversation kept in memory only. -->
+<style>
+  #zptbAiBtn{ position:fixed; right:16px; bottom:calc(88px + env(safe-area-inset-bottom, 0px));
+    z-index:90; width:56px; height:56px; border-radius:50%; border:none; cursor:pointer;
+    background:#10304f; color:#fff; font-size:17px; font-weight:700; letter-spacing:.5px;
+    box-shadow:0 6px 18px rgba(8,20,34,.35); display:none; }
+  #zptbAiBtn:active{ transform:scale(.96); }
+  #zptbAiPanel{ position:fixed; z-index:91; display:none; flex-direction:column;
+    background:#fff; color:#17293c; border-radius:18px; overflow:hidden;
+    box-shadow:0 12px 40px rgba(8,20,34,.35); border:1px solid #d8e2ec;
+    right:16px; bottom:calc(88px + env(safe-area-inset-bottom, 0px));
+    width:min(380px, calc(100vw - 24px)); height:min(560px, calc(100dvh - 120px)); }
+  @media (max-width:640px){
+    #zptbAiPanel{ right:8px; left:8px; width:auto; height:calc(100dvh - 104px); }
+  }
+  #zptbAiHead{ background:#10304f; color:#fff; padding:14px 16px; display:flex;
+    align-items:center; gap:10px; flex:0 0 auto; }
+  #zptbAiHead .t{ font-size:16px; font-weight:700; }
+  #zptbAiHead .s{ font-size:12px; opacity:.75; }
+  #zptbAiClose{ margin-left:auto; background:rgba(255,255,255,.14); color:#fff; border:none;
+    width:34px; height:34px; border-radius:50%; font-size:17px; cursor:pointer; flex:0 0 auto; }
+  #zptbAiMsgs{ flex:1 1 auto; overflow-y:auto; padding:14px; background:#f2f6fa;
+    display:flex; flex-direction:column; gap:10px; }
+  .zptb-ai-msg{ max-width:86%; padding:10px 13px; border-radius:14px; font-size:14.5px;
+    line-height:1.55; white-space:pre-wrap; word-break:break-word; }
+  .zptb-ai-user{ align-self:flex-end; background:#1280cf; color:#fff; border-bottom-right-radius:4px; }
+  .zptb-ai-bot{ align-self:flex-start; background:#fff; border:1px solid #dfe8f1; border-bottom-left-radius:4px; }
+  .zptb-ai-err{ align-self:flex-start; background:#fdf0ef; border:1px solid #f2c4c0; color:#8f2b23; }
+  #zptbAiChips{ flex:0 0 auto; display:flex; gap:8px; flex-wrap:wrap; padding:10px 12px 2px; background:#f2f6fa; }
+  .zptb-ai-chip{ border:1px solid #b9cfe2; background:#fff; color:#10304f; border-radius:999px;
+    padding:6px 12px; font-size:13px; cursor:pointer; }
+  #zptbAiForm{ flex:0 0 auto; display:flex; gap:8px; padding:12px; background:#fff;
+    border-top:1px solid #e3ebf3; padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px)); }
+  #zptbAiInput{ flex:1 1 auto; border:1px solid #c9d8e6; border-radius:12px; padding:11px 12px;
+    font-size:15px; outline:none; min-width:0; }
+  #zptbAiSend{ flex:0 0 auto; border:none; border-radius:12px; background:#10304f; color:#fff;
+    padding:0 18px; font-size:15px; font-weight:600; cursor:pointer; }
+  #zptbAiSend:disabled{ opacity:.5; }
+</style>
+<button id="zptbAiBtn" type="button" aria-label="AI助手 AI Assistant">AI</button>
+<div id="zptbAiPanel" role="dialog" aria-label="AI助手 AI Assistant">
+  <div id="zptbAiHead">
+    <div><div class="t">AI助手 AI Assistant</div>
+    <div class="s">问用法、查订单库存 · Ask how-to &amp; data</div></div>
+    <button id="zptbAiClose" type="button" aria-label="关闭 Close">✕</button>
+  </div>
+  <div id="zptbAiMsgs"></div>
+  <div id="zptbAiChips"></div>
+  <form id="zptbAiForm">
+    <input id="zptbAiInput" type="text" autocomplete="off"
+      placeholder="输入问题 Type your question…">
+    <button id="zptbAiSend" type="submit">发送 Send</button>
+  </form>
+</div>
+<script>
+(function () {
+  var SITE = 'hub';
+  var API = 'https://zptb-api.1316668677.workers.dev';
+  var btn = document.getElementById('zptbAiBtn');
+  var panel = document.getElementById('zptbAiPanel');
+  var msgsEl = document.getElementById('zptbAiMsgs');
+  var chipsEl = document.getElementById('zptbAiChips');
+  var form = document.getElementById('zptbAiForm');
+  var input = document.getElementById('zptbAiInput');
+  var sendBtn = document.getElementById('zptbAiSend');
+  if (!btn || !panel) return;
+  var history = []; /* memory only, never localStorage */
+  var busy = false;
+  var greeted = false;
+
+  function token() {
+    try {
+      var keys = ['zptb_hub_token', 'zptb_token'];
+      for (var i = 0; i < keys.length; i++) {
+        var v = window.localStorage.getItem(keys[i]);
+        if (v) return v;
+      }
+      var sess = ['zptb_bulk_session', 'zptb_fsa_session'];
+      for (var j = 0; j < sess.length; j++) {
+        var s = JSON.parse(window.localStorage.getItem(sess[j]) || 'null');
+        if (s && s.token) return s.token;
+      }
+    } catch (e) { /* private mode etc. */ }
+    return null;
+  }
+  function canChat(user) {
+    if (!user) return false;
+    if (user.role === 'admin') return true;
+    var ai = user.permissions && user.permissions.ai;
+    if (ai && typeof ai.chat === 'boolean') return ai.chat;
+    return user.duty === '老板' || user.duty === '文员A';
+  }
+  var lastToken = '__none__';
+  function refreshVisibility() {
+    var t = token();
+    if (t === lastToken) return;
+    lastToken = t;
+    if (!t) { btn.style.display = 'none'; panel.style.display = 'none'; return; }
+    fetch(API + '/api/auth/me', { headers: { 'Authorization': 'Bearer ' + t } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var ok = !!(j && canChat(j.user));
+        btn.style.display = ok ? 'block' : 'none';
+        if (!ok) panel.style.display = 'none';
+      })
+      .catch(function () { /* keep hidden on network error */ });
+  }
+  refreshVisibility();
+  window.setInterval(refreshVisibility, 3000);
+
+  function addMsg(text, cls) {
+    var d = document.createElement('div');
+    d.className = 'zptb-ai-msg ' + cls;
+    d.textContent = text;
+    msgsEl.appendChild(d);
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+    return d;
+  }
+  var CHIPS = ['怎么录付款？', '哪些订单快到期了？', 'How do I record a payment?', 'Which orders are due soon?'];
+  CHIPS.forEach(function (c) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'zptb-ai-chip'; b.textContent = c;
+    b.addEventListener('click', function () { ask(c); });
+    chipsEl.appendChild(b);
+  });
+
+  function ask(text) {
+    text = String(text || '').trim();
+    if (!text || busy) return;
+    busy = true; sendBtn.disabled = true;
+    addMsg(text, 'zptb-ai-user');
+    history.push({ role: 'user', content: text });
+    var loading = addMsg('正在想… Thinking…', 'zptb-ai-bot');
+    var send = history.slice(-20);
+    while (send.length && send[0].role !== 'user') send.shift();
+    fetch(API + '/api/ai/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
+      body: JSON.stringify({ site: SITE, messages: send })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        return { ok: r.ok, j: j };
+      });
+    }).then(function (res) {
+      loading.remove();
+      if (res.ok && res.j.reply) {
+        addMsg(res.j.reply, 'zptb-ai-bot');
+        history.push({ role: 'assistant', content: res.j.reply });
+      } else {
+        history.pop();
+        addMsg((res.j && (res.j.detail || res.j.error)) ||
+          '出错了，请稍后再试。Something went wrong, please try again.', 'zptb-ai-err');
+      }
+    }).catch(function () {
+      loading.remove(); history.pop();
+      addMsg('网络不好，请稍后再试。Network error, please try again.', 'zptb-ai-err');
+    }).then(function () {
+      busy = false; sendBtn.disabled = false; input.focus();
+    });
+  }
+
+  btn.addEventListener('click', function () {
+    panel.style.display = 'flex';
+    btn.style.display = 'none';
+    if (!greeted) {
+      greeted = true;
+      addMsg('你好，我是 AI 助手。可以问我网站怎么用，也可以查订单、库存、扣分排名。\nHi, I can explain how to use the sites and look up orders, stock and FSA ranking.', 'zptb-ai-bot');
+    }
+    input.focus();
+  });
+  document.getElementById('zptbAiClose').addEventListener('click', function () {
+    panel.style.display = 'none';
+    btn.style.display = 'block';
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = input.value; input.value = '';
+    ask(v);
+  });
+})();
+</script>
+</body>
 </html>
