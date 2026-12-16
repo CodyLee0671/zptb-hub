@@ -5597,7 +5597,13 @@
     right:16px; bottom:calc(88px + env(safe-area-inset-bottom, 0px));
     width:min(380px, calc(100vw - 24px)); height:min(560px, calc(100dvh - 120px)); }
   @media (max-width:640px){
-    #zptbAiPanel{ right:8px; left:8px; width:auto; height:calc(100dvh - 104px); }
+    #zptbAiPanel{ right:8px; left:8px; width:auto;
+      bottom:calc(12px + env(safe-area-inset-bottom, 0px));
+      height:calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+    #zptbAiHead{ padding-top:calc(14px + env(safe-area-inset-top, 0px)); }
+  }
+  @media (display-mode:standalone) and (max-width:640px){
+    #zptbAiPanel{ height:calc(100dvh - 24px - max(env(safe-area-inset-top, 0px), 50px) - env(safe-area-inset-bottom, 0px)); }
   }
   #zptbAiHead{ background:#10304f; color:#fff; padding:14px 16px; display:flex;
     align-items:center; gap:10px; flex:0 0 auto; }
