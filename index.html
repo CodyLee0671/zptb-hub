@@ -5946,5 +5946,159 @@
   });
 })();
 </script>
+<script>
+/* ZPTB Web Push opt-in (v23): after login, offer phone push
+   notifications for approvals / low stock / deadlines. The browser
+   permission prompt only appears when the user taps Enable.
+   One subscription belongs to the account, so enabling here also
+   covers the other ZPTB sites. iOS only supports push from the
+   home-screen app, so iPhone Safari gets add-to-home steps. */
+(function () {
+  var API = 'https://zptb-api.1316668677.workers.dev';
+  var TOKEN_KEY = 'zptb_hub_token';
+  var DISMISS_KEY = 'zptb_push_dismissed_at';
+  function token() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+  function isIos() { return /iPhone|iPad|iPod/.test(navigator.userAgent || ''); }
+  function isStandalone() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+  function dismissedRecently() {
+    try {
+      var t = Number(localStorage.getItem(DISMISS_KEY) || 0);
+      return t && Date.now() - t < 7 * 24 * 60 * 60 * 1000;
+    } catch (e) { return false; }
+  }
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = { 'Authorization': 'Bearer ' + token(), 'Content-Type': 'application/json' };
+    return fetch(API + path, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error((j && j.error) || ('HTTP ' + r.status));
+        return j;
+      });
+    });
+  }
+  function urlB64ToBytes(s) {
+    var pad = '='.repeat((4 - (s.length % 4)) % 4);
+    var b64 = (s + pad).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = atob(b64);
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  var banner = null;
+  function showBanner(html) {
+    hideBanner();
+    banner = document.createElement('div');
+    banner.setAttribute('role', 'dialog');
+    banner.style.cssText = 'position:fixed;left:12px;right:12px;bottom:76px;z-index:9998;max-width:540px;margin:0 auto;background:#10304f;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 10px 32px rgba(0,0,0,.35);font-size:14px;line-height:1.65;';
+    banner.innerHTML = html;
+    document.body.appendChild(banner);
+    return banner;
+  }
+  function hideBanner() { if (banner) { banner.remove(); banner = null; } }
+  function dismiss() {
+    try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
+    hideBanner();
+  }
+  var btnStyle = 'border:0;border-radius:9px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;';
+  function offerBanner(reg) {
+    if (dismissedRecently()) return;
+    var b = showBanner(
+      '<div style="font-weight:700;font-size:15px;">开启手机通知 Turn on phone notifications</div>' +
+      '<div style="opacity:.92;margin:4px 0 10px;">审批、低库存、交货和学习提醒会直接弹到手机上，不用打开网站看铃铛。Approvals, low stock, delivery and learning alerts will pop up on your phone.</div>' +
+      '<button type="button" id="zptb-push-enable" style="' + btnStyle + 'background:#f5b921;color:#10304f;">开启通知 Enable</button> ' +
+      '<button type="button" id="zptb-push-later" style="' + btnStyle + 'background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);">稍后再说 Later</button>' +
+      '<div id="zptb-push-msg" style="margin-top:8px;"></div>');
+    b.querySelector('#zptb-push-later').addEventListener('click', dismiss);
+    b.querySelector('#zptb-push-enable').addEventListener('click', function () {
+      enable(reg, b);
+    });
+  }
+  function iosStepsBanner() {
+    if (dismissedRecently()) return;
+    var b = showBanner(
+      '<div style="font-weight:700;font-size:15px;">开启手机通知 Turn on phone notifications</div>' +
+      '<div style="opacity:.92;margin:4px 0 10px;">iPhone 要先把这个网站添加到主屏幕，才能收到通知：点 Safari 下面的分享按钮 → 添加到主屏幕 → 从主屏幕图标打开 → 再点开启通知。<br />On iPhone, first add this site to your Home Screen: tap Share in Safari → Add to Home Screen → open it from the Home Screen icon → then tap Enable.</div>' +
+      '<button type="button" id="zptb-push-later" style="' + btnStyle + 'background:#f5b921;color:#10304f;">知道了 Got it</button>');
+    b.querySelector('#zptb-push-later').addEventListener('click', dismiss);
+  }
+  function deniedBanner() {
+    if (dismissedRecently()) return;
+    var b = showBanner(
+      '<div style="font-weight:700;font-size:15px;">通知已被浏览器关闭 Notifications are blocked</div>' +
+      '<div style="opacity:.92;margin:4px 0 10px;">想收到审批和低库存提醒，请在浏览器/手机设置里允许这个网站发通知，然后刷新页面。To receive alerts, allow notifications for this site in your browser or phone settings, then refresh.</div>' +
+      '<button type="button" id="zptb-push-later" style="' + btnStyle + 'background:#f5b921;color:#10304f;">知道了 Got it</button>');
+    b.querySelector('#zptb-push-later').addEventListener('click', dismiss);
+  }
+  function syncSubscription(sub) {
+    return api('/api/push/subscribe', {
+      method: 'POST', body: JSON.stringify({ subscription: sub.toJSON() }),
+    });
+  }
+  function enable(reg, b) {
+    var msg = b.querySelector('#zptb-push-msg');
+    var btn = b.querySelector('#zptb-push-enable');
+    btn.disabled = true;
+    msg.textContent = '正在开启… Turning on…';
+    Notification.requestPermission().then(function (perm) {
+      if (perm !== 'granted') throw new Error('permission-' + perm);
+      return api('/api/push/vapid-public-key');
+    }).then(function (j) {
+      return reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlB64ToBytes(j.public_key),
+      });
+    }).then(function (sub) {
+      return syncSubscription(sub);
+    }).then(function () {
+      return api('/api/push/test', { method: 'POST', body: '{}' }).catch(function () { return null; });
+    }).then(function () {
+      try { localStorage.removeItem(DISMISS_KEY); } catch (e) {}
+      b.innerHTML = '<div style="font-weight:700;font-size:15px;">通知已开启 Notifications on</div>' +
+        '<div style="opacity:.92;margin:4px 0 10px;">已发一条测试通知，请看手机有没有收到。A test notification was sent — please check your phone.</div>' +
+        '<button type="button" id="zptb-push-ok" style="' + btnStyle + 'background:#f5b921;color:#10304f;">好 OK</button>';
+      b.querySelector('#zptb-push-ok').addEventListener('click', hideBanner);
+      setTimeout(hideBanner, 12000);
+    }).catch(function (err) {
+      btn.disabled = false;
+      if (String(err && err.message).indexOf('permission-') === 0) {
+        hideBanner(); deniedBanner();
+      } else {
+        msg.textContent = '开启失败，请检查网络后重试。Failed — check your connection and try again.';
+      }
+    });
+  }
+  function init() {
+    if (!token()) return false;
+    if (!('serviceWorker' in navigator)) return true;
+    if (!('PushManager' in window) || !('Notification' in window)) {
+      if (isIos() && !isStandalone()) iosStepsBanner();
+      return true;
+    }
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (sub) {
+        if (sub && Notification.permission === 'granted') {
+          // Already on: silently re-sync so the subscription follows
+          // whichever account is logged in on this device.
+          syncSubscription(sub).catch(function () {});
+          return;
+        }
+        if (Notification.permission === 'denied') { deniedBanner(); return; }
+        offerBanner(reg);
+      });
+    }).catch(function () {});
+    return true;
+  }
+  // The login view switches without a reload, so wait for a token.
+  if (!init()) {
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      if (init() || tries > 150) clearInterval(timer);
+    }, 2000);
+  }
+})();
+</script>
 </body>
 </html>
