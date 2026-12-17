@@ -1041,15 +1041,23 @@
       /* ---------- Safe area (notch / Dynamic Island) + unified login ----------
          Identical block in Workbench and Learning: the two login pages
          differ only in the name above the card. */
-      .topbar { padding-top: env(safe-area-inset-top, 0px); }
+      /* Normal browser: no safe-area top padding (the browser chrome
+         already sits below the notch; env() there only adds a big blank).
+         Only the installed PWA (standalone) needs it. */
+      .topbar { padding-top: 10px; padding-inline: max(14px, calc((100% - 1060px) / 2 + 20px)); }
+      @media (max-width: 680px) { .topbar { padding-inline: 10px; } }
       body { padding-bottom: env(safe-area-inset-bottom, 0px); }
-      @media (display-mode: standalone) {
-        .topbar { padding-top: max(env(safe-area-inset-top, 0px), 50px) !important; }
-      }
       #view-login:not(.hidden) {
         display: flex; flex-direction: column; justify-content: center;
-        min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 216px);
-        padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+        min-height: calc(100dvh - 216px);
+        padding-top: 12px;
+      }
+      @media (display-mode: standalone) {
+        .topbar { padding-top: max(env(safe-area-inset-top, 0px), 50px) !important; }
+        #view-login:not(.hidden) {
+          min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 216px);
+          padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+        }
       }
       #view-login .login-wrap { width: 100%; max-width: 560px; margin: 0 auto; }
       #view-login .login-brand { text-align: center; padding: 0 0 26px; }
@@ -5774,11 +5782,12 @@
   @media (max-width:640px){
     #zptbAiPanel{ right:8px; left:8px; width:auto;
       bottom:calc(12px + env(safe-area-inset-bottom, 0px));
-      height:calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
-    #zptbAiHead{ padding-top:calc(14px + env(safe-area-inset-top, 0px)); }
+      height:calc(100dvh - 24px - env(safe-area-inset-bottom, 0px)); }
+    
   }
   @media (display-mode:standalone) and (max-width:640px){
     #zptbAiPanel{ height:calc(100dvh - 24px - max(env(safe-area-inset-top, 0px), 50px) - env(safe-area-inset-bottom, 0px)); }
+    #zptbAiHead{ padding-top:calc(14px + max(env(safe-area-inset-top, 0px), 50px)); }
   }
   #zptbAiHead{ background:#10304f; color:#fff; padding:14px 16px; display:flex;
     align-items:center; gap:10px; flex:0 0 auto; }
