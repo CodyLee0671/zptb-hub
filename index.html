@@ -1316,6 +1316,17 @@
 
         <div id="admin-main">
           <div class="menu-group">
+            <h3 class="menu-group-title">个人设置<span class="en">My Settings</span></h3>
+            <div class="admin-menu">
+              <button type="button" class="btn accounts-entry-btn" id="open-notif-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6" /><path d="M10 19a2.2 2.2 0 0 0 4 0" /></svg></span>
+                <span class="entry-text"><span class="entry-name">通知设置<span class="en">Notification Settings</span></span><span class="entry-desc">开关这台手机的推送，按类型选收哪种 Turn phone push on/off and pick types</span></span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-group">
             <h3 class="menu-group-title">账号与权限<span class="en">Accounts &amp; Permissions</span></h3>
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="open-accounts-btn">
@@ -1628,6 +1639,28 @@
             <div class="btn-row">
               <button type="button" class="btn" id="backup-btn">下载备份 Download Backup</button>
             </div>
+          </div>
+        </div>
+
+        <!-- Notification settings sub-page (v24, own account only) -->
+        <div id="admin-notif" class="hidden">
+          <div class="accounts-topbar">
+            <button type="button" class="btn ghost back-to-admin">← 返回设置 Back to Settings</button>
+            <span class="who">通知设置<span class="en">Notification Settings</span></span>
+          </div>
+          <div class="panel">
+            <h2>通知设置<span class="en">Notification Settings</span></h2>
+            <p class="desc">这里只改你自己账号的通知。关掉某一类，只是手机不再弹出，工作台铃铛里还是能看到。<br />This only changes your own account. Turning a type off stops the phone pop-up; it still appears under the bell.</p>
+            <div id="notif-msg" class="msg hidden" role="alert"></div>
+            <h3>这台设备<span class="en">This Device</span></h3>
+            <p class="desc" id="notif-device-status">正在检查… Checking…</p>
+            <div class="btn-row">
+              <button type="button" class="btn" id="notif-device-enable">开启本机推送 Enable on This Device</button>
+              <button type="button" class="btn ghost" id="notif-device-disable">关闭本机推送 Disable on This Device</button>
+              <button type="button" class="btn ghost" id="notif-device-test">发测试通知 Send Test</button>
+            </div>
+            <h3 style="margin-top:18px;">按类型推送<span class="en">Push by Type</span></h3>
+            <div id="notif-prefs"><p class="empty">正在加载… Loading…</p></div>
           </div>
         </div>
 
@@ -2227,11 +2260,11 @@
         var isAdmin = me.role === 'admin';
         function has(site) { return isAdmin || !!(perms[site] && perms[site].view); }
         var w = has('warehouse'), s = has('suit'), p = has('procurement'), b = has('bulk'), f = has('fsa');
-        var canSettings = isAdmin || hasAnyApprove() || hasLearnManage() || hasFsaSettings();
+        var canSettings = true; /* everyone has notification settings */
         /* 只开学习网站的账号：五站卡片和设置都不显示，只给学习站入口和退出，
            不报错、不绕圈。Learning-only accounts see just the learning-site
            entry and log out — no error, no redirect loop. */
-        var learnOnly = !isAdmin && !w && !s && !p && !b && !f && !canSettings && hasLearnAccess();
+        var learnOnly = !isAdmin && !w && !s && !p && !b && !f && !hasAnyApprove() && !hasLearnManage() && !hasFsaSettings() && hasLearnAccess();
         $('card-warehouse').classList.toggle('hidden', !w);
         $('card-suit').classList.toggle('hidden', !s);
         $('card-procurement').classList.toggle('hidden', !p);
@@ -3155,6 +3188,10 @@
       $('open-loginlog-btn').addEventListener('click', function () { openLoginLogPage(); });
       $('open-backup-btn').addEventListener('click', function () { openAdminSub('admin-backup'); });
       $('open-lowstock-btn').addEventListener('click', function () { openLowStock(); });
+      $('open-notif-btn').addEventListener('click', function () { openNotifSettings(); });
+      $('notif-device-enable').addEventListener('click', function () { if (window.zptbPush) window.zptbPush.enable().then(refreshNotifDevice).catch(function () { showMsg('notif-msg', '开启失败，请检查浏览器通知权限 Failed — check notification permission', false); refreshNotifDevice(); }); });
+      $('notif-device-disable').addEventListener('click', function () { if (window.zptbPush) window.zptbPush.disable().then(function () { showMsg('notif-msg', '本机推送已关闭 Push off on this device', true); refreshNotifDevice(); }); });
+      $('notif-device-test').addEventListener('click', function () { apiFetch('/api/push/test', { method: 'POST', body: '{}' }).then(function () { showMsg('notif-msg', '测试通知已发，请看手机 Test sent', true); }); });
       $('open-bulkconfig-btn').addEventListener('click', function () { openBulkConfig(); });
       $('open-fsa-btn').addEventListener('click', function () { openFsaSettings(); });
       var backBtns = document.querySelectorAll('.back-to-admin');
@@ -3344,7 +3381,7 @@
       }
 
       /* ---------- Users admin ---------- */
-      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-learn', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-loginlog', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig', 'admin-fsa', 'admin-bulk-edit', 'admin-bulk-delete', 'admin-payment-delete'];
+      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-learn', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-loginlog', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig', 'admin-fsa', 'admin-bulk-edit', 'admin-bulk-delete', 'admin-payment-delete', 'admin-notif'];
       function showAdminMain() {
         var main = $('admin-main');
         if (main) main.classList.remove('hidden');
@@ -3373,6 +3410,56 @@
       function openLowStock() { openAdminSub('admin-lowstock'); loadLowStock(); }
       function openBulkConfig() { openAdminSub('admin-bulkconfig'); loadBulkConfig(); }
       function openFsaSettings() { openAdminSub('admin-fsa'); loadFsaSettings(); }
+      function openNotifSettings() { openAdminSub('admin-notif'); loadNotifSettings(); }
+
+      var NOTIF_CATS = [
+        ['approval', '审批提醒', 'Approvals', '有人提交审批、审批通过/被驳回 Approval requests and decisions'],
+        ['low_stock', '低库存提醒', 'Low Stock', '货物库存太低时 Stock running low'],
+        ['procurement', '采购单提醒', 'Purchase Orders', '有新的采购单 New purchase orders'],
+        ['learn', '学习提醒', 'Learning', '课程快到截止日期 Course deadlines'],
+        ['other', '其他提醒', 'Other', '其他系统通知 Other system notices']
+      ];
+      function loadNotifSettings() {
+        var box = $('notif-prefs');
+        apiFetch('/api/push/preferences').then(function (data) {
+          var prefs = (data && data.preferences) || {};
+          box.innerHTML = '';
+          NOTIF_CATS.forEach(function (c) {
+            var row = document.createElement('label');
+            row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line-soft);cursor:pointer;';
+            var cb = document.createElement('input');
+            cb.type = 'checkbox'; cb.checked = prefs[c[0]] !== false;
+            cb.style.cssText = 'width:22px;height:22px;flex:none;';
+            var txt = document.createElement('span');
+            txt.innerHTML = '<strong>' + c[1] + ' ' + c[2] + '</strong><br /><span style="color:var(--ink2);font-size:13px;">' + c[3] + '</span>';
+            cb.addEventListener('change', function () {
+              var body = { preferences: {} }; body.preferences[c[0]] = cb.checked;
+              apiFetch('/api/push/preferences', { method: 'POST', body: JSON.stringify(body) }).then(function () {
+                showMsg('notif-msg', '已保存 Saved', true);
+              }).catch(function () { cb.checked = !cb.checked; showMsg('notif-msg', '保存失败，请重试 Save failed, try again', false); });
+            });
+            row.appendChild(cb); row.appendChild(txt); box.appendChild(row);
+          });
+        }).catch(function () { box.innerHTML = '<p class="empty">加载失败，请重试 Failed to load</p>'; });
+        refreshNotifDevice();
+      }
+      function refreshNotifDevice() {
+        var el = $('notif-device-status'); if (!el) return;
+        if (!window.zptbPush) { el.textContent = '正在检查… Checking…'; setTimeout(refreshNotifDevice, 800); return; }
+        window.zptbPush.status().then(function (s) {
+          var map = {
+            on: '本机推送已开启 Push is ON on this device',
+            off: '本机推送未开启 Push is OFF on this device',
+            denied: '浏览器已禁止通知，请在浏览器/手机设置里允许这个网站发通知 Notifications are blocked in browser settings',
+            ios: 'iPhone 要先添加到主屏幕：Safari 分享 → 添加到主屏幕 → 从图标打开，再回来开启 Add to Home Screen first, then open from the icon',
+            unsupported: '这个浏览器不支持推送，请用 Safari/Chrome 打开 This browser does not support push'
+          };
+          el.textContent = map[s] || s;
+          $('notif-device-enable').classList.toggle('hidden', s === 'on' || s === 'unsupported' || s === 'ios');
+          $('notif-device-disable').classList.toggle('hidden', s !== 'on');
+          $('notif-device-test').classList.toggle('hidden', s !== 'on');
+        });
+      }
       function openAdmin() {
         showAdminMain();
         showView('admin');
@@ -6083,6 +6170,42 @@
       }
     });
   }
+
+  window.zptbPush = {
+    status: function () {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+        return Promise.resolve(isIos() && !isStandalone() ? 'ios' : 'unsupported');
+      }
+      if (Notification.permission === 'denied') return Promise.resolve('denied');
+      return navigator.serviceWorker.register('sw.js').then(function (reg) {
+        return reg.pushManager.getSubscription();
+      }).then(function (sub) {
+        return sub && Notification.permission === 'granted' ? 'on' : 'off';
+      }).catch(function () { return 'unsupported'; });
+    },
+    enable: function () {
+      return navigator.serviceWorker.register('sw.js').then(function (reg) {
+        return Notification.requestPermission().then(function (perm) {
+          if (perm !== 'granted') throw new Error('permission-' + perm);
+          return api('/api/push/vapid-public-key').then(function (j) {
+            return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToBytes(j.public_key) });
+          });
+        });
+      }).then(function (sub) { return syncSubscription(sub); })
+        .then(function () { try { localStorage.removeItem(DISMISS_KEY); } catch (e) {} hideBanner(); });
+    },
+    disable: function () {
+      return navigator.serviceWorker.register('sw.js').then(function (reg) {
+        return reg.pushManager.getSubscription();
+      }).then(function (sub) {
+        if (!sub) return;
+        var endpoint = sub.endpoint;
+        return sub.unsubscribe().then(function () {
+          return api('/api/push/unsubscribe', { method: 'POST', body: JSON.stringify({ endpoint: endpoint }) }).catch(function () {});
+        });
+      }).then(function () { dismiss(); });
+    }
+  };
   function init() {
     if (!token()) return false;
     if (!('serviceWorker' in navigator)) return true;
