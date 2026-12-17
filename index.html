@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
-    <script>/* header-safearea-v5: only true installed PWA gets notch padding; in-app browsers reporting standalone must not */
+    <script>/* header-safearea-v6: only true installed PWA gets notch padding; in-app browsers reporting standalone must not */
     (function(){try{var ios=window.navigator.standalone===true;var mm=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches;var touch=('ontouchstart' in window)||navigator.maxTouchPoints>0;var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');var isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent||'');if(ios||(!isIOS&&mm&&touch&&mobile)){document.documentElement.classList.add('pwa-standalone');}}catch(e){}})();
     </script>
     
@@ -1058,7 +1058,7 @@
         min-height: calc(100dvh - 216px);
         padding-top: 12px;
       }
-      /* header-safearea-v5 */
+      /* header-safearea-v6 */
       html.pwa-standalone .topbar { padding-top:10px !important; }
       html.pwa-standalone #view-login:not(.hidden) {
           min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 216px);
