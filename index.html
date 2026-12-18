@@ -268,6 +268,7 @@
       .op-title { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.4; }
       .op-title .en { font-size: 13.5px; font-weight: 600; color: var(--ink2); margin-left: 8px; }
       .op-head .spacer { flex: 1; }
+      .op-bigscreen-note { margin: -4px 0 12px; font-size: 13px; line-height: 1.6; color: var(--ink2); }
       .op-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -1202,6 +1203,7 @@
             <button type="button" class="btn ghost small" id="op-refresh">刷新 Refresh</button>
             <button type="button" class="btn ghost small" id="op-bigscreen">订单全屏播放 Full Screen</button>
           </div>
+          <p class="op-bigscreen-note">办公室电视全屏显示，大货和西装订单自动轮流播放。红色＝已逾期或快到期，黄色＝7天内交货。<br />Full-screen order display for the office TV. Bulk and suit orders rotate automatically. Red = overdue or due soon, yellow = due within 7 days.</p>
           <div id="op-error" class="op-error hidden" role="alert">
             <span>订单进度加载失败，请检查网络后重试。<br />Couldn’t load order progress — check your connection and retry.</span>
             <button type="button" class="btn ghost small" id="op-retry">重试 Retry</button>
