@@ -1887,7 +1887,7 @@
       var PERM_GROUPS = [
         { key: 'warehouse', zh: '仓储', en: 'Warehouse', perms: [
           ['view', '查看 View'], ['add', '录入 Add'], ['edit', '修改 Edit'],
-          ['check', '查货 Check'], ['inbound', '入库 Inbound'], ['outbound', '出库 Outbound'], ['export', '导出 Export'], ['manage', '管理设置 Manage']
+          ['check', '查货 Check'], ['inbound', '入库 Inbound'], ['outbound', '出库 Outbound'], ['export', '导出 Export'], ['manage', '管理设置 Manage'], ['pda', '巴枪专用 PDA Scanner Only']
         ]},
         { key: 'suit', zh: '西装定制', en: 'Suit', perms: [
           ['view', '查看 View'], ['create', '新建 Create'], ['edit', '修改 Edit'], ['export', '导出 Export']
@@ -2173,6 +2173,7 @@
         var perms = me.permissions || {};
         /* 学习网站的权限叫 access，不叫 view。Learning uses access, not view. */
         if (site === 'learn') return !!(perms.learn && (perms.learn.access || perms.learn.view));
+        if (site === 'warehouse') return !!(perms.warehouse && (perms.warehouse.view || perms.warehouse.pda));
         return !!(perms[site] && perms[site].view);
       }
       function hasLearnAccess() {
@@ -2316,7 +2317,7 @@
         if (!me) return;
         var perms = me.permissions || {};
         var isAdmin = me.role === 'admin';
-        function has(site) { return isAdmin || !!(perms[site] && perms[site].view); }
+        function has(site) { return isAdmin || !!(perms[site] && (perms[site].view || (site === 'warehouse' && perms[site].pda))); }
         var w = has('warehouse'), s = has('suit'), p = has('procurement'), b = has('bulk'), f = has('fsa');
         var canSettings = true; /* everyone has notification settings */
         /* 只开学习网站的账号：五站卡片和设置都不显示，只给学习站入口和退出，
@@ -3903,7 +3904,10 @@
         color: '颜色 Colour',
         size: '码数 / 规格 Size / Spec',
         composition: '成分 Composition',
-        remark: '备注 Remark'
+        remark: '备注 Remark',
+        pda_count_qty: '扫码查货数量 PDA Counted Qty',
+        pda_unit: '单位 Unit',
+        pda_person: '查货人 Counted By'
       };
       function editValText(v) {
         if (v === null || v === undefined || v === '') return '—';
