@@ -328,6 +328,50 @@
       .op-row.urgent-red .days { color: var(--red); }
       .op-row.urgent-yellow .days { color: var(--warn-ink); }
       .op-footnote { font-size: 12.5px; color: var(--ink2); line-height: 1.7; margin: 12px 2px 0; }
+
+      /* ---------- Big-screen rotation (office / factory TV) ----------
+         Full-screen navy overlay, huge type readable across a room.
+         Office screen: bulk orders <-> suit orders. Factory screen:
+         FSA deduction notices <-> score ranking. 15s per page, and the
+         last page of each side holds 5s extra before switching sides. */
+      #bigscreen { position: fixed; inset: 0; z-index: 400; background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%); color: #fff; display: none; }
+      #bigscreen.on { display: block; }
+      #bs-close { position: absolute; top: 2vh; right: 2vw; z-index: 3; background: rgba(255,255,255,.14); color: #fff;
+        border: 1px solid rgba(255,255,255,.45); border-radius: 999px; padding: 1vh 2vw; font-size: 2vh; cursor: pointer; }
+      #bs-body { width: 100%; height: 100%; padding: 4vh 4vw 7vh; display: flex; flex-direction: column; }
+      .bs-head { display: flex; align-items: baseline; gap: 2vw; flex-wrap: wrap; margin-bottom: 2.5vh; }
+      .bs-title { font-size: 6vh; font-weight: 800; line-height: 1.15; }
+      .bs-title .en { color: var(--yellow); font-size: 3.4vh; letter-spacing: .08em; margin-left: 1.2vw; }
+      .bs-summary { font-size: 2.8vh; opacity: .9; font-weight: 700; }
+      .bs-summary .hot { color: #ff8a7a; }
+      .bs-rows { flex: 1; display: flex; flex-direction: column; gap: 1.4vh; min-height: 0; }
+      .bs-row { flex: 1; display: flex; align-items: center; gap: 2vw; background: rgba(255,255,255,.08);
+        border: 1px solid rgba(255,255,255,.18); border-left: 1vw solid rgba(255,255,255,.35);
+        border-radius: 1.6vh; padding: .6vh 2vw; min-height: 0; overflow: hidden; }
+      .bs-row.red { background: rgba(201,58,46,.32); border-color: rgba(255,122,107,.75); border-left-color: #ff5a47; }
+      .bs-row.yellow { background: rgba(245,185,33,.22); border-color: rgba(245,185,33,.7); border-left-color: var(--yellow); }
+      .bs-main { flex: 1; min-width: 0; }
+      .bs-no { font-size: 3.2vh; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .bs-customer { font-size: 2.7vh; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .bs-detail { font-size: 2.2vh; opacity: .88; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .bs-due { text-align: right; flex: none; }
+      .bs-date { font-size: 3.2vh; font-weight: 800; line-height: 1.2; }
+      .bs-days { font-size: 2.8vh; font-weight: 800; line-height: 1.25; }
+      .bs-row.red .bs-days { color: #ffb3a8; }
+      .bs-row.yellow .bs-days { color: #ffd968; }
+      .bs-tag { display: inline-block; font-size: 2.2vh; font-weight: 800; border-radius: 999px;
+        padding: .2vh 1.2vw; margin-left: 1vw; vertical-align: middle; }
+      .bs-tag.red { background: #d93a2a; color: #fff; }
+      .bs-tag.yellow { background: var(--yellow); color: #3a2c00; }
+      .bs-tag.status { background: rgba(255,255,255,.18); color: #fff; }
+      .bs-empty { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center;
+        font-size: 4.5vh; font-weight: 800; line-height: 1.6; }
+      .bs-foot { position: absolute; left: 4vw; right: 4vw; bottom: 2vh; display: flex; gap: 2vw;
+        font-size: 2.2vh; opacity: .75; }
+      .bs-foot .spacer { flex: 1; }
+      @media (orientation: portrait) {
+        .bs-title { font-size: 4.6vh; }
+      }
       /* Lists scroll inside their panel so lots of data never makes
          one huge block on the hub home. Headers stay fixed above. */
       .op-scroll { max-height: min(320px, 40vh); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
@@ -1152,6 +1196,7 @@
             <h2 class="op-title">订单进度<span class="en">Order Progress</span></h2>
             <span class="spacer"></span>
             <button type="button" class="btn ghost small" id="op-refresh">刷新 Refresh</button>
+            <button type="button" class="btn ghost small" id="op-bigscreen">订单全屏播放 Full Screen</button>
           </div>
           <div id="op-error" class="op-error hidden" role="alert">
             <span>订单进度加载失败，请检查网络后重试。<br />Couldn’t load order progress — check your connection and retry.</span>
@@ -1823,6 +1868,12 @@
       </div>
     </div>
 
+    <!-- Big-screen rotation overlay (office / factory TV) -->
+    <div id="bigscreen" role="dialog" aria-label="大屏轮播 Big Screen">
+      <button type="button" id="bs-close">关闭 Close ✕</button>
+      <div id="bs-body"></div>
+    </div>
+
     <script>
       var API = 'https://zptb-api.1316668677.workers.dev';
       var TOKEN_KEY = 'zptb_hub_token';
@@ -1998,6 +2049,7 @@
       function handleSessionExpired() {
         if (sessionExpiredShown) return;
         sessionExpiredShown = true;
+        if (typeof bsStop === 'function') bsStop();
         setToken('');
         me = null;
         notifCache = []; notifUnread = 0; notifError = false;
@@ -2716,6 +2768,185 @@
       $('rank-panel').addEventListener('click', openFsaFromRanking);
       $('rank-panel').addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openFsaFromRanking(); }
+      });
+
+      /* ---------- Big-screen rotation (office / factory TV) ----------
+         文员办公室屏：大货订单 <-> 西装订单轮流（FSA 工厂屏在 FSA
+         站内）。每页 15 秒，一面轮播完最后一页多停 5 秒再切换到下一
+         面；一轮播完重新拉数据。必须登录，权限和订单进度板块一致，
+         登录过期自动退出大屏回登录页。Office screen rotates bulk <->
+         suit orders (the FSA factory screen lives in the FSA site).
+         15s per page, last page of each side holds 5s extra, data
+         reloads every full cycle. */
+
+      /* BIGSCREEN-LOGIC-START (pure helpers, unit-tested by extraction) */
+      var BS_PAGE_MS = 15000;
+      var BS_HOLD_MS = 5000;
+      var BS_ORDERS_PER_PAGE = 6;
+      var BS_RANK_PER_PAGE = 12;
+      var BS_NOTICE_CAP = 30;
+      /* 标红：逾期或 3 天内交货；标黄：7 天内交货；没填日期不标。
+         Red: overdue or due within 3 days. Yellow: due within 7 days. */
+      function bsUrgency(days) {
+        if (days === null || days === undefined || !isFinite(days)) return 0;
+        if (days <= 3) return 2;
+        if (days <= 7) return 1;
+        return 0;
+      }
+      /* 红的置顶、其次黄的、再正常；同组按交货日期早的在前，
+         没填日期的放最后。Red first, then yellow, then normal; within
+         a group earliest delivery first, undated last. */
+      function bsSortOrders(orders) {
+        return (orders || []).slice().sort(function (a, b) {
+          var ua = bsUrgency(a.days), ub = bsUrgency(b.days);
+          if (ua !== ub) return ub - ua;
+          if (a.date && b.date) return a.date.getTime() - b.date.getTime();
+          if (a.date) return -1;
+          if (b.date) return 1;
+          return 0;
+        });
+      }
+      function bsPaginate(items, perPage) {
+        var list = items || [];
+        var pages = [];
+        for (var i = 0; i < list.length; i += perPage) pages.push(list.slice(i, i + perPage));
+        if (!pages.length) pages.push([]);
+        return pages;
+      }
+      /* sides: [{key, pages:[[...], ...]}] -> flat step list. Every page
+         shows BS_PAGE_MS; the last page of each side holds BS_HOLD_MS
+         extra before the switch to the next side. */
+      function bsBuildSequence(sides) {
+        var steps = [];
+        (sides || []).forEach(function (side) {
+          var pages = (side.pages && side.pages.length) ? side.pages : [[]];
+          pages.forEach(function (items, idx) {
+            var last = idx === pages.length - 1;
+            steps.push({
+              side: side.key, pageIndex: idx, pageCount: pages.length,
+              items: items, holdAfter: last,
+              dwellMs: BS_PAGE_MS + (last ? BS_HOLD_MS : 0)
+            });
+          });
+        });
+        return steps;
+      }
+      /* BIGSCREEN-LOGIC-END */
+
+      var bsState = { mode: '', running: false, timer: null, photoCache: {} };
+      function bsStop() {
+        if (typeof bsState === 'undefined' || !bsState) return;
+        bsState.running = false;
+        bsState.mode = '';
+        if (bsState.timer) { clearTimeout(bsState.timer); bsState.timer = null; }
+        var ov = $('bigscreen');
+        if (ov) ov.classList.remove('on');
+        if (document.fullscreenElement && document.exitFullscreen) {
+          try { document.exitFullscreen(); } catch (e) {}
+        }
+      }
+      function bsFoot(step, updatedAt) {
+        var t = updatedAt ? new Date(updatedAt) : null;
+        function pad(n) { return (n < 10 ? '0' : '') + n; }
+        var when = t ? pad(t.getHours()) + ':' + pad(t.getMinutes()) + ':' + pad(t.getSeconds()) : '';
+        return '<div class="bs-foot"><span>ZPTB</span><span class="spacer"></span>' +
+          '<span>' + (step.pageIndex + 1) + ' / ' + step.pageCount + '</span>' +
+          (when ? '<span>更新 Updated ' + when + '</span>' : '') + '</div>';
+      }
+      function bsDaysText(o) {
+        if (o.days === null || o.days === undefined) return { text: '未填交货日期 No delivery date', tag: '' };
+        if (o.days < 0) return { text: '已逾期 ' + (-o.days) + ' 天 Overdue ' + (-o.days) + 'd', tag: '<span class="bs-tag red">已逾期 Overdue</span>' };
+        if (o.days === 0) return { text: '今天交货 Due today', tag: '<span class="bs-tag red">快交货 Due soon</span>' };
+        if (o.days <= 3) return { text: '还剩 ' + o.days + ' 天 ' + o.days + 'd left', tag: '<span class="bs-tag red">快交货 Due soon</span>' };
+        if (o.days <= 7) return { text: '还剩 ' + o.days + ' 天 ' + o.days + 'd left', tag: '<span class="bs-tag yellow">7天内交货 Due in a week</span>' };
+        return { text: '还剩 ' + o.days + ' 天 ' + o.days + 'd left', tag: '' };
+      }
+      function bsRenderOrders(step, data) {
+        var isBulk = step.side === 'bulk';
+        var all = isBulk ? data.bulk : data.suit;
+        var red = all.filter(function (o) { return bsUrgency(o.days) === 2; }).length;
+        var yellow = all.filter(function (o) { return bsUrgency(o.days) === 1; }).length;
+        var h = '<div class="bs-head"><div class="bs-title">' +
+          (isBulk ? '大货订单<span class="en">BULK ORDERS</span>' : '西装定制订单<span class="en">SUIT ORDERS</span>') +
+          '</div><div class="bs-summary">未交货 ' + all.length + ' 单 · ' + all.length + ' open' +
+          (red ? ' · <span class="hot">' + red + ' 单快到期/逾期 ' + red + ' urgent</span>' : '') +
+          (yellow ? ' · ' + yellow + ' 单7天内 ' + yellow + ' due in a week' : '') +
+          '</div></div>';
+        if (!step.items.length) {
+          h += '<div class="bs-empty">暂无未交货订单<br />No undelivered orders</div>';
+        } else {
+          h += '<div class="bs-rows">' + step.items.map(function (o) {
+            var u = bsUrgency(o.days);
+            var d = bsDaysText(o);
+            return '<div class="bs-row' + (u === 2 ? ' red' : (u === 1 ? ' yellow' : '')) + '">' +
+              '<div class="bs-main"><div class="bs-no">' + esc(o.no || '（无单号 No order no.）') + d.tag +
+              '<span class="bs-tag status">' + esc(o.statusLabel) + '</span></div>' +
+              (o.customer ? '<div class="bs-customer">' + esc(o.customer) + '</div>' : '') +
+              ((o.summary || o.qty !== null) ? '<div class="bs-detail">' + esc(o.summary || '') +
+                (o.summary && o.qty !== null ? ' · ' : '') +
+                (o.qty !== null ? '共 ' + esc(String(o.qty)) + ' 件 pcs' : '') + '</div>' : '') +
+              '</div><div class="bs-due"><div class="bs-date">' +
+              (o.date ? esc(opFmtDate(o.date)) : '未填 Not set') + '</div>' +
+              '<div class="bs-days">' + esc(d.text) + '</div></div></div>';
+          }).join('') + '</div>';
+        }
+        return h + bsFoot(step, data.updatedAt);
+      }
+      function bsFetchOrders() {
+        return opPullAll().then(function (data) {
+          var orders = opExtractOrders(data);
+          return {
+            bulk: bsSortOrders(orders.bulk), suit: bsSortOrders(orders.suit),
+            updatedAt: Date.now()
+          };
+        });
+      }
+      function bsSides(data) {
+        return [
+          { key: 'bulk', pages: bsPaginate(data.bulk, BS_ORDERS_PER_PAGE) },
+          { key: 'suit', pages: bsPaginate(data.suit, BS_ORDERS_PER_PAGE) }
+        ];
+      }
+      function bsPlayCycle(mode) {
+        if (!bsState.running || bsState.mode !== mode) return;
+        bsFetchOrders().then(function (data) {
+          if (!bsState.running || bsState.mode !== mode) return;
+          var steps = bsBuildSequence(bsSides(data));
+          var idx = 0;
+          function show() {
+            if (!bsState.running || bsState.mode !== mode) return;
+            if (idx >= steps.length) { bsPlayCycle(mode); return; }
+            var step = steps[idx++];
+            $('bs-body').innerHTML = bsRenderOrders(step, data);
+            bsState.timer = setTimeout(show, step.dwellMs);
+          }
+          show();
+        }).catch(function (e) {
+          if (!bsState.running || bsState.mode !== mode) return;
+          if (e && e.status === 401) { bsStop(); return; }
+          /* 网络失败不白屏：写明失败，30 秒后自动重试拉数据。
+             Network failure: say so and retry the whole cycle in 30s. */
+          $('bs-body').innerHTML = '<div class="bs-empty">数据加载失败，检查网络后自动重试<br />' +
+            'Couldn’t load data — retrying automatically</div>';
+          bsState.timer = setTimeout(function () { bsPlayCycle(mode); }, 30000);
+        });
+      }
+      function startBigScreen(mode) {
+        if (!me || !getToken()) { showView('login'); return; }
+        if (mode === 'orders' && !canSeeOrderProgress()) { showMsg('hub-msg', NO_ACCESS_MSG); return; }
+        bsStop();
+        bsState.mode = mode;
+        bsState.running = true;
+        var ov = $('bigscreen');
+        ov.classList.add('on');
+        $('bs-body').innerHTML = '<div class="bs-empty">正在加载… Loading…</div>';
+        if (ov.requestFullscreen) { try { ov.requestFullscreen(); } catch (e) {} }
+        bsPlayCycle(mode);
+      }
+      $('bs-close').addEventListener('click', bsStop);
+      $('op-bigscreen').addEventListener('click', function () { startBigScreen('orders'); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && bsState.running) bsStop();
       });
 
       function loadMe() {
