@@ -341,7 +341,10 @@
       #bs-body { width: 100%; height: 100%; padding: 4vh 4vw 7vh; display: flex; flex-direction: column; }
       .bs-head { display: flex; align-items: baseline; gap: 2vw; flex-wrap: wrap; margin-bottom: 2.5vh; }
       .bs-title { font-size: 6vh; font-weight: 800; line-height: 1.15; }
-      .bs-title .en { color: var(--yellow); font-size: 3.4vh; letter-spacing: .08em; margin-left: 1.2vw; }
+      .bs-title .zh { color: var(--yellow); font-size: 2.8vh; letter-spacing: .08em; margin-left: 1.2vw; opacity: .9; }
+      .bs-summary .zh, .bs-days .zh, .bs-foot .zh { font-size: .62em; opacity: .8; font-weight: 600; }
+      .bs-empty .zh { display: block; font-size: 2.6vh; opacity: .8; margin-top: 1vh; }
+      #bs-close .zh { font-size: .72em; opacity: .85; }
       .bs-summary { font-size: 2.8vh; opacity: .9; font-weight: 700; }
       .bs-summary .hot { color: #ff8a7a; }
       .bs-rows { flex: 1; display: flex; flex-direction: column; gap: 1.4vh; min-height: 0; }
@@ -371,6 +374,7 @@
       .bs-foot .spacer { flex: 1; }
       @media (orientation: portrait) {
         .bs-title { font-size: 4.6vh; }
+        .bs-title .zh { font-size: 2.2vh; }
       }
       /* Lists scroll inside their panel so lots of data never makes
          one huge block on the hub home. Headers stay fixed above. */
@@ -1870,7 +1874,7 @@
 
     <!-- Big-screen rotation overlay (office / factory TV) -->
     <div id="bigscreen" role="dialog" aria-label="大屏轮播 Big Screen">
-      <button type="button" id="bs-close">关闭 Close ✕</button>
+      <button type="button" id="bs-close">Close <span class="zh">关闭</span> ✕</button>
       <div id="bs-body"></div>
     </div>
 
@@ -2851,15 +2855,24 @@
         var when = t ? pad(t.getHours()) + ':' + pad(t.getMinutes()) + ':' + pad(t.getSeconds()) : '';
         return '<div class="bs-foot"><span>ZPTB</span><span class="spacer"></span>' +
           '<span>' + (step.pageIndex + 1) + ' / ' + step.pageCount + '</span>' +
-          (when ? '<span>更新 Updated ' + when + '</span>' : '') + '</div>';
+          (when ? '<span>Updated ' + when + ' <span class="zh">更新</span></span>' : '') + '</div>';
+      }
+      /* Big screen is English-first: English large, Chinese small or
+         dropped where space is tight. 大屏英文为主，中文小字或去掉。 */
+      function bsStatusEn(label) {
+        var known = { '待生产 Pending': 'Pending', '待确认 Pending': 'Pending',
+          '已确认 Confirmed': 'Confirmed', '生产中 Producing': 'Producing',
+          '制作中 Producing': 'Producing', '待交货 Ready': 'Ready',
+          '未填状态 No Status': 'No Status' };
+        return known[label] || label;
       }
       function bsDaysText(o) {
-        if (o.days === null || o.days === undefined) return { text: '未填交货日期 No delivery date', tag: '' };
-        if (o.days < 0) return { text: '已逾期 ' + (-o.days) + ' 天 Overdue ' + (-o.days) + 'd', tag: '<span class="bs-tag red">已逾期 Overdue</span>' };
-        if (o.days === 0) return { text: '今天交货 Due today', tag: '<span class="bs-tag red">快交货 Due soon</span>' };
-        if (o.days <= 3) return { text: '还剩 ' + o.days + ' 天 ' + o.days + 'd left', tag: '<span class="bs-tag red">快交货 Due soon</span>' };
-        if (o.days <= 7) return { text: '还剩 ' + o.days + ' 天 ' + o.days + 'd left', tag: '<span class="bs-tag yellow">7天内交货 Due in a week</span>' };
-        return { text: '还剩 ' + o.days + ' 天 ' + o.days + 'd left', tag: '' };
+        if (o.days === null || o.days === undefined) return { text: 'No delivery date <span class="zh">未填交货日期</span>', tag: '' };
+        if (o.days < 0) return { text: 'Overdue ' + (-o.days) + 'd <span class="zh">已逾期' + (-o.days) + '天</span>', tag: '<span class="bs-tag red">OVERDUE</span>' };
+        if (o.days === 0) return { text: 'Due today <span class="zh">今天交货</span>', tag: '<span class="bs-tag red">DUE SOON</span>' };
+        if (o.days <= 3) return { text: o.days + 'd left <span class="zh">还剩' + o.days + '天</span>', tag: '<span class="bs-tag red">DUE SOON</span>' };
+        if (o.days <= 7) return { text: o.days + 'd left <span class="zh">还剩' + o.days + '天</span>', tag: '<span class="bs-tag yellow">DUE IN A WEEK</span>' };
+        return { text: o.days + 'd left <span class="zh">还剩' + o.days + '天</span>', tag: '' };
       }
       function bsRenderOrders(step, data) {
         var isBulk = step.side === 'bulk';
@@ -2867,27 +2880,27 @@
         var red = all.filter(function (o) { return bsUrgency(o.days) === 2; }).length;
         var yellow = all.filter(function (o) { return bsUrgency(o.days) === 1; }).length;
         var h = '<div class="bs-head"><div class="bs-title">' +
-          (isBulk ? '大货订单<span class="en">BULK ORDERS</span>' : '西装定制订单<span class="en">SUIT ORDERS</span>') +
-          '</div><div class="bs-summary">未交货 ' + all.length + ' 单 · ' + all.length + ' open' +
-          (red ? ' · <span class="hot">' + red + ' 单快到期/逾期 ' + red + ' urgent</span>' : '') +
-          (yellow ? ' · ' + yellow + ' 单7天内 ' + yellow + ' due in a week' : '') +
+          (isBulk ? 'BULK ORDERS<span class="zh">大货订单</span>' : 'SUIT ORDERS<span class="zh">西装定制订单</span>') +
+          '</div><div class="bs-summary">' + all.length + ' open <span class="zh">未交货' + all.length + '单</span>' +
+          (red ? ' · <span class="hot">' + red + ' urgent <span class="zh">快到期/逾期</span></span>' : '') +
+          (yellow ? ' · ' + yellow + ' due in a week <span class="zh">7天内</span>' : '') +
           '</div></div>';
         if (!step.items.length) {
-          h += '<div class="bs-empty">暂无未交货订单<br />No undelivered orders</div>';
+          h += '<div class="bs-empty"><div>No undelivered orders<span class="zh">暂无未交货订单</span></div></div>';
         } else {
           h += '<div class="bs-rows">' + step.items.map(function (o) {
             var u = bsUrgency(o.days);
             var d = bsDaysText(o);
             return '<div class="bs-row' + (u === 2 ? ' red' : (u === 1 ? ' yellow' : '')) + '">' +
-              '<div class="bs-main"><div class="bs-no">' + esc(o.no || '（无单号 No order no.）') + d.tag +
-              '<span class="bs-tag status">' + esc(o.statusLabel) + '</span></div>' +
+              '<div class="bs-main"><div class="bs-no">' + esc(o.no || 'No order no.') + d.tag +
+              '<span class="bs-tag status">' + esc(bsStatusEn(o.statusLabel)) + '</span></div>' +
               (o.customer ? '<div class="bs-customer">' + esc(o.customer) + '</div>' : '') +
               ((o.summary || o.qty !== null) ? '<div class="bs-detail">' + esc(o.summary || '') +
                 (o.summary && o.qty !== null ? ' · ' : '') +
-                (o.qty !== null ? '共 ' + esc(String(o.qty)) + ' 件 pcs' : '') + '</div>' : '') +
+                (o.qty !== null ? esc(String(o.qty)) + ' pcs' : '') + '</div>' : '') +
               '</div><div class="bs-due"><div class="bs-date">' +
-              (o.date ? esc(opFmtDate(o.date)) : '未填 Not set') + '</div>' +
-              '<div class="bs-days">' + esc(d.text) + '</div></div></div>';
+              (o.date ? esc(opFmtDate(o.date)) : 'Not set') + '</div>' +
+              '<div class="bs-days">' + d.text + '</div></div></div>';
           }).join('') + '</div>';
         }
         return h + bsFoot(step, data.updatedAt);
@@ -2926,8 +2939,8 @@
           if (e && e.status === 401) { bsStop(); return; }
           /* 网络失败不白屏：写明失败，30 秒后自动重试拉数据。
              Network failure: say so and retry the whole cycle in 30s. */
-          $('bs-body').innerHTML = '<div class="bs-empty">数据加载失败，检查网络后自动重试<br />' +
-            'Couldn’t load data — retrying automatically</div>';
+          $('bs-body').innerHTML = '<div class="bs-empty"><div>Couldn’t load data — retrying automatically' +
+            '<span class="zh">数据加载失败，检查网络后自动重试</span></div></div>';
           bsState.timer = setTimeout(function () { bsPlayCycle(mode); }, 30000);
         });
       }
@@ -2939,7 +2952,7 @@
         bsState.running = true;
         var ov = $('bigscreen');
         ov.classList.add('on');
-        $('bs-body').innerHTML = '<div class="bs-empty">正在加载… Loading…</div>';
+        $('bs-body').innerHTML = '<div class="bs-empty"><div>Loading…<span class="zh">正在加载…</span></div></div>';
         if (ov.requestFullscreen) { try { ov.requestFullscreen(); } catch (e) {} }
         bsPlayCycle(mode);
       }
