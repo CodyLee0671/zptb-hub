@@ -3242,7 +3242,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           updateBell(); renderNotifs();
           return Promise.resolve();
         }
-        return apiFetch('/api/notifications?limit=50').then(function (data) {
+        return apiFetch('/api/notifications?limit=50&site=hub').then(function (data) {
           /* 请求在路上时已退出或换号：丢弃这份旧结果，别把清掉的通知填回来。
              Signed out (or in as someone else) while this was in flight: drop it. */
           if (getToken() !== tok) return;
@@ -3457,7 +3457,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         if (!notifCache.length) return;
         notifCache.forEach(function (n) { if (!n.read_at) n.read_at = Date.now(); });
         notifUnread = 0;
-        postNotifRead({ all: true });
+        postNotifRead({ all: true, site: 'hub' });
         updateBell();
         renderNotifs();
       });
@@ -3654,7 +3654,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       $('open-notif-btn').addEventListener('click', function () { openNotifSettings(); });
       $('notif-device-enable').addEventListener('click', function () { if (window.zptbPush) window.zptbPush.enable().then(refreshNotifDevice).catch(function () { showMsg('notif-msg', '开启失败，请检查浏览器通知权限 Failed — check notification permission', false); refreshNotifDevice(); }); });
       $('notif-device-disable').addEventListener('click', function () { if (window.zptbPush) window.zptbPush.disable().then(function () { showMsg('notif-msg', '本机推送已关闭 Push off on this device', true); refreshNotifDevice(); }); });
-      $('notif-device-test').addEventListener('click', function () { apiFetch('/api/push/test', { method: 'POST', body: '{}' }).then(function () { showMsg('notif-msg', '测试通知已发，请看手机 Test sent', true); }); });
+      $('notif-device-test').addEventListener('click', function () { apiFetch('/api/push/test', { method: 'POST', body: JSON.stringify({ site: 'hub' }) }).then(function () { showMsg('notif-msg', '测试通知已发，请看手机 Test sent', true); }); });
       $('open-bulkconfig-btn').addEventListener('click', function () { openBulkConfig(); });
       $('open-fsa-btn').addEventListener('click', function () { openFsaSettings(); });
       var backBtns = document.querySelectorAll('.back-to-admin');
@@ -3879,7 +3879,6 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         ['approval', '审批提醒', 'Approvals', '有人提交审批、审批通过/被驳回 Approval requests and decisions'],
         ['low_stock', '低库存提醒', 'Low Stock', '货物库存太低时 Stock running low'],
         ['procurement', '采购单提醒', 'Purchase Orders', '有新的采购单 New purchase orders'],
-        ['learn', '学习提醒', 'Learning', '课程快到截止日期 Course deadlines'],
         ['other', '其他提醒', 'Other', '其他系统通知 Other system notices']
       ];
       function loadNotifSettings() {
@@ -6517,8 +6516,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
 /* ZPTB Web Push opt-in (v23): after login, offer phone push
    notifications for approvals / low stock / deadlines. The browser
    permission prompt only appears when the user taps Enable.
-   One subscription belongs to the account, so enabling here also
-   covers the other ZPTB sites. iOS only supports push from the
+   This subscription is tagged 'hub': workbench alerts only.
+   The learning site is a separate system with its own opt-in. iOS only supports push from the
    home-screen app, so iPhone Safari gets add-to-home steps. */
 (function () {
   var API = 'https://zptb-api.1316668677.workers.dev';
@@ -6573,7 +6572,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
     if (dismissedRecently()) return;
     var b = showBanner(
       '<div style="font-weight:700;font-size:15px;">开启手机通知 Turn on phone notifications</div>' +
-      '<div style="opacity:.92;margin:4px 0 10px;">审批、低库存、交货和学习提醒会直接弹到手机上，不用打开网站看铃铛。Approvals, low stock, delivery and learning alerts will pop up on your phone.</div>' +
+      '<div style="opacity:.92;margin:4px 0 10px;">审批、低库存、采购和交货提醒会直接弹到手机上，不用打开网站看铃铛。Approvals, low stock, purchase order and delivery alerts will pop up on your phone.</div>' +
       '<button type="button" id="zptb-push-enable" style="' + btnStyle + 'background:#f5b921;color:#10304f;">开启通知 Enable</button> ' +
       '<button type="button" id="zptb-push-later" style="' + btnStyle + 'background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);">稍后再说 Later</button>' +
       '<div id="zptb-push-msg" style="margin-top:8px;"></div>');
@@ -6600,7 +6599,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
   }
   function syncSubscription(sub) {
     return api('/api/push/subscribe', {
-      method: 'POST', body: JSON.stringify({ subscription: sub.toJSON() }),
+      method: 'POST', body: JSON.stringify({ subscription: sub.toJSON(), site: 'hub' }),
     });
   }
   function enable(reg, b) {
@@ -6619,7 +6618,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
     }).then(function (sub) {
       return syncSubscription(sub);
     }).then(function () {
-      return api('/api/push/test', { method: 'POST', body: '{}' }).catch(function () { return null; });
+      return api('/api/push/test', { method: 'POST', body: JSON.stringify({ site: 'hub' }) }).catch(function () { return null; });
     }).then(function () {
       try { localStorage.removeItem(DISMISS_KEY); } catch (e) {}
       b.innerHTML = '<div style="font-weight:700;font-size:15px;">通知已开启 Notifications on</div>' +
