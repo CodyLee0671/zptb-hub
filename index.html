@@ -1171,6 +1171,43 @@ header.topbar{min-height:56px;padding:10px max(14px,calc((100% - 1060px)/2 + 14p
 .topbar .brand h1{font-size:16px;font-weight:700;letter-spacing:.01em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:640px){header.topbar{padding:10px;gap:6px}}
 </style>
+
+<style id="zptb-unified-v2">
+/* v2 audit: entry/panel titles zh=en same size; cards one size. */
+.op-title .en,.op-panel-title .en,.panel h2 .en,.panel h3 .en,.page-title .en,.course-name .en,.entry .t .en,.home-card .t .en,.card h2 .en,.big-new .en,.big-import .en{font-size:1em !important}
+.card p .en-line,.entry .d .en,.home-card .d .en{font-size:1em}
+.entries,.home-actions,.course-grid,.cards,.home-cards,.home-grid{gap:26px !important}
+.entry,.course-card{border-radius:20px;padding:34px 28px}
+@media (max-width:640px){.entry,.course-card{padding:24px 20px}}
+.op-title{font-size:20px}.op-panel-title{font-size:17px}
+</style>
+
+<style id="zptb-entry-unified">
+/* zptb-entry-unified: seven-site home entry cards, one spec.
+   Icon centred 54x54 r15 (glyph 27), English title 20px bold first
+   line, Chinese title 20px bold second line, short desc zh line +
+   en line at 14px, Open label 14.5px at the bottom. Same height,
+   padding 28x24, radius 20, centred. Display only. */
+.zptb-entry-card{display:flex !important;flex-direction:column;align-items:center;text-align:center !important;padding:28px 24px !important;min-height:240px;height:100%;border-radius:20px !important;gap:8px;box-sizing:border-box}
+.pda-mid-row .home-card.zptb-entry-card{padding:28px 24px !important;min-height:240px}
+.zptb-entry-card .zptb-entry-icon,.zptb-entry-card .hc-icon{width:54px;height:54px;border-radius:15px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;flex:none}
+.zptb-entry-card .zptb-entry-icon svg,.zptb-entry-card .hc-icon svg{width:27px;height:27px}
+.zptb-entry-card .zptb-entry-title{margin:0;font-size:20px !important;font-weight:800;line-height:1.35;text-align:center}
+.zptb-entry-card .zptb-entry-title-en,.zptb-entry-card .zptb-entry-title-zh{display:block;font-size:20px;font-weight:800;line-height:1.35;color:var(--ink)}
+.zptb-entry-card .zptb-entry-desc{flex:1;margin:0;font-size:14px !important;font-weight:400;line-height:1.6;color:var(--ink2);text-align:center}
+.zptb-entry-card .zptb-entry-desc-en{display:block;font-size:14px;margin-top:2px}
+.zptb-entry-card .zptb-entry-go,.zptb-entry-card .hc-go{margin-top:auto;padding-top:8px;font-size:14.5px;font-weight:700;text-align:center;justify-content:center}
+/* mobile two-col */
+@media (max-width:680px){
+.cards,.home-grid{grid-template-columns:1fr 1fr !important;gap:12px !important}
+.zptb-entry-card,.pda-mid-row .home-card.zptb-entry-card{padding:18px 10px !important;min-height:210px;gap:6px}
+.zptb-entry-card .zptb-entry-icon,.zptb-entry-card .hc-icon{width:44px;height:44px;border-radius:12px}
+.zptb-entry-card .zptb-entry-icon svg,.zptb-entry-card .hc-icon svg{width:22px;height:22px}
+.zptb-entry-card .zptb-entry-title,.zptb-entry-card .zptb-entry-title-en,.zptb-entry-card .zptb-entry-title-zh{font-size:clamp(15px,4.4vw,18px) !important}
+.zptb-entry-card .zptb-entry-desc,.zptb-entry-card .zptb-entry-desc-en{font-size:12.5px !important;line-height:1.5}
+.zptb-entry-card .zptb-entry-go,.zptb-entry-card .hc-go{font-size:13px}
+}
+</style>
 </head>
   <body>
     <header class="topbar" id="topbar">
@@ -1295,8 +1332,8 @@ header.topbar{min-height:56px;padding:10px max(14px,calc((100% - 1060px)/2 + 14p
         </section>
 
         <div class="cards" id="hub-cards">
-          <a class="card" id="card-bulk" href="https://zptb-orders.1316668677.workers.dev/">
-            <span class="icon" aria-hidden="true">
+          <a class="card zptb-entry-card" id="card-bulk" href="https://zptb-orders.1316668677.workers.dev/">
+            <span class="icon zptb-entry-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="5" y="4.5" width="14" height="16" rx="2" />
                 <path d="M9 4.5V3h6v1.5" />
@@ -1305,88 +1342,88 @@ header.topbar{min-height:56px;padding:10px max(14px,calc((100% - 1060px)/2 + 14p
                 <path d="M9 17.5h4" />
               </svg>
             </span>
-            <h2>大货下单<span class="en">Bulk Orders</span></h2>
-            <p>
-              大批量制作下单（新客户 / 老客户）、一单多款、查订单、补纸样和用量、打印排产单；改订单状态按文员级别审批。
-              <span class="en-line">Bulk production orders for new and returning customers — multiple styles per order, order lookup, pattern and usage updates, printable production sheets, and level-based approval for status changes.</span>
+            <h2 class="zptb-entry-title"><span class="zptb-entry-title-en">Bulk Orders</span><span class="zptb-entry-title-zh">大货下单</span></h2>
+            <p class="zptb-entry-desc">
+              大批量下单、一单多款、查订单、打印排产单。
+              <span class="en-line zptb-entry-desc-en">Bulk orders, multiple styles, lookup &amp; print sheets.</span>
             </p>
-            <span class="go">进入系统 Enter <span class="arrow" aria-hidden="true">→</span></span>
+            <span class="go zptb-entry-go">进入 / Open <span class="arrow" aria-hidden="true">→</span></span>
           </a>
 
-          <a class="card" id="card-suit" href="https://zptb-suit.1316668677.workers.dev/">
-            <span class="icon" aria-hidden="true">
+          <a class="card zptb-entry-card" id="card-suit" href="https://zptb-suit.1316668677.workers.dev/">
+            <span class="icon zptb-entry-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 4 4 7l2 4 2-1v10h8V10l2 1 2-4-5-3a3 3 0 0 1-6 0Z" />
               </svg>
             </span>
-            <h2>西装定制<span class="en">Custom Tailoring</span></h2>
-            <p>
-              量体记录、面料辅料选择，导出定制单 Word。
-              <span class="en-line">Measurements, fabric &amp; accessory selection, and Word order-sheet export.</span>
+            <h2 class="zptb-entry-title"><span class="zptb-entry-title-en">Custom Tailoring</span><span class="zptb-entry-title-zh">西装定制</span></h2>
+            <p class="zptb-entry-desc">
+              量体记录、选面料辅料，导出定制单。
+              <span class="en-line zptb-entry-desc-en">Measurements, fabrics &amp; Word order export.</span>
             </p>
-            <span class="go">进入系统 Enter <span class="arrow" aria-hidden="true">→</span></span>
+            <span class="go zptb-entry-go">进入 / Open <span class="arrow" aria-hidden="true">→</span></span>
           </a>
 
-          <a class="card" id="card-warehouse" href="https://zptb-warehouse.1316668677.workers.dev/">
-            <span class="icon" aria-hidden="true">
+          <a class="card zptb-entry-card" id="card-warehouse" href="https://zptb-warehouse.1316668677.workers.dev/">
+            <span class="icon zptb-entry-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 9.5 12 4l9 5.5" />
                 <path d="M5 10v9h14v-9" />
                 <path d="M9.5 19v-5h5v5" />
               </svg>
             </span>
-            <h2>仓储系统<span class="en">Warehousing System</span></h2>
-            <p>
-              盘点库存、查货核对，导出 Excel 表格。
-              <span class="en-line">Stock counting, stock checking, and Excel export.</span>
+            <h2 class="zptb-entry-title"><span class="zptb-entry-title-en">Warehousing System</span><span class="zptb-entry-title-zh">仓储系统</span></h2>
+            <p class="zptb-entry-desc">
+              盘点库存、查货核对，导出 Excel。
+              <span class="en-line zptb-entry-desc-en">Stock counting, checking &amp; Excel export.</span>
             </p>
-            <span class="go">进入系统 Enter <span class="arrow" aria-hidden="true">→</span></span>
+            <span class="go zptb-entry-go">进入 / Open <span class="arrow" aria-hidden="true">→</span></span>
           </a>
 
-          <a class="card" id="card-procurement" href="https://zptb-cai-gou.1316668677.workers.dev/">
-            <span class="icon" aria-hidden="true">
+          <a class="card zptb-entry-card" id="card-procurement" href="https://zptb-cai-gou.1316668677.workers.dev/">
+            <span class="icon zptb-entry-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="9" cy="20" r="1.4" />
                 <circle cx="17" cy="20" r="1.4" />
                 <path d="M2.5 3.5h2.2l2.3 11h10.4l2.1-8.5H6" />
               </svg>
             </span>
-            <h2>采购<span class="en">Procurement</span></h2>
-            <p>
-              国内采购登记，导出采购单 Excel 发给文员核对入库。
-              <span class="en-line">Record purchases in China and export the purchase order as Excel for checking and stock-in.</span>
+            <h2 class="zptb-entry-title"><span class="zptb-entry-title-en">Procurement</span><span class="zptb-entry-title-zh">采购</span></h2>
+            <p class="zptb-entry-desc">
+              国内采购登记，导出采购单 Excel。
+              <span class="en-line zptb-entry-desc-en">Record purchases in China, export to Excel.</span>
             </p>
-            <span class="go">进入系统 Enter <span class="arrow" aria-hidden="true">→</span></span>
+            <span class="go zptb-entry-go">进入 / Open <span class="arrow" aria-hidden="true">→</span></span>
           </a>
 
-          <a class="card" id="card-fsa" href="https://zptb-fsa.1316668677.workers.dev/">
-            <span class="icon" aria-hidden="true">
+          <a class="card zptb-entry-card" id="card-fsa" href="https://zptb-fsa.1316668677.workers.dev/">
+            <span class="icon zptb-entry-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3Z" />
                 <path d="M9 12l2 2 4-4" />
               </svg>
             </span>
-            <h2>FSA 稽核<span class="en">FSA Audit</span></h2>
-            <p>
-              稽核扣分、扣分记录、每月排名和奖金，电视通报播放。
-              <span class="en-line">Auditor point deductions, records, monthly ranking and bonuses, TV notice playback.</span>
+            <h2 class="zptb-entry-title"><span class="zptb-entry-title-en">FSA Audit</span><span class="zptb-entry-title-zh">FSA 稽核</span></h2>
+            <p class="zptb-entry-desc">
+              扣分、记录、每月排名、奖金与通报。
+              <span class="en-line zptb-entry-desc-en">Deductions, records, ranking, bonuses &amp; notices.</span>
             </p>
-            <span class="go">进入系统 Enter <span class="arrow" aria-hidden="true">→</span></span>
+            <span class="go zptb-entry-go">进入 / Open <span class="arrow" aria-hidden="true">→</span></span>
           </a>
 
-          <button type="button" class="card hidden" id="card-admin">
-            <span class="icon" aria-hidden="true">
+          <button type="button" class="card zptb-entry-card hidden" id="card-admin">
+            <span class="icon zptb-entry-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3.1" />
                 <path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l-1.9 1.9M7.5 16.5l-1.9 1.9" />
               </svg>
             </span>
-            <h2>设置<span class="en">Settings</span></h2>
-            <p>
-              建账号、改权限、学习网站设置、管尺码 / 款式 / 颜色、批修改和删除申请、看操作记录、清空数据、下载备份。
-              <span class="en-line">Create accounts, set permissions, learning settings, manage sizes / styles / colours, approve edit and delete requests, view the audit log, clear data, and download backups.</span>
+            <h2 class="zptb-entry-title"><span class="zptb-entry-title-en">Settings</span><span class="zptb-entry-title-zh">设置</span></h2>
+            <p class="zptb-entry-desc">
+              建账号、改权限、批申请、备份数据。
+              <span class="en-line zptb-entry-desc-en">Accounts, permissions, approvals &amp; backups.</span>
             </p>
-            <span class="go">进入设置 Settings <span class="arrow" aria-hidden="true">→</span></span>
+            <span class="go zptb-entry-go">进入 / Open <span class="arrow" aria-hidden="true">→</span></span>
           </button>
         </div>
         <p id="no-sites" class="empty hidden">你暂时没有可以进入的网站权限，请联系管理员。<br />You don’t have access to any site yet. Please contact the admin.</p>
