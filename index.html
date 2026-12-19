@@ -1340,6 +1340,14 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
   .toast,#toast{background:#e8eff6;color:#0b243c}
 }
 </style>
+<style id="zptb-audit-v5">
+/* zptb-audit-v5: seven-site UI unification audit fixes. Display only. */
+/* entry icons: one stroke weight everywhere */
+.zptb-entry-ic svg,.zptb-entry-icon svg,.hc-icon svg,.entry-icon svg,.course-icon svg,.card .icon svg,.home-card .ic svg{stroke-width:1.8}
+/* back-to-hub capsule: English suffix + chevron one size */
+.topbar .hub-en,.topbar .hub-suffix,.topbar .hub-link .en{font-size:11px;font-weight:500;opacity:.78}
+.topbar .hub-chev,.topbar .chev{font-size:15px;line-height:1;opacity:.85}
+</style>
 </head>
   <body>
     <header class="topbar" id="topbar">
@@ -1351,10 +1359,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       <div class="head-right">
         <div id="notif-wrap" class="notif-wrap hidden">
           <button type="button" id="bell-btn" class="bell-btn" aria-label="通知 Notifications" aria-haspopup="true" aria-expanded="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z" />
-              <path d="M10 20a2.2 2.2 0 0 0 4 0" />
-            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
             <span id="bell-badge" class="notif-badge hidden">0</span>
           </button>
           <div id="notif-panel" class="notif-panel hidden" role="menu" aria-label="通知 Notifications">
@@ -1545,7 +1550,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
 
           <button type="button" class="card zptb-entry-card hidden" id="card-admin">
             <span class="icon zptb-entry-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58ZM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2Z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/></svg>
             </span>
             <h2 class="zptb-entry-title"><span class="zptb-entry-title-en">Settings</span><span class="zptb-entry-title-zh">设置</span></h2>
             <p class="zptb-entry-desc">
