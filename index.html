@@ -6702,5 +6702,118 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
   }
 })();
 </script>
+
+<!-- ZPTB what's-new popup (v32): after login, if the server has an
+     announcement this account has not confirmed for THIS site
+     (hub), show it once in English + Chinese. Confirming
+     records it server-side per account+site+version, so it does
+     not pop again on another device. Only Workbench and Learning
+     carry this; other sites are opened from the Workbench. -->
+<style>
+  #zptbAnnOverlay{position:fixed;inset:0;z-index:200;background:rgba(11,36,60,.55);
+    display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+  #zptbAnnCard{background:#fff;border-radius:16px;max-width:520px;width:100%;
+    max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);min-height:0;overflow:auto;box-shadow:0 18px 50px rgba(11,36,60,.35);box-sizing:border-box}
+  #zptbAnnHead{background:linear-gradient(135deg,#10304f,#0b243c);border-bottom:3px solid #f5b921;
+    color:#fff;padding:18px 22px;border-radius:16px 16px 0 0}
+  #zptbAnnHead .en{font-size:20px;font-weight:700;line-height:1.3}
+  #zptbAnnHead .zh{font-size:20px;font-weight:700;line-height:1.3}
+  #zptbAnnBody{padding:16px 22px 6px}
+  .zptbAnnItem{padding:10px 0;border-bottom:1px solid #e6edf4}
+  .zptbAnnItem:last-child{border-bottom:none}
+  .zptbAnnItem .en{font-size:15px;font-weight:600;color:#10304f;line-height:1.55}
+  .zptbAnnItem .zh{font-size:14px;color:#44586c;line-height:1.6;margin-top:2px}
+  #zptbAnnFoot{padding:14px 22px 20px}
+  #zptbAnnOk{width:100%;min-height:3rem;border:none;border-radius:9px;cursor:pointer;
+    background:#f5b921;color:#0b243c;font-size:16px;font-weight:700}
+  #zptbAnnOk:hover{background:#eda90e}
+  #zptbAnnOk:disabled{opacity:.6;cursor:default}
+</style>
+<script>
+(function () {
+  var API = 'https://zptb-api.1316668677.workers.dev';
+  var TOKEN_KEY = 'zptb_hub_token';
+  var SITE = 'hub';
+  var checkedToken = null;
+  var checking = false;
+  function token() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+  function localKey(userId, version) { return 'zptb_ann_seen_' + SITE + '_' + userId + '_' + version; }
+  function localSeen(userId, version) {
+    try { return !!localStorage.getItem(localKey(userId, version)); } catch (e) { return false; }
+  }
+  function markLocal(userId, version) {
+    try { localStorage.setItem(localKey(userId, version), '1'); } catch (e) {}
+  }
+  function show(ann, userId, tok) {
+    if (document.getElementById('zptbAnnOverlay')) return;
+    var overlay = document.createElement('div');
+    overlay.id = 'zptbAnnOverlay';
+    var card = document.createElement('div');
+    card.id = 'zptbAnnCard';
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
+    var head = document.createElement('div');
+    head.id = 'zptbAnnHead';
+    var tEn = document.createElement('div'); tEn.className = 'en'; tEn.textContent = ann.title_en || "What's New";
+    var tZh = document.createElement('div'); tZh.className = 'zh'; tZh.textContent = ann.title_zh || '新功能更新';
+    head.appendChild(tEn); head.appendChild(tZh);
+    var body = document.createElement('div');
+    body.id = 'zptbAnnBody';
+    (ann.items || []).forEach(function (item) {
+      var row = document.createElement('div'); row.className = 'zptbAnnItem';
+      var en = document.createElement('div'); en.className = 'en'; en.textContent = item.en || '';
+      var zh = document.createElement('div'); zh.className = 'zh'; zh.textContent = item.zh || '';
+      row.appendChild(en); row.appendChild(zh); body.appendChild(row);
+    });
+    var foot = document.createElement('div');
+    foot.id = 'zptbAnnFoot';
+    var ok = document.createElement('button');
+    ok.id = 'zptbAnnOk'; ok.type = 'button';
+    ok.textContent = 'Got it 知道了';
+    ok.addEventListener('click', function () {
+      ok.disabled = true;
+      markLocal(userId, ann.version);
+      fetch(API + '/api/announcements/ack', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+        body: JSON.stringify({ site: SITE, version: ann.version })
+      }).catch(function () {}).then(function () {
+        if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      });
+    });
+    foot.appendChild(ok);
+    card.appendChild(head); card.appendChild(body); card.appendChild(foot);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+    ok.focus();
+  }
+  function check() {
+    var tok = token();
+    if (!tok) { checkedToken = null; return; }
+    if (checking || tok === checkedToken) return;
+    checking = true;
+    fetch(API + '/api/announcements?site=' + SITE, {
+      headers: { 'Authorization': 'Bearer ' + tok }
+    }).then(function (res) {
+      if (!res.ok) throw new Error('http_' + res.status);
+      return res.json();
+    }).then(function (data) {
+      checking = false;
+      if (token() !== tok) return; /* signed out / switched account in flight */
+      checkedToken = tok;
+      var ann = data && data.announcement;
+      if (!ann) return;
+      if (localSeen(data.user_id, ann.version)) return;
+      show(ann, data.user_id, tok);
+    }).catch(function () {
+      checking = false;
+      /* Network/API not ready: leave unchecked, next poll retries.
+         Never block the page for an announcement. */
+    });
+  }
+  setInterval(check, 2000);
+  check();
+})();
+</script>
 </body>
 </html>
