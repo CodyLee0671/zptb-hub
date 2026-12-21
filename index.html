@@ -1692,6 +1692,17 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
               </button>
             </div>
           </div>
+
+          <div class="menu-group">
+            <h3 class="menu-group-title">版本<span class="en">Version</span></h3>
+            <div class="admin-menu">
+              <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.21.3 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
         </div><!-- /admin-main -->
 
         <!-- Accounts sub-page -->
@@ -6842,15 +6853,18 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
   check();
 })();
 </script>
-<!-- ZPTB version check: bump ZPTB_PAGE_VERSION on every release (all 7 sites, same value) -->
+<!-- ZPTB version check: bump ZPTB_PAGE_VERSION on every release (all 7 sites, same value).
+     Entry lives at the END of Settings (hub) / account menu (learn); business sites have no
+     settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.21.2';
+  var ZPTB_PAGE_VERSION = '2026.12.21.3';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
-  css.textContent = '#zptbVerBtn{position:fixed;left:12px;bottom:12px;z-index:9990;background:#10304f;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}'
-    + '#zptbVerBtn.has-new{background:#f5b921;color:#0b243c;border-color:#f5b921}'
+  css.textContent = '#zptbVerBtn.has-new{outline:2px solid #f5b921;outline-offset:-2px}'
+    + '#zptbVerBtn.has-new .entry-name,#zptbVerBtn.has-new .entry-desc{color:#b97e06}'
+    + '@media (prefers-color-scheme:dark){#zptbVerBtn.has-new .entry-name,#zptbVerBtn.has-new .entry-desc{color:#f5b921}}'
     + '#zptbVerModal{position:fixed;inset:0;z-index:9991;background:rgba(5,15,26,.55);display:none;align-items:center;justify-content:center;padding:18px}'
     + '#zptbVerCard{background:#fff;color:#1b2c40;border-radius:16px;max-width:380px;width:100%;padding:20px;box-shadow:0 18px 44px rgba(0,0,0,.3);font-family:inherit}'
     + '@media (prefers-color-scheme:dark){#zptbVerCard{background:#16222f;color:#e9eff6}}'
@@ -6858,9 +6872,9 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
     + '.zptb-ver-row{display:flex;gap:10px}.zptb-ver-row button{flex:1;border:0;border-radius:10px;padding:12px;font-size:15px;font-weight:800;cursor:pointer}'
     + '#zptbVerUpdate{background:#f5b921;color:#0b243c;display:none}#zptbVerCheck{background:#10304f;color:#fff}#zptbVerClose{background:#e8eff6;color:#10304f}';
   document.head.appendChild(css);
-  var btn = document.createElement('button');
-  btn.id = 'zptbVerBtn'; btn.type = 'button';
-  btn.textContent = '版本 Version ' + ZPTB_PAGE_VERSION;
+  var btn = document.getElementById('zptbVerBtn');
+  var desc = document.getElementById('zptbVerDesc');
+  if (desc && desc.className.indexOf('entry-desc') >= 0) desc.textContent = '当前版本 Current: ' + ZPTB_PAGE_VERSION + ' · 点这里检查有没有新版 Tap to check for a new version';
   var modal = document.createElement('div');
   modal.id = 'zptbVerModal';
   modal.innerHTML = '<div id="zptbVerCard"><h3>版本检查 Version Check</h3>'
@@ -6868,11 +6882,12 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
     + '<button id="zptbVerUpdate" type="button">更新并重启 Update &amp; Restart</button>'
     + '<button id="zptbVerCheck" type="button">检查 Check</button>'
     + '<button id="zptbVerClose" type="button">关闭 Close</button></div></div>';
-  function mount(){ document.body.appendChild(btn); document.body.appendChild(modal); }
+  function mount(){ document.body.appendChild(modal); }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
   function msg(t){ var m=document.getElementById('zptbVerMsg'); if(m) m.textContent=t; }
   function showUpdate(){ var u=document.getElementById('zptbVerUpdate'); if(u) u.style.display='block';
-    btn.classList.add('has-new'); btn.textContent='有新版 New Version · 更新 Update'; }
+    if (btn) btn.classList.add('has-new');
+    if (desc) desc.textContent = desc.className.indexOf('entry-desc') >= 0 ? ('有新版 New version: ' + latest + ' · 点这里更新 Tap to update') : ('New version: ' + latest); }
   function check(manual){
     if (checking) return; checking = true;
     if (manual) msg('正在检查… Checking…\n当前版本 Current: ' + ZPTB_PAGE_VERSION);
@@ -6891,7 +6906,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       .catch(function(){ if (manual) msg('检查失败，请联网再试。Check failed, please retry online. 当前 Current: ' + ZPTB_PAGE_VERSION); })
       .then(function(){ checking = false; });
   }
-  btn.addEventListener('click', function(){
+  window.zptbVersionCheck = function(){ modal.style.display='flex'; check(true); };
+  if (btn) btn.addEventListener('click', function(){
     modal.style.display = 'flex';
     if (latest && latest !== ZPTB_PAGE_VERSION) showUpdate();
     check(true);
@@ -6907,7 +6923,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       } else done();
     }
   });
-  setTimeout(function(){ check(false); }, 2500);
+  if (btn) setTimeout(function(){ check(false); }, 2500);
 })();
 </script>
 </body>
