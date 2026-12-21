@@ -6359,8 +6359,17 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
   .zptb-ai-user{ align-self:flex-end; background:#1280cf; color:#fff; border-bottom-right-radius:4px; }
   .zptb-ai-bot{ align-self:flex-start; background:#fff; border:1px solid #dfe8f1; border-bottom-left-radius:4px; }
   .zptb-ai-err{ align-self:flex-start; background:#fdf0ef; border:1px solid #f2c4c0; color:#8f2b23; }
-  #zptbAiChips{ flex:0 0 auto; display:flex; gap:8px; flex-wrap:wrap; padding:10px 12px 2px; background:#f2f6fa; }
-  .zptb-ai-chip{ border:1px solid #b9cfe2; background:#fff; color:#10304f; border-radius:999px;
+  #zptbAiQuick{ flex:0 0 auto; background:#f2f6fa; border-top:1px solid #e3ebf3; }
+  #zptbAiQuickToggle{ display:flex; align-items:center; gap:6px; width:100%; border:none;
+    background:transparent; color:#10304f; font-size:12.5px; font-weight:700;
+    padding:7px 14px 3px; cursor:pointer; text-align:left; }
+  #zptbAiQuickToggle .chev{ margin-left:auto; font-size:11px; font-weight:600; opacity:.7; }
+  #zptbAiChips{ display:flex; gap:8px; flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden;
+    padding:6px 12px 10px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  #zptbAiChips::-webkit-scrollbar{ display:none; }
+  #zptbAiQuick.collapsed #zptbAiChips{ display:none; }
+  #zptbAiQuick.collapsed #zptbAiQuickToggle{ padding-bottom:7px; }
+  .zptb-ai-chip{ flex:0 0 auto; white-space:nowrap; border:1px solid #b9cfe2; background:#fff; color:#10304f; border-radius:999px;
     padding:6px 12px; font-size:13px; cursor:pointer; }
   #zptbAiForm{ flex:0 0 auto; display:flex; gap:8px; padding:12px; background:#fff;
     border-top:1px solid #e3ebf3; padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px)); }
@@ -6378,7 +6387,10 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
     <button id="zptbAiClose" type="button" aria-label="关闭 Close">✕</button>
   </div>
   <div id="zptbAiMsgs"></div>
-  <div id="zptbAiChips"></div>
+  <div id="zptbAiQuick">
+    <button id="zptbAiQuickToggle" type="button" aria-expanded="true" aria-controls="zptbAiChips"><span>快捷问题 Quick questions</span><span class="chev" id="zptbAiQuickChev">收起 ▾</span></button>
+    <div id="zptbAiChips"></div>
+  </div>
   <form id="zptbAiForm">
     <input id="zptbAiInput" type="text" autocomplete="off"
       placeholder="输入问题 Type your question…">
@@ -6456,11 +6468,24 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
     b.addEventListener('click', function () { ask(c); });
     chipsEl.appendChild(b);
   });
+  var quickEl = document.getElementById('zptbAiQuick');
+  var quickToggle = document.getElementById('zptbAiQuickToggle');
+  var quickChev = document.getElementById('zptbAiQuickChev');
+  function setQuick(open) {
+    if (!quickEl) return;
+    quickEl.classList.toggle('collapsed', !open);
+    if (quickToggle) quickToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (quickChev) quickChev.textContent = open ? '收起 ▾' : '展开 ▸';
+  }
+  if (quickToggle) quickToggle.addEventListener('click', function () {
+    setQuick(quickEl.classList.contains('collapsed'));
+  });
 
   function ask(text) {
     text = String(text || '').trim();
     if (!text || busy) return;
     busy = true; sendBtn.disabled = true;
+    setQuick(false);
     addMsg(text, 'zptb-ai-user');
     history.push({ role: 'user', content: text });
     var loading = addMsg('正在想… Thinking…', 'zptb-ai-bot');
