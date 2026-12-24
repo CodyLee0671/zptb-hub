@@ -1768,7 +1768,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.24.11 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.24.12 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -5829,7 +5829,11 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         { id: 'suit', zh: '西装定制', en: 'Suit Customisation' },
         { id: 'warehouse', zh: '仓储系统', en: 'Warehouse' },
         { id: 'procurement', zh: '采购', en: 'Procurement' },
-        { id: 'fsa', zh: 'FSA稽核', en: 'FSA Audit' }
+        { id: 'fsa', zh: 'FSA稽核', en: 'FSA Audit' },
+        { id: 'hardware', zh: '五金厂下单', en: 'Hardware Factory Orders' },
+        { id: 'furniture', zh: '家具厂下单', en: 'Furniture Factory Orders' },
+        { id: 'customers', zh: '客户管理', en: 'Customers' },
+        { id: 'nps', zh: '电话回访与NPS', en: 'Follow-up Calls & NPS' }
       ];
       var learnCourses = [];
       var learnUsers = [];
@@ -7026,7 +7030,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
     msgsEl.scrollTop = msgsEl.scrollHeight;
     return d;
   }
-  var CHIPS = ['怎么录付款？', '交货风险分析', '报价参考', '异常订单', '呆滞库存', '补货建议', '扣分趋势', 'How do I record a payment?', 'Delivery risk analysis', 'Quote reference', 'Abnormal orders', 'Slow-moving stock', 'Replenishment advice', 'FSA deduction trend'];
+  var CHIPS = ['五金厂怎么下单？', '家具附件怎么加？', '怎么添加客户？', 'NPS怎么算？', '回访电话怎么说？', '下拉选项在哪加？', '怎么录付款？', '交货风险分析', '待回访逾期和低分未处理', '五金家具交货和尾款风险', '客户多久没下单了？', '哪些客户先联系？', 'NPS趋势怎么样？', '回款风险', '异常订单', '销量趋势', 'How do I place a hardware order?', 'How do I add furniture photos?', 'How do I add a customer?', 'How is NPS calculated?', 'What do I say on a follow-up call?', 'Where do I add dropdown options?', 'How do I record a payment?', 'Delivery risk analysis', 'Overdue follow-ups and open low scores', 'Hardware & furniture delivery and balance risks', 'Which customers have not ordered for a long time?', 'Which customers should I contact first?', 'How is the NPS trend?', 'Payment risk', 'Abnormal orders', 'Sales trend'];
   CHIPS.forEach(function (c) {
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'zptb-ai-chip'; b.textContent = c;
@@ -7411,7 +7415,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.24.11';
+  var ZPTB_PAGE_VERSION = '2026.12.24.12';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
