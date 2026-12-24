@@ -783,6 +783,13 @@
       .user-row:hover, .user-row:focus-visible { border-color: var(--line); background: var(--surface2); outline: none; }
 
       .danger-zone .btn { flex: 1 1 200px; }
+      .clear-group { margin-top: 18px; }
+      .clear-group h3 { margin: 0 0 4px; font-size: 16px; }
+      .clear-group h3 .en { font-size: 13px; opacity: .75; margin-left: 6px; }
+      .clear-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+      .clear-grid .btn.danger { display: block; flex: 1 1 220px; text-align: left; white-space: normal; line-height: 1.35; padding: 12px 14px; }
+      .clear-grid .btn.danger .clear-desc { display: block; font-size: 12.5px; font-weight: 400; opacity: .85; margin-top: 3px; }
+      .clear-grid .btn.danger.clear-all { flex: 1 1 100%; }
 
       /* ---------- Learning settings ---------- */
       /* iOS gives input[type=date] an intrinsic width wider than its box;
@@ -1761,7 +1768,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.24.9 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.24.10 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -1919,13 +1926,37 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           </div>
           <div class="panel danger-zone">
             <h2>一键清空<span class="en">Clear Data</span></h2>
-            <p class="desc">只清业务数据，<strong>账号永远不会被清空</strong>，登录和权限都不受影响。清空后所有设备同步后都会删掉这些数据，清掉的数据找不回来。<br />This clears business data only — <strong>accounts are never cleared</strong>, and logins and permissions are unaffected. Cleared data cannot be recovered.</p>
-            <div class="btn-row">
-              <button type="button" class="btn danger" data-clear="all">清空全部业务数据 Clear All</button>
-              <button type="button" class="btn danger" data-clear="warehouse">清空仓库数据 Clear Warehouse</button>
-              <button type="button" class="btn danger" data-clear="procurement">清空采购数据 Clear Procurement</button>
-              <button type="button" class="btn danger" data-clear="suit">清空西装数据 Clear Suit</button>
-              <button type="button" class="btn danger" data-clear="bulk">清空大货订单数据 Clear Bulk Orders</button>
+            <p class="desc">只清业务数据，<strong>账号、款式库、五金家具产品库、FSA 员工名单、基础资料选项和设置、学习进度证书永远不会被清空</strong>。清空后各设备刷新拉取后都会删掉这些数据，本机旧待上传队列也会清掉，清掉的数据找不回来。每个按钮点下去都会两次确认。<br />Business data only — <strong>accounts, style/product libraries, FSA employee list, master-data options, settings and learning records are never cleared</strong>. After a clear, devices drop the cleared copies and old pending uploads on the next Refresh / Pull. Cleared data cannot be recovered. Every button asks twice.</p>
+            <div class="clear-group">
+              <div class="clear-grid">
+                <button type="button" class="btn danger clear-all" data-clear="all">清空全部业务数据 Clear All Business Data<span class="clear-desc">制衣/五金/家具/西装订单、仓库、采购、客户、满意度、FSA 扣分、审批、通知全清；保留账号、款式库、产品库、员工名单、设置、学习。Everything below; keeps accounts, libraries, employee list, settings, learning.</span></button>
+              </div>
+            </div>
+            <div class="clear-group">
+              <h3>按厂 / 订单<span class="en">By Factory / Orders</span></h3>
+              <div class="clear-grid">
+                <button type="button" class="btn danger" data-clear="bulk">清空制衣厂大货订单 Clear Garment Bulk Orders<span class="clear-desc">大货订单和大货客户；保留款式库。Bulk orders + bulk customers; style library stays.</span></button>
+                <button type="button" class="btn danger" data-clear="hardware">清空五金厂订单 Clear Hardware Orders<span class="clear-desc">五金订单、付款、附件、关联满意度和审批；保留客户和产品库。Orders, payments, files, linked surveys/approvals; customers &amp; products stay.</span></button>
+                <button type="button" class="btn danger" data-clear="furniture">清空家具厂订单 Clear Furniture Orders<span class="clear-desc">家具订单、付款、附件、关联满意度和审批；保留客户和产品库。Orders, payments, files, linked surveys/approvals; customers &amp; products stay.</span></button>
+                <button type="button" class="btn danger" data-clear="suit">清空西装定制数据 Clear Suit Orders<span class="clear-desc">西装定制订单。Suit tailoring orders.</span></button>
+                <button type="button" class="btn danger" data-clear="warehouse">清空仓库数据 Clear Warehouse<span class="clear-desc">仓储盘点和查货/入库记录。Warehouse stocktaking and check/inbound records.</span></button>
+                <button type="button" class="btn danger" data-clear="procurement">清空采购数据 Clear Procurement<span class="clear-desc">采购单。Purchase orders.</span></button>
+              </div>
+            </div>
+            <div class="clear-group">
+              <h3>客户与回访<span class="en">Customers &amp; Surveys</span></h3>
+              <div class="clear-grid">
+                <button type="button" class="btn danger" data-clear="customers">清空客户管理数据 Clear Customers<span class="clear-desc">客户名单和全部满意度/NPS；保留各厂订单，订单上的客户资料不丢。Customer list + all surveys/NPS; orders and their customer details stay.</span></button>
+                <button type="button" class="btn danger" data-clear="surveys">只清空满意度 / NPS Clear Surveys / NPS<span class="clear-desc">只清回访调查和 NPS 分数；保留客户和订单。Surveys and NPS scores only; customers &amp; orders stay.</span></button>
+              </div>
+            </div>
+            <div class="clear-group">
+              <h3>其他<span class="en">Other</span></h3>
+              <div class="clear-grid">
+                <button type="button" class="btn danger" data-clear="fsa">清空 FSA 扣分记录 Clear FSA Deductions<span class="clear-desc">只清扣分记录和证据照片；保留员工名单和扣分标准。Deduction records + evidence photos only; employee list &amp; standards stay.</span></button>
+                <button type="button" class="btn danger" data-clear="approvals">清空审批记录 Clear Approvals<span class="clear-desc">待审批和审批历史（大货/仓储/五金家具/付款/改分）；保留业务数据本身。Pending + history for all approval kinds; business data stays.</span></button>
+                <button type="button" class="btn danger" data-clear="notifications">清空通知 Clear Notifications<span class="clear-desc">铃铛通知全部清掉，角标归零；保留业务数据和推送订阅。All bell notifications; business data and push subscriptions stay.</span></button>
+              </div>
             </div>
           </div>
         </div>
@@ -2260,7 +2291,23 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         bulk_orders: '大货订单 Bulk Order',
         fsa_deductions: 'FSA 扣分 FSA Deduction',
         fsa_employees: 'FSA 员工名单 FSA Employees',
-        customers: '大货客户 Bulk Customer'
+        customers: '大货客户 Bulk Customer',
+        factory_orders: '五金/家具订单 Hardware/Furniture Order',
+        crm_customers: '客户管理客户 CRM Customer',
+        crm_surveys: '满意度/NPS Survey / NPS',
+        factory_approval_requests: '五金家具/改分审批 Factory/Survey Approval',
+        delete_requests: '删除审批 Delete Approval',
+        edit_requests: '仓储修改审批 Warehouse Edit Approval',
+        order_status_requests: '大货状态审批 Bulk Status Approval',
+        bulk_edit_requests: '大货修改审批 Bulk Edit Approval',
+        bulk_payment_delete_requests: '大货删付款审批 Bulk Payment-Delete Approval',
+        notifications: '通知 Notification',
+        file_objects: '附件记录 Attachment Record',
+        photo_objects: '照片记录 Photo Record',
+        low_stock_alerts: '低库存提醒状态 Low-stock Alert State',
+        codes: '扫码登记 Scan Code Registry',
+        po_stocked_in: '采购入库标记 PO Stocked-in Mark',
+        audit_log: '操作记录 Audit Log'
       };
       var ACTION_LABELS = {
         push: '同步数据 Sync Push',
@@ -2307,9 +2354,30 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       var CLEAR_LABELS = {
         all: '全部业务数据 All Business Data',
         warehouse: '仓库数据 Warehouse Data',
-        suit: '西装数据 Suit Data',
+        suit: '西装定制数据 Suit Order Data',
         procurement: '采购数据 Procurement Data',
-        bulk: '大货订单数据 Bulk Order Data'
+        bulk: '制衣厂大货订单 Garment Bulk Orders',
+        hardware: '五金厂订单 Hardware Orders',
+        furniture: '家具厂订单 Furniture Orders',
+        customers: '客户管理数据 Customers',
+        surveys: '满意度 / NPS Surveys / NPS',
+        fsa: 'FSA 扣分记录 FSA Deductions',
+        approvals: '审批记录 Approvals',
+        notifications: '通知 Notifications'
+      };
+      var CLEAR_DESCS = {
+        all: '清掉：制衣/五金/家具/西装订单、仓库、采购、客户、满意度/NPS、FSA 扣分、全部审批、全部通知。保留：账号权限、款式库、五金家具产品库、FSA 员工名单、基础资料选项和设置、学习进度证书。Clears garment/hardware/furniture/suit orders, warehouse, procurement, customers, surveys/NPS, FSA deductions, all approvals and notifications. Keeps accounts, style/product libraries, FSA employee list, options, settings and learning records.',
+        warehouse: '清掉仓储盘点和查货/入库记录，保留其他数据。Clears warehouse stocktaking and check/inbound records; everything else stays.',
+        suit: '清掉西装定制订单，保留其他数据。Clears suit tailoring orders; everything else stays.',
+        procurement: '清掉采购单，保留其他数据。Clears purchase orders; everything else stays.',
+        bulk: '清掉大货订单和大货客户及关联审批，保留款式库和其他厂数据。Clears bulk orders, bulk customers and linked approvals; style library and other factories stay.',
+        hardware: '清掉五金订单、付款、附件、关联满意度和审批，保留客户、产品库和家具厂数据。Clears hardware orders, payments, files, linked surveys and approvals; customers, product library and furniture data stay.',
+        furniture: '清掉家具订单、付款、附件、关联满意度和审批，保留客户、产品库和五金厂数据。Clears furniture orders, payments, files, linked surveys and approvals; customers, product library and hardware data stay.',
+        customers: '清掉客户名单和全部满意度/NPS，保留各厂订单，订单上的客户资料不丢。Clears the customer list and all surveys/NPS; factory orders and their customer details stay.',
+        surveys: '只清满意度回访和 NPS 分数，保留客户和订单。Clears surveys and NPS scores only; customers and orders stay.',
+        fsa: '只清 FSA 扣分记录和证据照片，保留员工名单和扣分标准设置。Clears FSA deduction records and evidence photos only; employee list and standards stay.',
+        approvals: '清掉待审批和审批历史（大货/仓储/五金家具/付款/改分），保留业务数据本身。Clears pending and past approvals of every kind; the business data itself stays.',
+        notifications: '清掉全部铃铛通知、角标归零，保留业务数据和推送订阅。Clears all bell notifications; business data and push subscriptions stay.'
       };
       var ERROR_LABELS = {
         invalid_credentials: '用户名或密码不正确。\nIncorrect username or password.',
@@ -5038,14 +5106,15 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
 
       function startClear(scope) {
         var label = CLEAR_LABELS[scope];
+        var desc = CLEAR_DESCS[scope] || '';
         openModal(
           '确认清空 Confirm',
-          '要清空「' + esc(label) + '」吗？只清业务数据，账号不会被清空。<span class="en-line">Clear “' + esc(label) + '”? Business data only — accounts are never cleared.</span>',
+          '要清空「' + esc(label) + '」吗？<span class="en-line">' + esc(desc) + '</span>',
           '下一步 Next',
           function () {
             openModal(
               '最后确认 Final Confirmation',
-              '确定清空吗？所有设备上的数据都会同步删除，清掉的数据找不回来。<span class="en-line">Are you sure? This data will be deleted on all devices and cannot be recovered.</span>',
+              '确定清空「' + esc(label) + '」吗？各设备刷新拉取后都会删掉，本机旧待上传队列也会清掉，清掉的数据找不回来。账号不会被清空。<span class="en-line">Are you sure? Devices will drop this data and old pending uploads on the next Refresh / Pull. It cannot be recovered. Accounts are never cleared.</span>',
               '确定清空 Clear It',
               function () { doClear(scope, label); }
             );
@@ -5060,7 +5129,13 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           if (data && data.cleared) {
             for (var k in data.cleared) parts.push((TABLE_LABELS[k] || k) + '：' + data.cleared[k]);
           }
-          showMsg('admin-msg', '已清空「' + label + '」。' + (parts.length ? '\n' + parts.join('\n') : '') + '\nCleared.', true);
+          if (data && (data.files_deleted || data.photos_deleted)) {
+            parts.push('附件/照片文件已删 Files/photos deleted：' + ((data.files_deleted || 0) + (data.photos_deleted || 0)));
+          }
+          var warn = (data && data.warnings && data.warnings.length)
+            ? '\n注意：有 ' + data.warnings.length + ' 个附件文件没删掉，记录已清，文件可能还留在服务器。Warning: ' + data.warnings.length + ' file(s) could not be deleted.' : '';
+          showMsg('admin-msg', '已清空「' + label + '」。' + (parts.length ? '\n' + parts.join('\n') : '') + warn + '\nCleared. 各设备刷新拉取后同步删除。Devices sync on next Refresh / Pull.', true);
+          if (typeof fetchNotifications === 'function') fetchNotifications();
           loadLog();
         }).catch(function (e) { showMsg('admin-msg', errText(e)); });
       }
@@ -7336,7 +7411,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.24.9';
+  var ZPTB_PAGE_VERSION = '2026.12.24.10';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
