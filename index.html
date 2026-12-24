@@ -1480,24 +1480,27 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
                 <path d="M9 17.5h4" />
               </svg>
             </span>
-            <h2 class="zptb-entry-title"><span class="zptb-entry-title-en">Bulk Orders</span><span class="zptb-entry-title-zh">大货下单</span></h2>
+            <h2 class="zptb-entry-title"><span class="zptb-entry-title-en">Place Order</span><span class="zptb-entry-title-zh">订单下单</span></h2>
             <p class="zptb-entry-desc">
-              大批量下单、一单多款、查订单、打印排产单。
-              <span class="en-line zptb-entry-desc-en">Bulk orders, multiple styles, lookup &amp; print sheets.</span>
+              制衣 / 五金 / 家具，选工厂下单。
+              <span class="en-line zptb-entry-desc-en">Choose a factory — garments, hardware or furniture — and place an order.</span>
             </p>
             <span class="go zptb-entry-go">进入 / Open <span class="arrow" aria-hidden="true">→</span></span>
           </a>
 
-          <a class="card zptb-entry-card" id="card-suit" href="https://zptb-suit.1316668677.workers.dev/">
+          <a class="card zptb-entry-card" id="card-crm" href="https://zptb-orders.1316668677.workers.dev/#crm">
             <span class="icon zptb-entry-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 4 4 7l2 4 2-1v10h8V10l2 1 2-4-5-3a3 3 0 0 1-6 0Z" />
+                <circle cx="9" cy="8" r="3.2" />
+                <path d="M3.5 19.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5" />
+                <path d="M15.5 5.4a3.2 3.2 0 0 1 0 5.9" />
+                <path d="M17.8 15.3c1.5.6 2.4 1.9 2.7 4.2" />
               </svg>
             </span>
-            <h2 class="zptb-entry-title"><span class="zptb-entry-title-en">Custom Tailoring</span><span class="zptb-entry-title-zh">西装定制</span></h2>
+            <h2 class="zptb-entry-title"><span class="zptb-entry-title-en">Customers</span><span class="zptb-entry-title-zh">客户管理</span></h2>
             <p class="zptb-entry-desc">
-              量体记录、选面料辅料，导出定制单。
-              <span class="en-line zptb-entry-desc-en">Measurements, fabrics &amp; Word order export.</span>
+              客户资料、三厂订单、满意度 NPS。
+              <span class="en-line zptb-entry-desc-en">Customer profiles, orders from all three factories &amp; NPS satisfaction.</span>
             </p>
             <span class="go zptb-entry-go">进入 / Open <span class="arrow" aria-hidden="true">→</span></span>
           </a>
@@ -1698,7 +1701,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.21.3 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.24.1 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -2128,10 +2131,28 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           ['approve', '审批状态 Approve Status'], ['export', '导出 / 打印 Export / Print'],
           ['payment_view', '查看收款 View Payments'], ['payment_add', '收款 Add Payments']
         ]},
+        { key: 'factory', zh: '五金家具订单', en: 'Hardware & Furniture Orders', perms: [
+          ['hardware_view', '五金查看 Hardware View'], ['hardware_create', '五金下单 Hardware Create Order'],
+          ['hardware_edit', '五金改单 Hardware Edit Order'],
+          ['furniture_view', '家具查看 Furniture View'], ['furniture_create', '家具下单 Furniture Create Order'],
+          ['furniture_edit', '家具改单 Furniture Edit Order'],
+          ['product_manage', '产品库加改 Product Library Manage'],
+          ['payment_view', '查看收款 View Payments'], ['payment_add', '收款 Add Payments'],
+          ['export', '导出 Export']
+        ]},
+        { key: 'crm', zh: '客户管理', en: 'Customers', perms: [
+          ['view', '查看 View'], ['create', '添加客户 Add Customers'], ['edit', '编辑客户 Edit Customers'],
+          ['survey', '满意度回访 Satisfaction Follow-up'], ['export', '宣传导出 Marketing Export'],
+          ['amount_view', '查看金额 View Amounts']
+        ]},
         { key: 'approve', zh: '审批权限', en: 'Approval Permissions', perms: [
           ['delete', '删除审批 Delete Approvals'], ['edit', '修改审批 Edit Approvals'],
           ['bulk_edit', '订单修改审批 Order Edit Approvals'], ['bulk_delete', '大货删除审批 Bulk Delete Approvals'],
-          ['payment_delete', '付款删除审批 Payment Delete Approvals']
+          ['payment_delete', '付款删除审批 Payment Delete Approvals'],
+          ['factory_edit', '五金家具订单修改审批 Hardware/Furniture Order Edit Approvals'],
+          ['factory_delete', '五金家具删除审批 Hardware/Furniture Delete Approvals'],
+          ['factory_payment_delete', '五金家具付款删除审批 Hardware/Furniture Payment Delete Approvals'],
+          ['survey_edit', '满意度改分审批 Satisfaction Score Edit Approvals']
         ]},
         { key: 'fsa', zh: 'FSA 稽核', en: 'FSA Audit', perms: [
           ['view', '查看 View'], ['deduct', '扣分 Deduct'], ['manage', '管理（申诉）Manage'],
@@ -2197,7 +2218,10 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         backup_failed: '自动备份失败 Scheduled Backup Failed',
         file_upload: '上传附件 File Uploaded',
         po_stock_in: '采购单入库 PO Stocked In',
-        po_stock_in_duplicate: '采购单重复入库被拦 Duplicate PO Stock-in Blocked'
+        po_stock_in_duplicate: '采购单重复入库被拦 Duplicate PO Stock-in Blocked',
+        crm_followup: '待回访提醒 Follow-up Reminder',
+        crm_low_nps: '低分客户 Low NPS Customer',
+        factory_approval: '五金家具审批 Hardware/Furniture Approval'
       };
       var CLEAR_LABELS = {
         all: '全部业务数据 All Business Data',
@@ -2395,6 +2419,23 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           return SITE_HOSTS[u.hostname] || null;
         } catch (e) { return null; }
       }
+      /* 客户管理查看权：crm.view 是明确开关；旧缓存账号还没有 crm 组时
+         按职责推导（文员 / 文员A / 文员B / 采购 / 程序员 / 老板默认能看，
+         管理员在 canAccessSite 里已直接放行）。
+         Customer view right: crm.view when set; legacy cached accounts
+         without a crm group derive it from duty (clerks, procurement,
+         programmer and the boss; admins pass in canAccessSite). */
+      function hasCrmView(perms, duty) {
+        perms = perms || {};
+        if (perms.crm && typeof perms.crm.view === 'boolean') return perms.crm.view;
+        return ['文员', '文员A', '文员B', '采购', '程序员', '老板'].indexOf(String(duty || '').trim()) >= 0;
+      }
+      /* 五金 / 家具任一查看或下单权（订单下单卡和进 orders 站都认）。
+         Any hardware/furniture view or create right. */
+      function hasFactoryOrder(perms) {
+        var f = (perms || {}).factory || {};
+        return !!(f.hardware_view || f.hardware_create || f.furniture_view || f.furniture_create);
+      }
       function canAccessSite(site) {
         if (!me || !site) return false;
         if (me.role === 'admin') return true;
@@ -2402,6 +2443,13 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         /* 学习网站的权限叫 access，不叫 view。Learning uses access, not view. */
         if (site === 'learn') return !!(perms.learn && (perms.learn.access || perms.learn.view));
         if (site === 'warehouse') return !!(perms.warehouse && (perms.warehouse.view || perms.warehouse.pda));
+        /* 订单下单和客户管理都在 orders 站：制衣查看、五金/家具查看或
+           下单、客户管理查看，任一成立就能进。
+           Place Order and Customers both live on the orders site: bulk
+           view, any hardware/furniture view/create, or customer view. */
+        if (site === 'bulk' || site === 'crm' || site === 'factory') {
+          return !!((perms.bulk && perms.bulk.view) || hasFactoryOrder(perms) || hasCrmView(perms, me.duty));
+        }
         return !!(perms[site] && perms[site].view);
       }
       function hasLearnAccess() {
@@ -2490,7 +2538,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         return !!((perms.bulk && perms.bulk.approve) || me.duty === '老板' || me.duty === '文员A');
       }
       function hasAnyApprove() {
-        return ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete'].some(hasApprove);
+        return ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete', 'factory_edit', 'factory_delete', 'factory_payment_delete', 'survey_edit'].some(hasApprove);
       }
       function hasBulkApprove() { return hasApprove('bulk_edit'); }
       /* 设置首页入口可见性：订单修改审批和大货删除审批两个入口只给有
@@ -2546,20 +2594,27 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         var perms = me.permissions || {};
         var isAdmin = me.role === 'admin';
         function has(site) { return isAdmin || !!(perms[site] && (perms[site].view || (site === 'warehouse' && perms[site].pda))); }
-        var w = has('warehouse'), s = has('suit'), p = has('procurement'), b = has('bulk'), f = has('fsa');
+        var w = has('warehouse'), p = has('procurement'), f = has('fsa');
+        /* 订单下单卡：制衣查看、五金/家具任一查看或下单、客户管理查看，
+           任一成立就显示；客户管理卡看 crm.view（旧缓存按职责推导）。
+           Place Order shows on bulk view, any hardware/furniture
+           view/create, or customer view; Customers shows on crm.view
+           (legacy accounts derive it from duty). Admins see both. */
+        var crm = isAdmin || hasCrmView(perms, me.duty);
+        var b = isAdmin || !!(perms.bulk && perms.bulk.view) || hasFactoryOrder(perms) || crm;
         var canSettings = true; /* everyone has notification settings */
-        /* 只开学习网站的账号：五站卡片和设置都不显示，只给学习站入口和退出，
+        /* 只开学习网站的账号：六个入口都不显示，只给学习站入口和退出，
            不报错、不绕圈。Learning-only accounts see just the learning-site
            entry and log out — no error, no redirect loop. */
-        var learnOnly = !isAdmin && !w && !s && !p && !b && !f && !hasAnyApprove() && !hasLearnManage() && !hasFsaSettings() && hasLearnAccess();
-        $('card-warehouse').classList.toggle('hidden', !w);
-        $('card-suit').classList.toggle('hidden', !s);
-        $('card-procurement').classList.toggle('hidden', !p);
+        var learnOnly = !isAdmin && !w && !p && !b && !crm && !f && !hasAnyApprove() && !hasLearnManage() && !hasFsaSettings() && hasLearnAccess();
         $('card-bulk').classList.toggle('hidden', !b);
+        $('card-crm').classList.toggle('hidden', !crm);
+        $('card-warehouse').classList.toggle('hidden', !w);
+        $('card-procurement').classList.toggle('hidden', !p);
         $('card-fsa').classList.toggle('hidden', !f);
         $('card-admin').classList.toggle('hidden', !canSettings);
         $('learn-only').classList.toggle('hidden', !learnOnly);
-        $('no-sites').classList.toggle('hidden', !!(w || s || p || b || f || canSettings || learnOnly));
+        $('no-sites').classList.toggle('hidden', !!(b || crm || w || p || f || canSettings || learnOnly));
         applyAdminMenuVisibility();
         /* 订单进度区：只有管理员和老板 / 文员（含文员A、文员B）能看，
            其它职责整个区都不显示。第一次显示时自动拉一次数据。
@@ -3427,7 +3482,10 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           'suit': 'https://zptb-suit.1316668677.workers.dev/',
           'procurement': 'https://zptb-cai-gou.1316668677.workers.dev/',
           'bulk': 'https://zptb-orders.1316668677.workers.dev/',
-          'bulk-orders': 'https://zptb-orders.1316668677.workers.dev/'
+          'bulk-orders': 'https://zptb-orders.1316668677.workers.dev/',
+          'factory': 'https://zptb-orders.1316668677.workers.dev/',
+          'crm': 'https://zptb-orders.1316668677.workers.dev/#crm',
+          'customers': 'https://zptb-orders.1316668677.workers.dev/#crm'
         };
         var url = targets[link];
         if (url) {
@@ -3632,7 +3690,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       });
 
       $('card-admin').addEventListener('click', function () { openAdmin(); });
-      [['card-warehouse', 'warehouse'], ['card-suit', 'suit'], ['card-procurement', 'procurement'], ['card-bulk', 'bulk'], ['card-fsa', 'fsa']].forEach(function (pair) {
+      [['card-bulk', 'bulk'], ['card-crm', 'crm'], ['card-warehouse', 'warehouse'], ['card-procurement', 'procurement'], ['card-fsa', 'fsa']].forEach(function (pair) {
         var cardEl = $(pair[0]);
         if (!cardEl) return;
         cardEl.addEventListener('click', function (ev) {
@@ -3693,18 +3751,23 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           /* 文员A 是总负责：多给大货订单的审批状态权限，能批文员B 的改状态申请；
              文员B 和未分级的文员不给审批，改状态要向上提交等批准。
              Clerk A (lead) also gets bulk approve; Clerk B / ungraded clerks do not. */
-          if (duty === '文员A') { set('bulk', ['view', 'create', 'edit', 'approve', 'export', 'payment_view', 'payment_add']); set('approve', ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete']); set('fsa', ['view', 'manage', 'employees', 'standards']); set('ai', ['chat']); }
-          else set('bulk', ['view', 'create', 'edit', 'export']);
+          if (duty === '文员A') { set('bulk', ['view', 'create', 'edit', 'approve', 'export', 'payment_view', 'payment_add']); set('factory', ['hardware_view', 'hardware_create', 'hardware_edit', 'furniture_view', 'furniture_create', 'furniture_edit', 'product_manage', 'payment_view', 'payment_add', 'export']); set('crm', ['view', 'create', 'edit', 'survey', 'export', 'amount_view']); set('approve', ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete', 'factory_edit', 'factory_delete', 'factory_payment_delete', 'survey_edit']); set('fsa', ['view', 'manage', 'employees', 'standards']); set('ai', ['chat']); }
+          /* 文员B / 未分级文员：客户管理基础四项开，五金家具全关。
+             Clerk B / ungraded clerks: basic customer rights, no factory rights. */
+          else { set('bulk', ['view', 'create', 'edit', 'export']); set('crm', ['view', 'create', 'edit', 'survey']); }
         } else if (duty === '采购') {
           set('procurement', ['view', 'create', 'edit', 'export']);
           set('warehouse', ['view', 'check']);
           set('bulk', ['view']);
+          set('crm', ['view', 'create', 'edit', 'survey']);
         } else if (duty === '老板') {
           set('warehouse', ['view']);
           set('suit', ['view']);
           set('procurement', ['view']);
           set('bulk', ['view', 'approve', 'export', 'payment_view', 'payment_add']);
-          set('approve', ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete']);
+          set('factory', ['hardware_view', 'hardware_create', 'hardware_edit', 'furniture_view', 'furniture_create', 'furniture_edit', 'product_manage', 'payment_view', 'payment_add', 'export']);
+          set('crm', ['view', 'create', 'edit', 'survey', 'export', 'amount_view']);
+          set('approve', ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete', 'factory_edit', 'factory_delete', 'factory_payment_delete', 'survey_edit']);
           set('fsa', ['view', 'deduct', 'manage', 'employees', 'standards']);
           set('ai', ['chat']);
         } else if (duty === '稽核') {
@@ -3714,6 +3777,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           set('suit', ['view']);
           set('procurement', ['view']);
           set('bulk', ['view']);
+          set('crm', ['view', 'create', 'edit', 'survey']);
         }
         return o;
       }
@@ -3753,7 +3817,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         });
         return o;
       }
-      function writePerms(prefix, perms) {
+      function writePerms(prefix, perms, duty) {
         var o = blankPerms();
         if (perms) {
           PERM_GROUPS.forEach(function (g) {
@@ -3785,12 +3849,41 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             if (!o.bulk.payment_view) o.bulk.payment_add = false;
           }
           /* 审批权限是后加的组：老账号没有 approve 时，有大货审批
-             就五项默认开（和服务器推导一致），保存不会悄悄关掉。 */
+             就默认全开（和服务器推导一致），保存不会悄悄关掉；已有
+             approve 组但缺新加的四项时，老板 / 文员A / 有大货审批的
+             人默认开，其余关。
+             Legacy accounts without an approve group derive all approval
+             rights from bulk.approve; accounts missing only the four new
+             approval keys derive those from duty / bulk.approve. */
+          var apprDerived = !!((perms.bulk && perms.bulk.approve) || duty === '老板' || duty === '文员A');
           if (!perms.approve || typeof perms.approve !== 'object') {
-            var apprDerived = !!(perms.bulk && perms.bulk.approve);
-            ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete'].forEach(function (k) {
+            ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete', 'factory_edit', 'factory_delete', 'factory_payment_delete', 'survey_edit'].forEach(function (k) {
               o.approve[k] = apprDerived;
             });
+          } else {
+            ['factory_edit', 'factory_delete', 'factory_payment_delete', 'survey_edit'].forEach(function (k) {
+              if (typeof perms.approve[k] !== 'boolean') o.approve[k] = apprDerived;
+            });
+          }
+          /* 五金家具 / 客户管理是后加的组：老账号没有 factory / crm 键时
+             按职责推导显示——老板 / 文员A 全开；文员 / 文员B / 采购 /
+             程序员客户管理基础四项开、其余关。保存时 readPerms 写出
+             完整对象，之后就以保存值为准。
+             Legacy accounts without factory/crm keys derive them from
+             duty: boss and Clerk A get everything; clerks, procurement
+             and programmer get the basic customer rights only. Saving
+             writes the full object via readPerms. */
+          if (!perms.factory || typeof perms.factory !== 'object') {
+            if (duty === '老板' || duty === '文员A') {
+              ['hardware_view', 'hardware_create', 'hardware_edit', 'furniture_view', 'furniture_create', 'furniture_edit', 'product_manage', 'payment_view', 'payment_add', 'export'].forEach(function (k) { o.factory[k] = true; });
+            }
+          }
+          if (!perms.crm || typeof perms.crm !== 'object') {
+            if (duty === '老板' || duty === '文员A') {
+              ['view', 'create', 'edit', 'survey', 'export', 'amount_view'].forEach(function (k) { o.crm[k] = true; });
+            } else if (['文员', '文员B', '采购', '程序员'].indexOf(duty) >= 0) {
+              ['view', 'create', 'edit', 'survey'].forEach(function (k) { o.crm[k] = true; });
+            }
           }
           /* FSA 设置拆细前的老账号：有 manage 就默认名单设置和扣分标准都开，
              编辑表单里先勾上，保存不会悄悄关掉。
@@ -3812,10 +3905,13 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
          取消「查看收款」自动取消「收款」。
          Add Payments requires View Payments. */
       (function () {
-        var pv = $('ufp-bulk-payment_view'), pa = $('ufp-bulk-payment_add');
-        if (!pv || !pa) return;
-        pa.addEventListener('change', function () { if (pa.checked) pv.checked = true; });
-        pv.addEventListener('change', function () { if (!pv.checked) pa.checked = false; });
+        [['ufp-bulk-payment_view', 'ufp-bulk-payment_add'],
+         ['ufp-factory-payment_view', 'ufp-factory-payment_add']].forEach(function (pair) {
+          var pv = $(pair[0]), pa = $(pair[1]);
+          if (!pv || !pa) return;
+          pa.addEventListener('change', function () { if (pa.checked) pv.checked = true; });
+          pv.addEventListener('change', function () { if (!pv.checked) pa.checked = false; });
+        });
       })();
       /* 审批开关勾上时自动勾对应查看：大货三类审批要能看大货订单，
          付款删除还要能查看收款，修改审批要能看仓储。 */
@@ -3824,6 +3920,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           'ufp-approve-bulk_edit': ['ufp-bulk-view'],
           'ufp-approve-bulk_delete': ['ufp-bulk-view'],
           'ufp-approve-payment_delete': ['ufp-bulk-view', 'ufp-bulk-payment_view'],
+          'ufp-approve-factory_payment_delete': ['ufp-factory-payment_view'],
+          'ufp-approve-survey_edit': ['ufp-crm-view'],
           'ufp-approve-edit': ['ufp-warehouse-view']
         };
         Object.keys(map).forEach(function (id) {
@@ -3891,6 +3989,9 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         ['approval', '审批提醒', 'Approvals', '有人提交审批、审批通过/被驳回 Approval requests and decisions'],
         ['low_stock', '低库存提醒', 'Low Stock', '货物库存太低时 Stock running low'],
         ['procurement', '采购单提醒', 'Purchase Orders', '有新的采购单 New purchase orders'],
+        ['crm_followup', '待回访提醒', 'Follow-up Reminders', '客户满意度待回访时 Customer satisfaction follow-ups due'],
+        ['crm_low_nps', '低分客户', 'Low NPS Customers', '客户满意度出现低分时 Low customer satisfaction scores'],
+        ['factory_approval', '五金家具审批', 'Hardware/Furniture Approvals', '五金/家具订单审批申请与结果 Hardware/furniture order approval requests and decisions'],
         ['other', '其他提醒', 'Other', '其他系统通知 Other system notices']
       ];
       function loadNotifSettings() {
@@ -4070,7 +4171,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         $('uf-password').placeholder = '不重置就留空；填了新密码，他要用新密码登录 Leave blank to keep it; a new password takes effect at once';
         $('uf-role').value = u.role === 'admin' ? 'admin' : 'staff';
         setDutyForm(u.duty || '');
-        writePerms('ufp', u.permissions);
+        writePerms('ufp', u.permissions, u.duty || '');
         $('uf-disabled').checked = !!u.disabled;
         $('uf-disabled-wrap').classList.remove('hidden');
         $('uf-submit').textContent = '保存修改 Save Changes';
@@ -6858,7 +6959,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.21.3';
+  var ZPTB_PAGE_VERSION = '2026.12.24.1';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
