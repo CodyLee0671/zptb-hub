@@ -329,6 +329,9 @@
       .op-row.urgent-red .days { color: var(--red); }
       .op-row.urgent-yellow .days { color: var(--warn-ink); }
       .op-footnote { font-size: 12.5px; color: var(--ink2); line-height: 1.7; margin: 12px 2px 0; }
+      .op-panel-head .op-open { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--navy); text-decoration: none; white-space: nowrap; }
+      @media (prefers-color-scheme: dark){ .op-panel-head .op-open { color: #f5b921; } }
+      .op-amount { font-size: 13.5px; font-weight: 700; margin-top: 3px; }
 
       /* ---------- Big-screen rotation (office / factory TV) ----------
          Full-screen navy overlay, huge type readable across a room.
@@ -1448,23 +1451,41 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <button type="button" class="btn ghost small" id="op-refresh">刷新 Refresh</button>
             <button type="button" class="btn ghost small" id="op-bigscreen">订单全屏播放 Full Screen</button>
           </div>
-          <p class="op-bigscreen-note">办公室电视全屏显示，大货和西装订单自动轮流播放。红色＝已逾期或快到期，黄色＝7天内交货。<br />Full-screen order display for the office TV. Bulk and suit orders rotate automatically. Red = overdue or due soon, yellow = due within 7 days.</p>
+          <p class="op-bigscreen-note">四个框分别是制衣厂、五金厂、家具厂、西装定制未交货订单。红色＝已逾期或 3 天内交货，黄色＝7 天内交货。办公室电视全屏播放大货和西装订单。<br />Four boxes: undelivered Garment, Hardware, Furniture and Suit orders. Red = overdue or due within 3 days, yellow = due within 7 days. The office TV rotates bulk and suit orders full-screen.</p>
           <div id="op-error" class="op-error hidden" role="alert">
             <span>订单进度加载失败，请检查网络后重试。<br />Couldn’t load order progress — check your connection and retry.</span>
             <button type="button" class="btn ghost small" id="op-retry">重试 Retry</button>
           </div>
           <div class="op-grid">
-            <div class="panel op-panel">
+            <div class="panel op-panel" id="op-box-garment">
               <div class="op-panel-head">
-                <h3 class="op-panel-title">大货订单<span class="en">Bulk Orders</span></h3>
+                <h3 class="op-panel-title">制衣厂订单<span class="en">Garment Factory Orders</span></h3>
                 <span class="op-summary" id="op-bulk-summary"></span>
+                <a class="op-open" href="https://zptb-orders.1316668677.workers.dev/#garment" data-op-open="bulk">查订单 Open →</a>
               </div>
               <div id="op-bulk-list" class="op-scroll"><p class="empty">正在加载… Loading…</p></div>
             </div>
-            <div class="panel op-panel">
+            <div class="panel op-panel" id="op-box-hardware">
+              <div class="op-panel-head">
+                <h3 class="op-panel-title">五金厂订单<span class="en">Hardware Factory Orders</span></h3>
+                <span class="op-summary" id="op-hardware-summary"></span>
+                <a class="op-open" href="https://zptb-orders.1316668677.workers.dev/#hardware-orders" data-op-open="factory">查订单 Open →</a>
+              </div>
+              <div id="op-hardware-list" class="op-scroll"><p class="empty">正在加载… Loading…</p></div>
+            </div>
+            <div class="panel op-panel" id="op-box-furniture">
+              <div class="op-panel-head">
+                <h3 class="op-panel-title">家具厂订单<span class="en">Furniture Factory Orders</span></h3>
+                <span class="op-summary" id="op-furniture-summary"></span>
+                <a class="op-open" href="https://zptb-orders.1316668677.workers.dev/#furniture-orders" data-op-open="factory">查订单 Open →</a>
+              </div>
+              <div id="op-furniture-list" class="op-scroll"><p class="empty">正在加载… Loading…</p></div>
+            </div>
+            <div class="panel op-panel" id="op-box-suit">
               <div class="op-panel-head">
                 <h3 class="op-panel-title">西装定制订单<span class="en">Suit Orders</span></h3>
                 <span class="op-summary" id="op-suit-summary"></span>
+                <a class="op-open" href="https://zptb-suit.1316668677.workers.dev/" data-op-open="suit">查订单 Open →</a>
               </div>
               <div id="op-suit-list" class="op-scroll"><p class="empty">正在加载… Loading…</p></div>
             </div>
@@ -1740,7 +1761,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.24.7 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.24.8 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -2716,12 +2737,48 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
          duplicate row versions de-duped by id keeping the newest). */
       var opLoading = false;
       var opLoadedFor = '';
-      var OP_DUTIES = ['老板', '文员', '文员A', '文员B'];
+      /* 四个框逐框按权限显示：制衣看 bulk.view，五金/家具看
+         factory.hardware_view / furniture_view，西装看 suit.view；
+         没权限整框不显示。金额另看收款权限（制衣 bulk.payment_view，
+         五金家具 factory.payment_view 或 crm.amount_view，服务器
+         bootstrap 对没权限的账号本来就把金额脱敏）。
+         Each box follows its own view permission; amounts follow the
+         payment-view permission (bootstrap also masks them server-side). */
+      function opBoxPerms() {
+        if (!me) return { garment: false, hardware: false, furniture: false, suit: false };
+        if (me.role === 'admin') return { garment: true, hardware: true, furniture: true, suit: true };
+        var p = me.permissions || {};
+        var f = p.factory || {};
+        return {
+          garment: !!(p.bulk && p.bulk.view),
+          hardware: !!f.hardware_view,
+          furniture: !!f.furniture_view,
+          suit: !!(p.suit && p.suit.view)
+        };
+      }
+      function opAmountPerms() {
+        if (!me) return { garment: false, factory: false };
+        if (me.role === 'admin') return { garment: true, factory: true };
+        var p = me.permissions || {};
+        return {
+          garment: !!(p.bulk && p.bulk.payment_view),
+          factory: !!((p.factory && p.factory.payment_view) || (p.crm && p.crm.amount_view))
+        };
+      }
       function canSeeOrderProgress() {
-        if (!me) return false;
-        if (me.role === 'admin') return true;
-        var duty = String(me.duty || '').trim();
-        return OP_DUTIES.indexOf(duty) >= 0;
+        var b = opBoxPerms();
+        return b.garment || b.hardware || b.furniture || b.suit;
+      }
+      function paintOpBoxes() {
+        var b = opBoxPerms();
+        var map = { garment: 'op-box-garment', hardware: 'op-box-hardware',
+          furniture: 'op-box-furniture', suit: 'op-box-suit' };
+        Object.keys(map).forEach(function (k) {
+          var el = $(map[k]);
+          if (el) el.classList.toggle('hidden', !b[k]);
+        });
+        var bs = $('op-bigscreen');
+        if (bs) bs.classList.toggle('hidden', !(b.garment || b.suit));
       }
       function opPick(o, keys) {
         for (var i = 0; i < keys.length; i++) {
@@ -2759,6 +2816,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         if (o.delivered === true || o.is_delivered === true) return true;
         var s = String(o.status == null ? '' : o.status).trim().toLowerCase();
         if (!s) return false;
+        if (s.indexOf('partial') >= 0 || s.indexOf('部分') >= 0) return false;
         return s === 'delivered' || s === '已交货' || s === '已交付' || s === '交货完成' ||
           s.indexOf('delivered') >= 0 || s.indexOf('已交货') >= 0;
       }
@@ -2767,7 +2825,9 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         '待确认': '待确认 Pending', confirmed: '已确认 Confirmed',
         producing: '生产中 Producing', in_production: '生产中 Producing', processing: '生产中 Producing',
         '生产中': '生产中 Producing', '制作中': '制作中 Producing',
-        ready: '待交货 Ready', '待交货': '待交货 Ready'
+        ready: '待交货 Ready', '待交货': '待交货 Ready',
+        partially_delivered: '部分交货 Partially Delivered',
+        cancelled: '已取消 Cancelled'
       };
       function opStatusLabel(o) {
         var s = String(o.status == null ? '' : o.status).trim();
@@ -2866,7 +2926,19 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         if (typeof o.garments === 'number' && isFinite(o.garments)) return o.garments;
         return null;
       }
-      function opNormalize(o) {
+      function opAmountText(o) {
+        var total = opPick(o, ['total', 'total_amount', 'amount']);
+        if (total === undefined || total === null || !isFinite(Number(total))) return '';
+        var cur = String(opPick(o, ['currency']) || 'K');
+        var sym = cur === 'ZMW' || cur === 'K' ? 'K' : cur + ' ';
+        var t = '总金额 Total ' + sym + Number(total).toLocaleString('en-US', { maximumFractionDigits: 2 });
+        var bal = opPick(o, ['balance', 'balance_due', 'owing']);
+        if (bal !== undefined && bal !== null && isFinite(Number(bal)) && Number(bal) > 0) {
+          t += ' · 还欠 Owing ' + sym + Number(bal).toLocaleString('en-US', { maximumFractionDigits: 2 });
+        }
+        return t;
+      }
+      function opNormalize(o, showAmount) {
         var lines = opLinesOf(o);
         var date = opParseDate(opPick(o, ['delivery_date', 'deliveryDate', 'due_date', 'dueDate', 'delivery', 'deadline']));
         var days = null;
@@ -2879,6 +2951,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           date: date,
           days: days,
           statusLabel: opStatusLabel(o),
+          amount: showAmount ? opAmountText(o) : '',
           urgent: days === null ? 0 : (days <= 3 ? 2 : (days <= 7 ? 1 : 0))
         };
       }
@@ -2909,7 +2982,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         for (var k in latest) {
           var entry = latest[k];
           if (opIsDelivered(entry.d)) continue;
-          (entry.t === 'bulk_orders' ? bulk : suit).push(opNormalize(entry.d));
+          (entry.t === 'bulk_orders' ? bulk : suit).push(
+            opNormalize(entry.d, entry.t === 'bulk_orders' && opAmountPerms().garment));
         }
         function byDue(a, b) {
           if (a.date && b.date) return a.date.getTime() - b.date.getTime();
@@ -2920,6 +2994,25 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         bulk.sort(byDue);
         suit.sort(byDue);
         return { bulk: bulk, suit: suit };
+      }
+      /* 五金/家具订单在 factory_orders 表（不在 sync 拉取里），走
+         /api/crm/bootstrap：服务器已按 factory 查看权限过滤、按收款
+         权限脱敏金额，这里再按 factory 分框、去掉已交货/已取消。 */
+      function opFactoryOrders(boot, factory) {
+        var rows = (boot && Array.isArray(boot.orders)) ? boot.orders : [];
+        var showAmount = opAmountPerms().factory;
+        var out = rows.filter(function (o) {
+          if (!o || o.factory !== factory) return false;
+          var st = String(o.status || 'pending').toLowerCase();
+          return st !== 'delivered' && st !== 'cancelled' && !opIsDelivered(o);
+        }).map(function (o) { return opNormalize(o, showAmount); });
+        out.sort(function (a, b) {
+          if (a.date && b.date) return a.date.getTime() - b.date.getTime();
+          if (a.date) return -1;
+          if (b.date) return 1;
+          return 0;
+        });
+        return out;
       }
       function opRenderPanel(listEl, summaryEl, orders, url, siteKey) {
         var urgentCount = orders.filter(function (o) { return o.days !== null && o.days <= 7; }).length;
@@ -2950,6 +3043,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             ((o.summary || o.qty !== null) ? '<span class="op-detail" style="display:block">' +
               esc(o.summary || '') + (o.summary && o.qty !== null ? ' · ' : '') +
               (o.qty !== null ? '共 ' + esc(String(o.qty)) + ' 件 pcs' : '') + '</span>' : '') +
+            (o.amount ? '<span class="op-amount" style="display:block">' + esc(o.amount) + '</span>' : '') +
             '<span class="op-due"><span>交货 Delivery：' + (o.date ? esc(opFmtDate(o.date)) : '未填 Not set') + '</span>' +
             '<span class="days">' + esc(daysText) + '</span></span>';
           a.addEventListener('click', function (ev) {
@@ -2994,26 +3088,69 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         $('op-error').classList.add('hidden');
         var refreshBtn = $('op-refresh');
         if (refreshBtn) refreshBtn.disabled = true;
-        opPullAll().then(function (data) {
+        paintOpBoxes();
+        var boxes = opBoxPerms();
+        var pullP = (boxes.garment || boxes.suit)
+          ? opPullAll().then(function (data) { return { ok: true, data: data }; },
+              function () { return { ok: false }; })
+          : Promise.resolve({ ok: true, data: { rows: [] } });
+        var bootP = (boxes.hardware || boxes.furniture)
+          ? apiFetch('/api/crm/bootstrap').then(function (data) { return { ok: true, data: data }; },
+              function () { return { ok: false }; })
+          : Promise.resolve({ ok: true, data: { orders: [] } });
+        Promise.all([pullP, bootP]).then(function (res) {
           if (getToken() !== tok) return;
-          var orders = opExtractOrders(data);
-          opRenderPanel($('op-bulk-list'), $('op-bulk-summary'), orders.bulk, 'https://zptb-orders.1316668677.workers.dev/', 'bulk');
-          opRenderPanel($('op-suit-list'), $('op-suit-summary'), orders.suit, 'https://zptb-suit.1316668677.workers.dev/', 'suit');
+          var pull = res[0], boot = res[1];
+          if (!pull.ok && !boot.ok) throw new Error('both failed');
+          if (!pull.ok || !boot.ok) $('op-error').classList.remove('hidden');
+          if (pull.ok) {
+            var orders = opExtractOrders(pull.data);
+            opRenderPanel($('op-bulk-list'), $('op-bulk-summary'), orders.bulk,
+              'https://zptb-orders.1316668677.workers.dev/#garment', 'bulk');
+            opRenderPanel($('op-suit-list'), $('op-suit-summary'), orders.suit,
+              'https://zptb-suit.1316668677.workers.dev/', 'suit');
+          } else {
+            $('op-bulk-summary').textContent = '';
+            $('op-suit-summary').textContent = '';
+            $('op-bulk-list').innerHTML = '<p class="empty">加载失败 Load failed</p>';
+            $('op-suit-list').innerHTML = '<p class="empty">加载失败 Load failed</p>';
+          }
+          if (boot.ok) {
+            opRenderPanel($('op-hardware-list'), $('op-hardware-summary'),
+              opFactoryOrders(boot.data, 'hardware'),
+              'https://zptb-orders.1316668677.workers.dev/#hardware-orders', 'factory');
+            opRenderPanel($('op-furniture-list'), $('op-furniture-summary'),
+              opFactoryOrders(boot.data, 'furniture'),
+              'https://zptb-orders.1316668677.workers.dev/#furniture-orders', 'factory');
+          } else {
+            $('op-hardware-summary').textContent = '';
+            $('op-furniture-summary').textContent = '';
+            $('op-hardware-list').innerHTML = '<p class="empty">加载失败 Load failed</p>';
+            $('op-furniture-list').innerHTML = '<p class="empty">加载失败 Load failed</p>';
+          }
           opLoadedFor = (me ? (me.username || '') : '') + '|' + tok;
         }).catch(function () {
           if (getToken() !== tok) return;
-          /* 拉取失败不白屏：两个板块写明失败，板块上方给重试按钮。
-             On failure, say so in both panels and offer the retry bar. */
+          /* 拉取失败不白屏：四个框写明失败，板块上方给重试按钮。
+             On failure, say so in every box and offer the retry bar. */
           $('op-error').classList.remove('hidden');
-          $('op-bulk-summary').textContent = '';
-          $('op-suit-summary').textContent = '';
-          $('op-bulk-list').innerHTML = '<p class="empty">加载失败 Load failed</p>';
-          $('op-suit-list').innerHTML = '<p class="empty">加载失败 Load failed</p>';
+          ['op-bulk-summary', 'op-hardware-summary', 'op-furniture-summary', 'op-suit-summary']
+            .forEach(function (id) { $(id).textContent = ''; });
+          ['op-bulk-list', 'op-hardware-list', 'op-furniture-list', 'op-suit-list']
+            .forEach(function (id) { $(id).innerHTML = '<p class="empty">加载失败 Load failed</p>'; });
         }).then(function () {
           opLoading = false;
           if (refreshBtn) refreshBtn.disabled = false;
         });
       }
+      document.querySelectorAll('[data-op-open]').forEach(function (a) {
+        a.addEventListener('click', function (ev) {
+          if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+          ev.preventDefault();
+          var url = a.getAttribute('href');
+          redirectWithCode(url).catch(function () { window.location.href = url; });
+        });
+      });
       $('op-refresh').addEventListener('click', function () { loadOrderProgress(); });
       $('op-retry').addEventListener('click', function () { loadOrderProgress(); });
 
@@ -7172,7 +7309,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.24.7';
+  var ZPTB_PAGE_VERSION = '2026.12.24.8';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
