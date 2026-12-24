@@ -1451,7 +1451,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <button type="button" class="btn ghost small" id="op-refresh">刷新 Refresh</button>
             <button type="button" class="btn ghost small" id="op-bigscreen">订单全屏播放 Full Screen</button>
           </div>
-          <p class="op-bigscreen-note">四个框分别是制衣厂、五金厂、家具厂、西装定制未交货订单。红色＝已逾期或 3 天内交货，黄色＝7 天内交货。办公室电视全屏播放大货和西装订单。<br />Four boxes: undelivered Garment, Hardware, Furniture and Suit orders. Red = overdue or due within 3 days, yellow = due within 7 days. The office TV rotates bulk and suit orders full-screen.</p>
+          <p class="op-bigscreen-note">四个框分别是制衣厂、五金厂、家具厂、西装定制未交货订单。红色＝已逾期或 3 天内交货，黄色＝7 天内交货。办公室电视全屏按制衣、五金、家具、西装四类分开轮流播放。<br />Four boxes: undelivered Garment, Hardware, Furniture and Suit orders. Red = overdue or due within 3 days, yellow = due within 7 days. The office TV rotates Garment, Hardware, Furniture and Suit orders separately, full-screen.</p>
           <div id="op-error" class="op-error hidden" role="alert">
             <span>订单进度加载失败，请检查网络后重试。<br />Couldn’t load order progress — check your connection and retry.</span>
             <button type="button" class="btn ghost small" id="op-retry">重试 Retry</button>
@@ -1761,7 +1761,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.24.8 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.24.9 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -2778,7 +2778,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           if (el) el.classList.toggle('hidden', !b[k]);
         });
         var bs = $('op-bigscreen');
-        if (bs) bs.classList.toggle('hidden', !(b.garment || b.suit));
+        if (bs) bs.classList.toggle('hidden', !(b.garment || b.hardware || b.furniture || b.suit));
       }
       function opPick(o, keys) {
         for (var i = 0; i < keys.length; i++) {
@@ -3258,11 +3258,13 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       });
 
       /* ---------- Big-screen rotation (office / factory TV) ----------
-         文员办公室屏：大货订单 <-> 西装订单轮流（FSA 工厂屏在 FSA
-         站内）。每页 15 秒，一面轮播完最后一页多停 5 秒再切换到下一
-         面；一轮播完重新拉数据。必须登录，权限和订单进度板块一致，
-         登录过期自动退出大屏回登录页。Office screen rotates bulk <->
-         suit orders (the FSA factory screen lives in the FSA site).
+         文员办公室屏：制衣厂 -> 五金厂 -> 家具厂 -> 西装定制四类
+         分开轮流（FSA 工厂屏在 FSA 站内），不混在一起；没权限的厂
+         不播。每页 15 秒，一类播完最后一页多停 5 秒再切下一类；
+         一轮播完重新拉数据。必须登录，权限和订单进度四框一致，
+         登录过期自动退出大屏。Office screen rotates Garment ->
+         Hardware -> Furniture -> Suit separately (never mixed);
+         factories without permission are skipped.
          15s per page, last page of each side holds 5s extra, data
          reloads every full cycle. */
 
@@ -3346,7 +3348,9 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         var known = { '待生产 Pending': 'Pending', '待确认 Pending': 'Pending',
           '已确认 Confirmed': 'Confirmed', '生产中 Producing': 'Producing',
           '制作中 Producing': 'Producing', '待交货 Ready': 'Ready',
-          '未填状态 No Status': 'No Status' };
+          '未填状态 No Status': 'No Status',
+          '部分交货 Partially Delivered': 'Partially Delivered',
+          '已取消 Cancelled': 'Cancelled' };
         return known[label] || label;
       }
       function bsDaysText(o) {
@@ -3357,13 +3361,18 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         if (o.days <= 7) return { text: o.days + 'd left <span class="zh">还剩' + o.days + '天</span>', tag: '<span class="bs-tag yellow">DUE IN A WEEK</span>' };
         return { text: o.days + 'd left <span class="zh">还剩' + o.days + '天</span>', tag: '' };
       }
+      var BS_TITLES = {
+        garment: 'GARMENT FACTORY ORDERS<span class="zh">制衣厂订单</span>',
+        hardware: 'HARDWARE FACTORY ORDERS<span class="zh">五金厂订单</span>',
+        furniture: 'FURNITURE FACTORY ORDERS<span class="zh">家具厂订单</span>',
+        suit: 'SUIT ORDERS<span class="zh">西装定制订单</span>'
+      };
       function bsRenderOrders(step, data) {
-        var isBulk = step.side === 'bulk';
-        var all = isBulk ? data.bulk : data.suit;
+        var all = data[step.side] || [];
         var red = all.filter(function (o) { return bsUrgency(o.days) === 2; }).length;
         var yellow = all.filter(function (o) { return bsUrgency(o.days) === 1; }).length;
         var h = '<div class="bs-head"><div class="bs-title">' +
-          (isBulk ? 'BULK ORDERS<span class="zh">大货订单</span>' : 'SUIT ORDERS<span class="zh">西装定制订单</span>') +
+          (BS_TITLES[step.side] || BS_TITLES.garment) +
           '</div><div class="bs-summary">' + all.length + ' open <span class="zh">未交货' + all.length + '单</span>' +
           (red ? ' · <span class="hot">' + red + ' urgent <span class="zh">快到期/逾期</span></span>' : '') +
           (yellow ? ' · ' + yellow + ' due in a week <span class="zh">7天内</span>' : '') +
@@ -3388,20 +3397,38 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         }
         return h + bsFoot(step, data.updatedAt);
       }
+      /* 四类分开拉、分开播：制衣/西装走 sync 拉取，五金/家具走
+         bootstrap（服务器按权限过滤）。一类拉失败不拖垮其他类，
+         两边都失败才走 30 秒重试。只显示已上传服务器的订单。 */
       function bsFetchOrders() {
-        return opPullAll().then(function (data) {
-          var orders = opExtractOrders(data);
+        var boxes = opBoxPerms();
+        var pullP = (boxes.garment || boxes.suit)
+          ? opPullAll().then(function (data) { return { ok: true, data: data }; },
+              function (e) { if (e && e.status === 401) throw e; return { ok: false }; })
+          : Promise.resolve({ ok: true, data: { rows: [] } });
+        var bootP = (boxes.hardware || boxes.furniture)
+          ? apiFetch('/api/crm/bootstrap').then(function (data) { return { ok: true, data: data }; },
+              function (e) { if (e && e.status === 401) throw e; return { ok: false }; })
+          : Promise.resolve({ ok: true, data: { orders: [] } });
+        return Promise.all([pullP, bootP]).then(function (res) {
+          if (!res[0].ok && !res[1].ok) throw new Error('load failed');
+          var orders = res[0].ok ? opExtractOrders(res[0].data) : { bulk: [], suit: [] };
           return {
-            bulk: bsSortOrders(orders.bulk), suit: bsSortOrders(orders.suit),
+            garment: bsSortOrders(orders.bulk),
+            hardware: bsSortOrders(res[1].ok ? opFactoryOrders(res[1].data, 'hardware') : []),
+            furniture: bsSortOrders(res[1].ok ? opFactoryOrders(res[1].data, 'furniture') : []),
+            suit: bsSortOrders(orders.suit),
             updatedAt: Date.now()
           };
         });
       }
       function bsSides(data) {
-        return [
-          { key: 'bulk', pages: bsPaginate(data.bulk, BS_ORDERS_PER_PAGE) },
-          { key: 'suit', pages: bsPaginate(data.suit, BS_ORDERS_PER_PAGE) }
-        ];
+        var boxes = opBoxPerms();
+        var sides = [];
+        ['garment', 'hardware', 'furniture', 'suit'].forEach(function (k) {
+          if (boxes[k]) sides.push({ key: k, pages: bsPaginate(data[k] || [], BS_ORDERS_PER_PAGE) });
+        });
+        return sides;
       }
       function bsPlayCycle(mode) {
         if (!bsState.running || bsState.mode !== mode) return;
@@ -7309,7 +7336,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.24.8';
+  var ZPTB_PAGE_VERSION = '2026.12.24.9';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
