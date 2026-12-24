@@ -969,6 +969,13 @@
       .fsa-divider { border: none; border-top: 1px solid var(--line-soft); margin: 20px 0; }
 
       /* ---------- Shared sizes / styles / colours config ---------- */
+      .cfg-tabs { display: flex; gap: 8px; margin: 14px 0 18px; }
+      .cfg-tab { flex: 1 1 0; min-width: 0; min-height: 3rem; padding: 8px 4px; border-radius: 10px;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        font-size: 15px; font-weight: 700; line-height: 1.3; cursor: pointer; font-family: inherit; }
+      .cfg-tab .en { display: block; font-size: 12px; font-weight: 600; color: var(--ink2); }
+      .cfg-tab.on { background: #10304f; border-color: #10304f; color: #fff; }
+      .cfg-tab.on .en { color: #f5b921; }
       .cfg-group { margin-bottom: 26px; }
       .cfg-group:last-of-type { margin-bottom: 6px; }
       .cfg-items { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 12px; }
@@ -1349,6 +1356,24 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
 .topbar .hub-en,.topbar .hub-suffix,.topbar .hub-link .en{font-size:11px;font-weight:500;opacity:.78}
 .topbar .hub-chev,.topbar .chev{font-size:15px;line-height:1;opacity:.85}
 </style>
+<style id="zptb-sync-btn-v7">
+/* v7: sync buttons two lines (Chinese / English+count), never truncated */
+.sync-actions,.sync-btn-row{align-items:stretch}
+.sync-actions>.btn,.sync-actions>.sync-btn,.sync-btn-row>.btn,.sync-btn-row>.sync-btn,
+.sync-bar>.sync-btn,.sync-bar>.pull-btn,.sync-bar .sync-actions>.sync-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  flex:1 1 0;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;
+  line-height:1.3;padding:9px 4px;min-height:3.5rem;text-align:center;box-sizing:border-box}
+.sync-actions .en,.sync-btn-row .en,.sync-bar .sync-btn .en,.sync-bar .pull-btn .en{
+  display:block;font-size:12px;font-weight:600;line-height:1.3}
+.sync-btn-zh{display:block;line-height:1.3}
+.sync-btn-en{display:block;font-size:12px;font-weight:600;line-height:1.3}
+.sync-note,.sync-meta,.sync-info{overflow-wrap:break-word}
+@media (max-width:360px){
+  .sync-actions>.btn,.sync-actions>.sync-btn,.sync-btn-row>.btn,.sync-btn-row>.sync-btn,
+  .sync-bar>.sync-btn,.sync-bar>.pull-btn{font-size:13px;padding:8px 2px}
+}
+</style>
 </head>
   <body>
     <header class="topbar" id="topbar">
@@ -1587,17 +1612,6 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
 
         <div id="admin-main">
           <div class="menu-group">
-            <h3 class="menu-group-title">个人设置<span class="en">My Settings</span></h3>
-            <div class="admin-menu">
-              <button type="button" class="btn accounts-entry-btn" id="open-notif-btn">
-                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6" /><path d="M10 19a2.2 2.2 0 0 0 4 0" /></svg></span>
-                <span class="entry-text"><span class="entry-name">通知设置<span class="en">Notification Settings</span></span><span class="entry-desc">开关这台手机的推送，按类型选收哪种 Turn phone push on/off and pick types</span></span>
-                <span class="arrow" aria-hidden="true">→</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="menu-group">
             <h3 class="menu-group-title">账号与权限<span class="en">Accounts &amp; Permissions</span></h3>
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="open-accounts-btn">
@@ -1605,11 +1619,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
                 <span class="entry-text"><span class="entry-name">账号管理<span class="en">Account Management</span></span><span class="entry-desc">添加账号、设职责和每站权限 Add accounts, duties and per-site permissions</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
-              <button type="button" class="btn accounts-entry-btn" id="open-learn-btn">
-                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8.3 4.3 4.5 4.3v13.2c3.8 0 6 .7 7.5 2.2 1.5-1.5 3.7-2.2 7.5-2.2V4.3c-3.8 0-6 .7-7.5 2.2Z" /><path d="M12 6.5v13.2" /></svg></span>
-                <span class="entry-text"><span class="entry-name">学习网站设置<span class="en">Learning Settings</span></span><span class="entry-desc">给谁开学习网站、每人学哪几门课和截止日期、看进度成绩 Learning access, per-person courses and deadlines, progress and scores</span></span>
-                <span class="arrow" aria-hidden="true">→</span>
-              </button>
+              
             </div>
           </div>
 
@@ -1654,7 +1664,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="open-bulkconfig-btn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h16M4 12h16M4 16.5h16" /><circle cx="9" cy="7.5" r="1.7" fill="var(--surface)" /><circle cx="15" cy="12" r="1.7" fill="var(--surface)" /><circle cx="7" cy="16.5" r="1.7" fill="var(--surface)" /></svg></span>
-                <span class="entry-text"><span class="entry-name">尺码 / 款式 / 颜色<span class="en">Sizes / Styles / Colours</span></span><span class="entry-desc">大货、仓储、采购三站共用的下拉选项 Shared dropdown lists for three sites</span></span>
+                <span class="entry-text"><span class="entry-name">下单选项（制衣 / 五金 / 家具）<span class="en">Order Options by Factory</span></span><span class="entry-desc">制衣尺码款式颜色、五金家具类别材质颜色等下拉选项，按厂分组添加删除 Dropdown options grouped by garment, hardware and furniture factory</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
               <button type="button" class="btn accounts-entry-btn" id="open-lowstock-btn">
@@ -1662,9 +1672,38 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
                 <span class="entry-text"><span class="entry-name">低库存设置<span class="en">Low Stock Settings</span></span><span class="entry-desc">库存低到多少提醒、提醒发给谁 Threshold and who gets notified</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
+              
+            </div>
+          </div>
+
+          <div class="menu-group">
+            <h3 class="menu-group-title">FSA 稽核<span class="en">FSA Audit</span></h3>
+            <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn hidden" id="open-fsa-btn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6v5.2c0 4.4 2.9 7.6 7 9.3 4.1-1.7 7-4.9 7-9.3V6L12 3.5Z" /><path d="m9 11.8 2.1 2.1 3.9-4.1" /></svg></span>
                 <span class="entry-text"><span class="entry-name">FSA 稽核设置<span class="en">FSA Audit Settings</span></span><span class="entry-desc">员工名单、座位号、扣分条款与分值、奖金档位 Employees, seats, deduction rules and points, bonus tiers</span></span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-group">
+            <h3 class="menu-group-title">学习<span class="en">Learning</span></h3>
+            <div class="admin-menu">
+              <button type="button" class="btn accounts-entry-btn" id="open-learn-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8.3 4.3 4.5 4.3v13.2c3.8 0 6 .7 7.5 2.2 1.5-1.5 3.7-2.2 7.5-2.2V4.3c-3.8 0-6 .7-7.5 2.2Z" /><path d="M12 6.5v13.2" /></svg></span>
+                <span class="entry-text"><span class="entry-name">学习网站设置<span class="en">Learning Settings</span></span><span class="entry-desc">给谁开学习网站、每人学哪几门课和截止日期、看进度成绩 Learning access, per-person courses and deadlines, progress and scores</span></span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-group">
+            <h3 class="menu-group-title">通知<span class="en">Notifications</span></h3>
+            <div class="admin-menu">
+              <button type="button" class="btn accounts-entry-btn" id="open-notif-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6" /><path d="M10 19a2.2 2.2 0 0 0 4 0" /></svg></span>
+                <span class="entry-text"><span class="entry-name">通知设置<span class="en">Notification Settings</span></span><span class="entry-desc">开关这台手机的推送，按类型选收哪种 Turn phone push on/off and pick types</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -1701,7 +1740,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.24.6 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.24.7 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -1976,12 +2015,18 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         <div id="admin-bulkconfig" class="hidden">
           <div class="accounts-topbar">
             <button type="button" class="btn ghost back-to-admin">← 返回设置 Back to Settings</button>
-            <span class="who">尺码 / 款式 / 颜色<span class="en">Sizes / Styles / Colours</span></span>
+            <span class="who">下单选项<span class="en">Order Options</span></span>
           </div>
           <div class="panel">
-            <h2>尺码 / 款式 / 颜色<span class="en">Sizes / Styles / Colours</span></h2>
-            <p class="desc">这三组选项大货订单、仓储系统、采购三个站共用：在这里加好（比如新尺码 2XS），保存后那边下单和录入时的下拉里就会有，不用每个站各加一遍。删掉的选项也一样，保存后三个站同步去掉（已经填进旧订单里的不受影响）。<br />These three lists are shared by Bulk Orders, Warehousing and Procurement. Add an option here (for example a new size, 2XS), save, and it appears in the dropdowns on all three sites — no need to add it in each place. Removing an option works the same way; orders already placed keep what they had.</p>
+            <h2>下单选项（按厂分组）<span class="en">Order Options by Factory</span></h2>
+            <p class="desc">制衣厂的尺码/款式/颜色大货、仓储、采购三站共用；五金厂、家具厂的类别、材质、颜色等是下单和产品库的下拉选项。在这里添加或删除、保存后，订单页点「刷新拉取」就能选到新选项，之后没网也能用本机存的选项下单。删掉的选项不会再出现在下拉里，已经填进旧订单的值不受影响。<br />Garment sizes/styles/colours are shared by Bulk Orders, Warehousing and Procurement. Hardware and furniture lists feed the order and product dropdowns. Add or remove options here, save, then tap Refresh on the Orders page to pick up the new lists — they are kept on the device for offline ordering. Removed options disappear from dropdowns; existing orders keep their values.</p>
+            <div class="cfg-tabs" role="tablist">
+              <button type="button" class="cfg-tab on" data-cfg-tab="garment">制衣厂<span class="en">Garment</span></button>
+              <button type="button" class="cfg-tab" data-cfg-tab="hardware">五金厂<span class="en">Hardware</span></button>
+              <button type="button" class="cfg-tab" data-cfg-tab="furniture">家具厂<span class="en">Furniture</span></button>
+            </div>
             <div id="bulkconfig-msg" class="msg hidden" role="alert"></div>
+            <div id="cfg-tab-garment">
             <div id="bulkconfig-body">
               <div class="cfg-group">
                 <h3>尺码<span class="en">Sizes</span></h3>
@@ -2012,8 +2057,23 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
               </div>
             </div>
             <div class="btn-row">
-              <button type="button" class="btn" id="cfg-save">保存 Save</button>
+              <button type="button" class="btn" id="cfg-save">保存制衣选项 Save Garment Options</button>
               <button type="button" class="btn ghost" id="cfg-reload">重新加载 Reload</button>
+            </div>
+            </div>
+            <div id="cfg-tab-hardware" class="hidden">
+              <div id="focfg-hardware"><p class="empty">正在加载… Loading…</p></div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="focfg-save-hardware">保存五金选项 Save Hardware Options</button>
+                <button type="button" class="btn ghost" id="focfg-reload-hardware">重新加载 Reload</button>
+              </div>
+            </div>
+            <div id="cfg-tab-furniture" class="hidden">
+              <div id="focfg-furniture"><p class="empty">正在加载… Loading…</p></div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="focfg-save-furniture">保存家具选项 Save Furniture Options</button>
+                <button type="button" class="btn ghost" id="focfg-reload-furniture">重新加载 Reload</button>
+              </div>
             </div>
           </div>
         </div>
@@ -3981,7 +4041,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       function openLogPage() { openAdminSub('admin-log'); loadLog(); }
       function openLoginLogPage() { openAdminSub('admin-loginlog'); loadLoginLog(); }
       function openLowStock() { openAdminSub('admin-lowstock'); loadLowStock(); }
-      function openBulkConfig() { openAdminSub('admin-bulkconfig'); loadBulkConfig(); }
+      function openBulkConfig() { openAdminSub('admin-bulkconfig'); loadBulkConfig(); loadFactoryOptions(); }
       function openFsaSettings() { openAdminSub('admin-fsa'); loadFsaSettings(); }
       function openNotifSettings() { openAdminSub('admin-notif'); loadNotifSettings(); }
 
@@ -5354,6 +5414,159 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         }).catch(function (e) {
           btn.disabled = false;
           showMsg('bulkconfig-msg', errText(e));
+        });
+      });
+
+      /* ---------- Factory dropdown options （五金/家具下单选项） ----------
+         GET/POST /api/factory/options { factory_options: { hardware:
+         {category:[{zh,en}],...}, furniture:{...} } }. English may be
+         left blank. Saving posts both factories so one tab never wipes
+         the other; load failure pauses saving like the garment lists. */
+      var FOCFG_FIELDS = {
+        hardware: [['category','类别 Category'],['material','材质 Material'],['color','颜色 Colour'],
+          ['surface_treatment','表面处理 Surface Treatment'],['unit','单位 Unit']],
+        furniture: [['category','类别 Category'],['board_material','板材/木材 Board Material'],
+          ['fabric','面料/皮料 Fabric'],['color','颜色 Colour'],['unit','单位 Unit']]
+      };
+      var focfgData = null;
+      var focfgReady = false;
+      function focfgEsc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+          return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+        });
+      }
+      function loadFactoryOptions() {
+        focfgReady = false;
+        ['hardware','furniture'].forEach(function (f) {
+          $('focfg-save-' + f).disabled = true;
+          $('focfg-' + f).innerHTML = '<p class="empty">正在加载… Loading…</p>';
+        });
+        apiFetch('/api/factory/options').then(function (data) {
+          focfgData = (data && data.factory_options) || {};
+          ['hardware','furniture'].forEach(function (f) {
+            focfgData[f] = focfgData[f] || {};
+            FOCFG_FIELDS[f].forEach(function (fd) {
+              if (!Array.isArray(focfgData[f][fd[0]])) focfgData[f][fd[0]] = [];
+            });
+            renderFocfg(f);
+            $('focfg-save-' + f).disabled = false;
+          });
+          focfgReady = true;
+        }).catch(function (e) {
+          ['hardware','furniture'].forEach(function (f) {
+            $('focfg-' + f).innerHTML = '<p class="empty">加载失败，请检查网络后点「重新加载」。保存已暂停，避免覆盖已有选项。<br />Failed to load — saving is paused so nothing gets overwritten. Check your connection and tap Reload.</p>';
+          });
+          showMsg('bulkconfig-msg', errText(e));
+        });
+      }
+      function renderFocfg(factory) {
+        var wrap = $('focfg-' + factory);
+        wrap.innerHTML = '';
+        FOCFG_FIELDS[factory].forEach(function (fd) {
+          var field = fd[0];
+          var group = document.createElement('div');
+          group.className = 'cfg-group';
+          var h = '<h3>' + focfgEsc(fd[1]) + '</h3><div class="cfg-items">';
+          var list = focfgData[factory][field];
+          if (!list.length) h += '<p class="empty">还没有选项，下单时只能选自定义。No options yet — ordering falls back to Custom.</p>';
+          list.forEach(function (o, idx) {
+            var label = o.en && o.en !== o.zh ? o.zh + ' ' + o.en : o.zh;
+            h += '<span class="cfg-chip">' + focfgEsc(label) +
+              '<button type="button" class="cfg-del" data-focfg-del="' + factory + ':' + field + ':' + idx +
+              '" aria-label="删除 Delete: ' + focfgEsc(label) + '">×</button></span>';
+          });
+          h += '</div><div class="cfg-add">' +
+            '<input type="text" maxlength="40" id="focfg-' + factory + '-' + field + '-zh" placeholder="中文名，如：门锁" />' +
+            '<input type="text" maxlength="40" id="focfg-' + factory + '-' + field + '-en" placeholder="English (optional), e.g. Door Lock" />' +
+            '<button type="button" class="btn ghost" data-focfg-add="' + factory + ':' + field + '">添加 Add</button></div>' +
+            '<p class="desc">英文可以不填，下拉里就只显示中文。English is optional.</p>';
+          group.innerHTML = h;
+          wrap.appendChild(group);
+        });
+        wrap.querySelectorAll('[data-focfg-del]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var parts = b.getAttribute('data-focfg-del').split(':');
+            focfgData[parts[0]][parts[1]].splice(Number(parts[2]), 1);
+            renderFocfg(parts[0]);
+          });
+        });
+        wrap.querySelectorAll('[data-focfg-add]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var parts = b.getAttribute('data-focfg-add').split(':');
+            addFocfgItem(parts[0], parts[1]);
+          });
+        });
+        FOCFG_FIELDS[factory].forEach(function (fd) {
+          ['zh','en'].forEach(function (lang) {
+            var inp = $('focfg-' + factory + '-' + fd[0] + '-' + lang);
+            if (inp) inp.addEventListener('keydown', function (ev) {
+              if (ev.key === 'Enter') { ev.preventDefault(); addFocfgItem(factory, fd[0]); }
+            });
+          });
+        });
+      }
+      function addFocfgItem(factory, field) {
+        var zhInp = $('focfg-' + factory + '-' + field + '-zh');
+        var enInp = $('focfg-' + factory + '-' + field + '-en');
+        var zh = zhInp.value.trim(), en = enInp.value.trim();
+        if (!zh && !en) { zhInp.focus(); return; }
+        if (!zh) zh = en;
+        var list = focfgData[factory][field];
+        if (list.length >= 100) {
+          showMsg('bulkconfig-msg', '这一组已经有 100 个选项了，不能再加。\nThis list already has 100 options — no more can be added.');
+          return;
+        }
+        var dup = list.some(function (o) {
+          return o.zh.toLowerCase() === zh.toLowerCase() ||
+            (en && o.en && o.en.toLowerCase() === en.toLowerCase());
+        });
+        if (dup) {
+          showMsg('bulkconfig-msg', '「' + zh + '」已经有了，不用重复添加。\n“' + zh + '” is already in the list.');
+          zhInp.select();
+          return;
+        }
+        showMsg('bulkconfig-msg', '');
+        list.push({ zh: zh, en: en });
+        renderFocfg(factory);
+        var again = $('focfg-' + factory + '-' + field + '-zh');
+        if (again) again.focus();
+      }
+      function saveFactoryOptions(factory) {
+        if (!focfgReady || !focfgData) {
+          showMsg('bulkconfig-msg', '选项还没加载完或加载失败，请先重新加载再保存。\nThe lists have not loaded yet — reload them before saving.');
+          return;
+        }
+        var btn = $('focfg-save-' + factory);
+        btn.disabled = true;
+        apiFetch('/api/factory/options', {
+          method: 'POST',
+          body: { factory_options: focfgData }
+        }).then(function (data) {
+          btn.disabled = false;
+          if (data && data.factory_options) {
+            focfgData = data.factory_options;
+            renderFocfg('hardware'); renderFocfg('furniture');
+          }
+          showMsg('bulkconfig-msg', '已保存。订单页点「刷新拉取」后，下单和产品库的下拉里就能选到。\nSaved — tap Refresh on the Orders page and the new options appear in the order and product dropdowns.', true);
+        }).catch(function (e) {
+          btn.disabled = false;
+          showMsg('bulkconfig-msg', errText(e));
+        });
+      }
+      ['hardware','furniture'].forEach(function (f) {
+        $('focfg-save-' + f).addEventListener('click', function () { saveFactoryOptions(f); });
+        $('focfg-reload-' + f).addEventListener('click', loadFactoryOptions);
+      });
+      document.querySelectorAll('[data-cfg-tab]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var tab = b.getAttribute('data-cfg-tab');
+          document.querySelectorAll('[data-cfg-tab]').forEach(function (x) {
+            x.classList.toggle('on', x === b);
+          });
+          ['garment','hardware','furniture'].forEach(function (t) {
+            $('cfg-tab-' + t).classList.toggle('hidden', t !== tab);
+          });
+          showMsg('bulkconfig-msg', '');
         });
       });
 
@@ -6959,7 +7172,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.24.6';
+  var ZPTB_PAGE_VERSION = '2026.12.24.7';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
