@@ -1553,6 +1553,25 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
        attendance is mainly used by foreign clerks. */
     #view-attendance h2{font-size:20px;font-weight:800;line-height:1.35}
     #view-attendance h2 .zh{display:block;font-size:13px;font-weight:600;color:var(--ink2)}
+    /* Data Import 数据导入 (v48): English big, Chinese small. */
+    #admin-data-import h2 .zh{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-top:2px}
+    #admin-data-import h3 .zh{display:block;font-size:12.5px;font-weight:600;color:var(--ink2)}
+    #admin-data-import .field>label .zh{display:block;font-size:12px;font-weight:600;color:var(--ink2)}
+    #admin-data-import .desc .zh{display:block;font-size:12.5px;margin-top:2px}
+    #admin-data-import .who .zh{display:block;font-size:12.5px;font-weight:600;color:var(--ink2);margin:0}
+    .di-today{font-size:15px;line-height:1.6;margin:0 0 14px}
+    .di-today .zh{display:block;font-size:12.5px;color:var(--ink2)}
+    .di-result{border:1px solid var(--line,#dbe4ee);border-radius:12px;padding:14px 16px;margin:0 0 12px}
+    .di-result-err{border-color:var(--red,#c0392b)}
+    .di-result-title{font-size:17px}
+    .di-result-title .zh{display:block;font-size:12.5px;font-weight:600;color:var(--ink2)}
+    .di-result-file{font-size:13px;color:var(--ink2);margin:2px 0 10px;word-break:break-all}
+    .di-counts{display:flex;gap:10px;flex-wrap:wrap}
+    .di-counts span{flex:1 1 70px;text-align:center;font-size:13px;font-weight:600}
+    .di-counts b{display:block;font-size:24px;line-height:1.2}
+    .di-counts .zh{display:block;font-size:11.5px;font-weight:600;color:var(--ink2)}
+    .di-recent-item{padding:10px 0;border-bottom:1px solid var(--line,#dbe4ee);font-size:14px;line-height:1.6}
+    .di-recent-item .zh{font-size:12px;color:var(--ink2)}
     #view-attendance .field>label{font-size:14.5px;font-weight:700;color:var(--ink)}
     #view-attendance .field>label .zh{display:block;font-size:12px;font-weight:600;color:var(--ink2)}
     #view-attendance .att-tabs .btn{font-weight:800;font-size:15px;line-height:1.35}
@@ -2546,6 +2565,11 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           <div class="menu-group">
             <h3 class="menu-group-title">数据<span class="en">Data</span></h3>
             <div class="admin-menu">
+              <button type="button" class="btn accounts-entry-btn hidden" id="open-data-import-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5" /><path d="m7.8 10.8 4.2 4.2 4.2-4.2" /><path d="M4.5 19.5h15" /></svg></span>
+                <span class="entry-text"><span class="entry-name">Data Import<span class="en">数据导入</span></span><span class="entry-desc">IT: import whole-table Excel exports (goods / cutparts / processes / cooperate / size / check log / Deli attendance) — auto-recognised, twice a day IT 整表导入，自动识别，每天中午和晚上下班前各一次</span></span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
               <button type="button" class="btn accounts-entry-btn" id="open-log-btn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg></span>
                 <span class="entry-text"><span class="entry-name">操作记录<span class="en">Audit Log</span></span><span class="entry-desc">谁在什么时候做了什么 Who did what, and when</span></span>
@@ -2585,7 +2609,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.28.17 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.28.18 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -2863,6 +2887,33 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="btn-row">
               <button type="button" class="btn" id="backup-btn">下载备份 Download Backup</button>
             </div>
+          </div>
+        </div>
+
+        <!-- Data Import sub-page (v48, IT whole-table imports) -->
+        <div id="admin-data-import" class="hidden">
+          <div class="accounts-topbar">
+            <button type="button" class="btn ghost back-to-admin">← Back to Settings<span class="zh">返回设置</span></button>
+            <span class="who">Data Import<span class="zh">数据导入</span></span>
+          </div>
+          <div class="panel">
+            <h2>Data Import<span class="zh">数据导入</span></h2>
+            <p class="desc">Export the <strong>whole table</strong> from the old system and import the Excel file as-is — no need to delete columns. The system recognises <strong>goods, goods_cutparts, goods_processes, goods_cooperate, goods_size, goods_check_log</strong> and the <strong>Deli attendance matrix</strong> by itself, keeps only the useful fields (customer names, unit prices, hwinfo and worker cards are ignored and never stored), and merges incrementally: unchanged rows are skipped, changed rows update, new rows are added. Importing the same file again never duplicates. You can pick several files at once.<span class="zh">从旧系统把整张表导出 Excel 直接导入，不用删列。系统自动识别 goods、goods_cutparts、goods_processes、goods_cooperate、goods_size、goods_check_log 和得力考勤矩阵，只取有用字段（客户名、单价、hwinfo、工人卡自动忽略、不会存进系统），增量合并：没变的跳过、变了的更新、新的新增。同一份文件重复导入不会重复。可以一次选多个文件。</span></p>
+            <p class="desc"><strong>Please import twice a day: before lunch and before finishing work.</strong> A reminder shows once before each.<span class="zh">请每天导入两次：中午下班前一次，晚上下班前一次。每次之前会有一次提示。</span></p>
+            <p class="di-today" id="di-today"></p>
+            <div id="di-msg" class="msg hidden" role="alert"></div>
+            <div class="field">
+              <label for="di-file">Excel Files (.xlsx / .csv)<span class="zh">Excel 文件（可多选）</span></label>
+              <input type="file" id="di-file" accept=".xlsx,.csv,.txt" multiple />
+            </div>
+            <label class="att-check">
+              <input type="checkbox" id="di-finalize" />
+              <span>Attendance file is the full day's punches (count early departures, absences and incomplete punches). Tick this for the evening import; leave it unticked for the noon (morning-only) import. This only affects the Deli attendance matrix.<span class="zh">考勤文件是全天完整的打卡（算早退、旷工和打卡不完整）。晚上下班前导入请勾上；中午导入（只有上午打卡）不要勾。只影响得力考勤矩阵。</span></span>
+            </label>
+            <p class="desc" id="di-progress"></p>
+            <div id="di-results"></div>
+            <h3>Recent Imports<span class="zh">最近导入</span></h3>
+            <div id="di-recent"><p class="empty">Loading… 正在加载…</p></div>
           </div>
         </div>
 
@@ -3171,6 +3222,9 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           ['records', '质检记录 Records'], ['import', '导入飞票 Import Tickets'],
           ['manage', '管理质检 Manage Quality Check']
         ]},
+        { key: 'data_import', zh: 'Data Import', en: '数据导入', note: 'IT imports whole-table Excel exports in Settings -> Data Import (goods / cutparts / processes / cooperate / size / check log / Deli attendance). Clerks default off; the programmer (IT), boss, Clerk A and admins default on. The server enforces this switch. IT 在设置→数据导入整表导入。文员默认关；程序员（IT）、老板、文员A、管理员默认开。服务器强制这个开关。', perms: [
+          ['import', 'Data Import 数据导入']
+        ]},
         { key: 'learn', zh: '学习网站', en: 'Learning Site', perms: [
           ['access', '登录学习网站 Learn Login'],
           ['manage', '课程设置 Course Settings']
@@ -3419,6 +3473,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         attendance_update: '考勤修改 Attendance Edited',
         attendance_cancel: '考勤删除 Attendance Deleted',
         attendance_import: '导入考勤机 Clock Imported',
+        data_import: 'Data Import 数据导入',
         attendance_settings_update: '考勤设置更新 Attendance Settings Updated',
         attendance_api_key_generate: '考勤密钥生成 Attendance Key Generated',
         attendance_api_key_revoke: '考勤密钥停用 Attendance Key Revoked',
@@ -3842,9 +3897,11 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           if (el) el.classList.toggle('hidden', !hasWarehouse2Approve());
         });
         if (me.role === 'admin') {
-          ['open-accounts-btn', 'open-learn-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-fsa-btn', 'open-log-btn', 'open-loginlog-btn', 'open-backup-btn', 'open-clear-btn', 'open-tv-btn'].forEach(function (id) {
+          ['open-accounts-btn', 'open-learn-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-fsa-btn', 'open-log-btn', 'open-loginlog-btn', 'open-backup-btn', 'open-clear-btn', 'open-tv-btn', 'open-data-import-btn'].forEach(function (id) {
             var el = $(id); if (el) el.classList.remove('hidden');
           });
+          var diBtnAdmin = $('open-data-import-btn');
+          if (diBtnAdmin) diBtnAdmin.classList.toggle('hidden', !hasDataImport());
           var groups = document.querySelectorAll('#admin-main .menu-group');
           for (var i = 0; i < groups.length; i++) groups[i].classList.remove('hidden');
           return;
@@ -3861,6 +3918,11 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         if (fsaBtn) fsaBtn.classList.toggle('hidden', !hasFsaSettings());
         var tvBtn = $('open-tv-btn');
         if (tvBtn) tvBtn.classList.toggle('hidden', !hasTvControl());
+        /* 数据导入入口只给有 data_import 开关的人（IT 默认有，
+           文员默认没有）；服务器同样强制。Data Import entry only
+           for data_import switch holders; server enforces too. */
+        var diBtn = $('open-data-import-btn');
+        if (diBtn) diBtn.classList.toggle('hidden', !hasDataImport());
         var groups2 = document.querySelectorAll('#admin-main .menu-group');
         for (var j = 0; j < groups2.length; j++) {
           var btns = groups2[j].querySelectorAll('.accounts-entry-btn');
@@ -5169,6 +5231,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       $('open-bulkconfig-btn').addEventListener('click', function () { openBulkConfig(); });
       $('open-fsa-btn').addEventListener('click', function () { openFsaSettings(); });
       $('open-tv-btn').addEventListener('click', function () { openTvSettings(); });
+      $('open-data-import-btn').addEventListener('click', function () { openDataImport(); });
+      $('di-file').addEventListener('change', function () { diHandleFiles(this.files); });
       var backBtns = document.querySelectorAll('.back-to-admin');
       for (var bi = 0; bi < backBtns.length; bi++) {
         backBtns[bi].addEventListener('click', function () { showAdminMain(); showMsg('admin-msg', ''); window.scrollTo(0, 0); });
@@ -5197,7 +5261,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           /* 文员A 是总负责：多给大货订单的审批状态权限，能批文员B 的改状态申请；
              文员B 和未分级的文员不给审批，改状态要向上提交等批准。
              Clerk A (lead) also gets bulk approve; Clerk B / ungraded clerks do not. */
-          if (duty === '文员A') { set('qc', ['view', 'register', 'records', 'import', 'manage']); set('attendance', ['view', 'edit', 'history', 'import', 'manage']); set('bulk', ['view', 'create', 'edit', 'approve', 'export', 'payment_view', 'payment_add']); set('factory', ['hardware_view', 'hardware_create', 'hardware_edit', 'furniture_view', 'furniture_create', 'furniture_edit', 'product_manage', 'payment_view', 'payment_add', 'export']); set('crm', ['view', 'create', 'edit', 'survey', 'export', 'amount_view']); set('approve', ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete', 'factory_edit', 'factory_delete', 'factory_payment_delete', 'survey_edit']); set('fsa', ['view', 'manage', 'employees', 'standards']); set('ai', ['chat']); }
+          if (duty === '文员A') { set('data_import', ['import']); set('qc', ['view', 'register', 'records', 'import', 'manage']); set('attendance', ['view', 'edit', 'history', 'import', 'manage']); set('bulk', ['view', 'create', 'edit', 'approve', 'export', 'payment_view', 'payment_add']); set('factory', ['hardware_view', 'hardware_create', 'hardware_edit', 'furniture_view', 'furniture_create', 'furniture_edit', 'product_manage', 'payment_view', 'payment_add', 'export']); set('crm', ['view', 'create', 'edit', 'survey', 'export', 'amount_view']); set('approve', ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete', 'factory_edit', 'factory_delete', 'factory_payment_delete', 'survey_edit']); set('fsa', ['view', 'manage', 'employees', 'standards']); set('ai', ['chat']); }
           /* 文员B / 未分级文员：客户管理基础四项开，五金家具全关。
              Clerk B / ungraded clerks: basic customer rights, no factory rights. */
           else { set('qc', ['view', 'register', 'records']); set('attendance', ['view', 'edit', 'history']); set('bulk', ['view', 'create', 'edit', 'export']); set('crm', ['view', 'create', 'edit', 'survey']); }
@@ -5215,6 +5279,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           set('fsa', ['view', 'deduct', 'manage', 'employees', 'standards']);
           set('attendance', ['view', 'edit', 'history', 'import', 'manage']);
           set('qc', ['view', 'register', 'records', 'import', 'manage']);
+          set('data_import', ['import']);
           set('ai', ['chat']);
         } else if (duty === '稽核') {
           set('fsa', ['view', 'deduct']);
@@ -5223,6 +5288,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           set('procurement', ['view']);
           set('bulk', ['view']);
           set('crm', ['view', 'create', 'edit', 'survey']);
+          /* 程序员 = IT: whole-table Data Import defaults on. */
+          set('data_import', ['import']);
         }
         return o;
       }
@@ -5369,6 +5436,16 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
               ['view', 'register', 'records'].forEach(function (k) { o.qc[k] = true; });
             }
           }
+          /* 数据导入开关：老账号没有 data_import 组时按服务器推导
+             显示（程序员 IT / Zhoucaisen / 老板 / 文员A / 管理员开，
+             文员关），保存后以勾选为准。Data Import switch: legacy
+             accounts derive it like the server for display. */
+          if (!perms.data_import || typeof perms.data_import !== 'object' ||
+              typeof perms.data_import.import !== 'boolean') {
+            o.data_import.import = userLike.role === 'admin' ||
+              duty === '程序员' || duty === '老板' || duty === '文员A' ||
+              String(userLike.username || '').trim().toLowerCase() === 'zhoucaisen';
+          }
           if (perms.fsa && perms.fsa.manage) {
             if (typeof perms.fsa.employees !== 'boolean') o.fsa.employees = true;
             if (typeof perms.fsa.standards !== 'boolean') o.fsa.standards = true;
@@ -5508,7 +5585,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       }
 
       /* ---------- Users admin ---------- */
-      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-learn', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-loginlog', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig', 'admin-fsa', 'admin-bulk-edit', 'admin-bulk-delete', 'admin-payment-delete', 'admin-warehouse-approve', 'admin-warehouse-exception', 'admin-notif', 'admin-tv'];
+      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-learn', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-loginlog', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig', 'admin-fsa', 'admin-bulk-edit', 'admin-bulk-delete', 'admin-payment-delete', 'admin-warehouse-approve', 'admin-warehouse-exception', 'admin-notif', 'admin-tv', 'admin-data-import'];
       function showAdminMain() {
         var main = $('admin-main');
         if (main) main.classList.remove('hidden');
@@ -5540,7 +5617,245 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       function openBulkConfig() { openAdminSub('admin-bulkconfig'); loadBulkConfig(); loadFactoryOptions(); }
       function openFsaSettings() { openAdminSub('admin-fsa'); loadFsaSettings(); }
       function openNotifSettings() { openAdminSub('admin-notif'); loadNotifSettings(); }
+      /* openDataImport is defined with the Data Import module below. */
 
+
+
+      /* ---------- Data Import 数据导入 (v48, Settings) ----------
+         IT imports whole-table Excel exports as-is. The sheet is
+         read here (attParseXlsx / attParseCsv), the Deli matrix is
+         parsed into punch rows (attParseMatrixImport), customer /
+         price / hwinfo / worker-card columns are stripped before
+         anything leaves this device, and the server recognises the
+         table type, whitelists useful fields and merges
+         incrementally. Result per file: table type, rows, new,
+         updated, skipped. English big, Chinese small throughout. */
+      var DI_FORBIDDEN_KEY = /customer|client_name|price|hwinfo|worker|check_card|check_user|count_user|creator|reviewer|amount|客户|单价|金额|售价/i;
+      function hasDataImport() {
+        if (!me) return false;
+        var perms = me.permissions || {};
+        if (perms.data_import && typeof perms.data_import.import === 'boolean') {
+          return perms.data_import.import;
+        }
+        /* Old cached permissions without the switch: same derivation
+           as the server (programmer IT / Zhoucaisen / boss / Clerk A
+           / admin on, clerks off). */
+        if (me.role === 'admin') return true;
+        return me.duty === '程序员' || me.duty === '老板' ||
+          me.duty === '文员A' ||
+          String(me.username || '').trim().toLowerCase() === 'zhoucaisen';
+      }
+      function diShowMsg(text, ok) { showMsg('di-msg', text, ok); }
+      function diLusakaNow() {
+        try {
+          var parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Africa/Lusaka', hour: '2-digit',
+            minute: '2-digit', hourCycle: 'h23'
+          }).formatToParts(new Date());
+          var o = {};
+          parts.forEach(function (p) { o[p.type] = p.value; });
+          return Number(o.hour) * 60 + Number(o.minute);
+        } catch (e) { return 12 * 60; }
+      }
+      function openDataImport() {
+        openAdminSub('admin-data-import');
+        /* Attendance finalize defaults by factory time: the noon
+           import is morning-only, the evening import is the full
+           day. IT can still change the tick. */
+        var fin = $('di-finalize');
+        if (fin) fin.checked = diLusakaNow() >= 15 * 60;
+        diLoadStatus();
+      }
+      function diFmtTime(ts) {
+        if (!ts) return '';
+        try {
+          return new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Africa/Lusaka', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+          }).format(new Date(ts));
+        } catch (e) { return new Date(ts).toLocaleString(); }
+      }
+      function diLoadStatus() {
+        var box = $('di-recent');
+        var today = $('di-today');
+        if (!box) return;
+        apiFetch('/api/data-import/status').then(function (data) {
+          if (today) {
+            today.innerHTML =
+              '<strong>Today ' + esc(data.today || '') + '</strong> · ' +
+              'Before lunch ' + (data.noon_imported ? '✓ imported' : '— not yet') +
+              ' · Before finishing ' +
+              (data.evening_imported ? '✓ imported' : '— not yet') +
+              '<span class="zh">今日：中午下班前' +
+              (data.noon_imported ? '已导入 ✓' : '还没导入') +
+              '；晚上下班前' +
+              (data.evening_imported ? '已导入 ✓' : '还没导入') + '</span>';
+          }
+          var recent = data.recent || [];
+          box.innerHTML = recent.length ? recent.map(function (r) {
+            return '<div class="di-recent-item"><strong>' +
+              esc(r.label_en) + '</strong> <span class="zh">' +
+              esc(r.label_zh) + '</span><br />' +
+              esc(r.filename || '') + ' · Rows ' + r.rows +
+              ' · New ' + r.inserted + ' · Updated ' + r.updated +
+              ' · Skipped ' + r.skipped + '<br /><span class="zh">' +
+              esc(r.created_by_name || '') + ' · ' +
+              esc(diFmtTime(r.created_at)) + ' (Zambia time 赞比亚时间)</span></div>';
+          }).join('') : '<p class="empty">No imports yet. 还没有导入记录。</p>';
+        }).catch(function (e) {
+          box.innerHTML = '<p class="empty">' + esc(errText(e)) + '</p>';
+        });
+      }
+      function diResultHtml(res) {
+        return '<div class="di-result"><div class="di-result-title">' +
+          '<strong>' + esc(res.label_en) + '</strong>' +
+          '<span class="zh">' + esc(res.label_zh) + '</span></div>' +
+          '<div class="di-result-file">' + esc(res.filename || '') + '</div>' +
+          '<div class="di-counts">' +
+          '<span><b>' + res.rows + '</b>Rows<span class="zh">行数</span></span>' +
+          '<span><b>' + res.inserted + '</b>New<span class="zh">新增</span></span>' +
+          '<span><b>' + res.updated + '</b>Updated<span class="zh">更新</span></span>' +
+          '<span><b>' + res.skipped + '</b>Skipped<span class="zh">跳过</span></span>' +
+          '</div>' +
+          (res.rosterNote ? '<p class="desc">' + res.rosterNote + '</p>' : '') +
+          '</div>';
+      }
+      function diImportAttendance(file, parsed) {
+        return apiFetch('/api/data-import', {
+          method: 'POST',
+          body: {
+            filename: file.name || '',
+            table_type: 'attendance_matrix',
+            attendance: {
+              client_id: attClientId('di'),
+              finalize: !!($('di-finalize') && $('di-finalize').checked),
+              rows: parsed.rows,
+              roster_emp_nos: parsed.roster_emp_nos,
+              zero_punch_emp_nos: parsed.zero_punch_emp_nos,
+              covered_dates: parsed.covered_dates
+            }
+          }
+        }).then(function (data) {
+          var rc = data.roster_check;
+          if (rc && rc.file_zero_punch) {
+            data.rosterNote = 'Clock file lists ' + rc.file_employees +
+              ' employees: ' + rc.file_with_punches + ' punched, ' +
+              rc.file_zero_punch + ' with no punches (' +
+              rc.zero_punch_not_on_roster +
+              ' not on the in-service roster — old employees are not counted absent). Management: please check the in-service roster.' +
+              '<span class="zh">考勤机文件共 ' + rc.file_employees +
+              ' 人，' + rc.file_with_punches + ' 人有打卡，' +
+              rc.file_zero_punch + ' 人零打卡（其中 ' +
+              rc.zero_punch_not_on_roster +
+              ' 人不在在职名单，旧员工不计旷工）。请管理层核对在职名单。</span>';
+          }
+          return data;
+        });
+      }
+      function diImportTable(file, matrix) {
+        var headers = (matrix[0] || []).map(function (h) {
+          return String(h == null ? '' : h).trim();
+        });
+        var rows = [];
+        for (var i = 1; i < matrix.length; i++) {
+          var cells = matrix[i] || [];
+          var obj = {};
+          var any = false;
+          headers.forEach(function (h, idx) {
+            if (!h || DI_FORBIDDEN_KEY.test(h)) return;
+            var v = cells[idx];
+            if (v === undefined || v === null) return;
+            v = String(v).trim();
+            if (v === '') return;
+            obj[h] = v;
+            any = true;
+          });
+          if (any) rows.push(obj);
+        }
+        if (!rows.length) return Promise.reject(new Error('empty_file'));
+        var total = null;
+        var chain = Promise.resolve();
+        var CHUNK = 2000;
+        for (var start = 0; start < rows.length; start += CHUNK) {
+          (function (chunk, done) {
+            chain = chain.then(function () {
+              $('di-progress').textContent =
+                'Importing ' + (file.name || '') + '… ' + done + ' / ' +
+                rows.length + ' rows 正在导入…';
+              return apiFetch('/api/data-import', {
+                method: 'POST',
+                body: { filename: file.name || '', headers: headers, rows: chunk }
+              }).then(function (data) {
+                if (!total) {
+                  total = { label_en: data.label_en, label_zh: data.label_zh,
+                    filename: file.name || '', rows: 0, inserted: 0,
+                    updated: 0, skipped: 0 };
+                }
+                total.rows += data.rows;
+                total.inserted += data.inserted;
+                total.updated += data.updated;
+                total.skipped += data.skipped;
+              });
+            });
+          })(rows.slice(start, start + CHUNK),
+            Math.min(rows.length, start + CHUNK));
+        }
+        return chain.then(function () { return total; });
+      }
+      function diImportFile(file) {
+        var name = file.name || '';
+        var read = /\.xlsx$/i.test(name)
+          ? file.arrayBuffer().then(attParseXlsx)
+          : file.text().then(function (text) { return attParseCsv(text); });
+        return read.then(function (matrix) {
+          if (!matrix || !matrix.length) throw new Error('empty_file');
+          var attParsed = null;
+          try { attParsed = attParseMatrixImport(matrix); } catch (e) {
+            if (e && e.message === 'no_date_range') throw e;
+          }
+          if (attParsed && attParsed.format === 'matrix') {
+            return diImportAttendance(file, attParsed);
+          }
+          return diImportTable(file, matrix);
+        });
+      }
+      function diHandleFiles(fileList) {
+        var files = Array.prototype.slice.call(fileList || []);
+        if (!files.length) return;
+        var btn = $('di-file');
+        btn.disabled = true;
+        diShowMsg('', true);
+        $('di-results').innerHTML = '';
+        var chain = Promise.resolve();
+        var failed = 0;
+        files.forEach(function (file) {
+          chain = chain.then(function () {
+            $('di-progress').textContent =
+              'Reading ' + (file.name || '') + '… 正在读文件…';
+            return diImportFile(file).then(function (res) {
+              $('di-results').innerHTML += diResultHtml(res);
+            }).catch(function (e) {
+              failed++;
+              $('di-results').innerHTML +=
+                '<div class="di-result di-result-err"><div class="di-result-title">' +
+                '<strong>' + esc(file.name || '') + '</strong></div>' +
+                '<p class="desc">' + esc(errText(e)) + '</p></div>';
+            });
+          });
+        });
+        chain.then(function () {
+          btn.disabled = false;
+          btn.value = '';
+          $('di-progress').textContent = '';
+          diShowMsg(failed
+            ? 'Done, but ' + failed + ' file(s) failed — see above. Importing the same file again is safe, it will not duplicate.' +
+              '\n导入完成，但有 ' + failed + ' 个文件失败，看上面。同一份文件重复导入不会重复计算。'
+            : 'Import complete. Importing the same file again is safe — unchanged rows are skipped.' +
+              '\n导入完成。同一份文件重复导入不会重复计算，没变的行会自动跳过。',
+            !failed);
+          diLoadStatus();
+        });
+      }
 
       /* ---------- TV dashboard control (boss / Clerk A / admin) ----------
          API: GET /api/tv/devices, POST /api/tv/devices/pair {code,name},
@@ -12404,12 +12719,168 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
   check();
 })();
 </script>
+<!-- ZPTB Data Import reminder (v48): IT imports whole tables twice
+     a day — before lunch (11:30) and before finishing (16:30),
+     Africa/Lusaka. Once per slot per day, only for accounts with
+     the Data Import switch (the status API 403s everyone else),
+     and not again once an import has happened in that slot.
+     English big, Chinese small. -->
+<style>
+  #zptbDiOverlay{position:fixed;inset:0;z-index:199;background:rgba(11,36,60,.55);
+    display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+  #zptbDiCard{background:#fff;border-radius:16px;max-width:440px;width:100%;
+    box-shadow:0 18px 50px rgba(11,36,60,.35);box-sizing:border-box;overflow:hidden}
+  #zptbDiHead{background:linear-gradient(135deg,#10304f,#0b243c);border-bottom:3px solid #f5b921;
+    color:#fff;padding:18px 22px}
+  #zptbDiHead .en{font-size:20px;font-weight:700;line-height:1.3}
+  #zptbDiHead .zh{font-size:13px;font-weight:600;opacity:.85;line-height:1.4}
+  #zptbDiBody{padding:16px 22px 6px}
+  #zptbDiBody .en{font-size:15px;font-weight:600;color:#10304f;line-height:1.55}
+  #zptbDiBody .zh{font-size:12.5px;color:#44586c;line-height:1.6;margin-top:2px}
+  #zptbDiFoot{padding:14px 22px 20px;display:flex;gap:10px}
+  #zptbDiGo{flex:1;min-height:3rem;border:none;border-radius:9px;cursor:pointer;
+    background:#f5b921;color:#0b243c;font-size:16px;font-weight:700}
+  #zptbDiLater{min-height:3rem;border:1px solid #c9d6e4;border-radius:9px;cursor:pointer;
+    background:transparent;color:#44586c;font-size:15px;font-weight:600;padding:0 18px}
+  @media (prefers-color-scheme: dark){
+    #zptbDiCard{background:#16283c}
+    #zptbDiBody .en{color:#f2f6fb}
+    #zptbDiBody .zh{color:#b9c9da}
+    #zptbDiLater{border-color:#2a415c;color:#b9c9da}
+  }
+</style>
+<script>
+(function () {
+  var API = 'https://zptb-api.1316668677.workers.dev';
+  var TOKEN_KEY = 'zptb_hub_token';
+  var checking = false;
+  function token() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+  function lusaka() {
+    try {
+      var parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Africa/Lusaka', year: 'numeric', month: '2-digit',
+        day: '2-digit', hour: '2-digit', minute: '2-digit',
+        hourCycle: 'h23'
+      }).formatToParts(new Date());
+      var o = {};
+      parts.forEach(function (p) { o[p.type] = p.value; });
+      return {
+        date: o.year + '-' + o.month + '-' + o.day,
+        minutes: Number(o.hour) * 60 + Number(o.minute)
+      };
+    } catch (e) { return null; }
+  }
+  /* Slot windows (Lusaka): 11:30-13:00 before lunch, 16:30-18:00
+     before finishing. One prompt per slot per day on this device. */
+  function slotNow() {
+    var n = lusaka();
+    if (!n) return null;
+    if (n.minutes >= 11 * 60 + 30 && n.minutes < 13 * 60) {
+      return { key: 'noon', date: n.date };
+    }
+    if (n.minutes >= 16 * 60 + 30 && n.minutes < 18 * 60) {
+      return { key: 'evening', date: n.date };
+    }
+    return null;
+  }
+  function seenKey(slot) {
+    return 'zptb_di_remind_' + slot.date + '_' + slot.key;
+  }
+  function seen(slot) {
+    try { return !!localStorage.getItem(seenKey(slot)); } catch (e) { return false; }
+  }
+  function markSeen(slot) {
+    try { localStorage.setItem(seenKey(slot), '1'); } catch (e) {}
+  }
+  function show(slot) {
+    if (document.getElementById('zptbDiOverlay')) return;
+    if (document.getElementById('zptbAnnOverlay')) return; /* what's-new first */
+    markSeen(slot);
+    var noon = slot.key === 'noon';
+    var overlay = document.createElement('div');
+    overlay.id = 'zptbDiOverlay';
+    var card = document.createElement('div');
+    card.id = 'zptbDiCard';
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
+    var head = document.createElement('div');
+    head.id = 'zptbDiHead';
+    head.innerHTML = '<div class="en">Data Import Reminder</div>' +
+      '<div class="zh">数据导入提示</div>';
+    var body = document.createElement('div');
+    body.id = 'zptbDiBody';
+    body.innerHTML = '<div class="en">' +
+      (noon
+        ? 'Please import the latest whole-table Excel exports now, before lunch (goods / cutparts / processes / cooperate / size / check log / Deli attendance).'
+        : 'Please import the latest whole-table Excel exports now, before finishing work (goods / cutparts / processes / cooperate / size / check log / Deli attendance).') +
+      '</div><div class="zh">' +
+      (noon
+        ? '请在中午下班前导入最新的整表 Excel（goods、裁片、工序、合作、尺码、查货、得力考勤）。'
+        : '请在晚上下班前导入最新的整表 Excel（goods、裁片、工序、合作、尺码、查货、得力考勤）。') +
+      '</div>';
+    var foot = document.createElement('div');
+    foot.id = 'zptbDiFoot';
+    var later = document.createElement('button');
+    later.id = 'zptbDiLater';
+    later.type = 'button';
+    later.textContent = 'Later 稍后';
+    later.addEventListener('click', function () {
+      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    });
+    var go = document.createElement('button');
+    go.id = 'zptbDiGo';
+    go.type = 'button';
+    go.textContent = 'Import Now 现在导入';
+    go.addEventListener('click', function () {
+      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      var admin = document.getElementById('card-admin');
+      if (admin) admin.click();
+      setTimeout(function () {
+        var btn = document.getElementById('open-data-import-btn');
+        if (btn && !btn.classList.contains('hidden')) btn.click();
+      }, 350);
+    });
+    foot.appendChild(later);
+    foot.appendChild(go);
+    card.appendChild(head);
+    card.appendChild(body);
+    card.appendChild(foot);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+    go.focus();
+  }
+  function check() {
+    var slot = slotNow();
+    if (!slot || seen(slot) || checking) return;
+    var tok = token();
+    if (!tok) return;
+    checking = true;
+    fetch(API + '/api/data-import/status', {
+      headers: { 'Authorization': 'Bearer ' + tok }
+    }).then(function (res) {
+      checking = false;
+      if (!res.ok) return null; /* no Data Import switch: never prompt */
+      return res.json();
+    }).then(function (data) {
+      if (!data) return;
+      if (slot.key === 'noon' && data.noon_imported) { markSeen(slot); return; }
+      if (slot.key === 'evening' && data.evening_imported) { markSeen(slot); return; }
+      show(slot);
+    }).catch(function () {
+      checking = false;
+      /* Offline: try again on the next poll, still inside the slot. */
+    });
+  }
+  setInterval(check, 60000);
+  setTimeout(check, 4000);
+})();
+</script>
 <!-- ZPTB version check: bump ZPTB_PAGE_VERSION on every release (all 7 sites, same value).
      Entry lives at the END of Settings (hub) / account menu (learn); business sites have no
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.28.17';
+  var ZPTB_PAGE_VERSION = '2026.12.28.18';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
