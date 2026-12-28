@@ -1936,7 +1936,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.28.10 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.28.11 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -6109,7 +6109,12 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         return_closed: '已关闭布卷退回 Closed-roll Return',
         item_merge: '品类合并 Item Merge',
         item_disable: '品类停用 Item Disable',
-        conflict: '同步冲突 Sync Conflict'
+        conflict: '同步冲突 Sync Conflict',
+        domestic_exceeds_received: '入库超过已查收数量 / Stock-in exceeds checked quantity',
+        roll_not_found: '找不到这一卷布 / Roll not found',
+        item_not_found: '找不到这个货品 / Item not found',
+        bag_not_found: '找不到这一袋成品 / Bag not found',
+        order_not_found: '找不到这个订单 / Order not found'
       };
       function wh2ApprovalPending(r) {
         return !r.status || r.status === 'pending' || r.status === 'open' || r.status === 'requested';
@@ -6247,10 +6252,23 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           row.className = 'list-row';
           var info = document.createElement('div');
           var detail = wh2SummaryText(r.detail);
+          var ctx = r.context || {};
+          var ctxParts = [];
+          if (ctx.operationType || r.operationType) ctxParts.push('操作 Operation：' + (ctx.operationType || r.operationType));
+          if (ctx.itemCode) ctxParts.push('货号 Item：' + ctx.itemCode);
+          if (ctx.rollCode) ctxParts.push('卷码 Roll：' + ctx.rollCode);
+          if (ctx.bagCode) ctxParts.push('袋码 Bag：' + ctx.bagCode);
+          if (ctx.orderNo) ctxParts.push('订单 Order：' + ctx.orderNo);
+          if (ctx.poId) ctxParts.push('采购单 PO：' + ctx.poId);
+          if (ctx.qty != null) ctxParts.push('数量 Qty：' + ctx.qty);
+          if (ctx.actorName) ctxParts.push('人员 Person：' + ctx.actorName);
+          if (ctx.followClerk) ctxParts.push('跟随文员 Clerk：' + ctx.followClerk);
+          if (r.username) ctxParts.push('上传账号 Uploaded by：' + r.username);
           info.innerHTML =
             '<span class="main">' + esc(wh2KindText(r.type || r.kind)) + '</span>' +
             '<div class="meta">' +
             (detail ? esc(detail) + '<br />' : '') +
+            (ctxParts.length ? esc(ctxParts.join(' · ')) + '<br />' : '') +
             esc(wh2When(r)) + '</div>';
           row.appendChild(info);
           var sp = document.createElement('span'); sp.className = 'spacer'; row.appendChild(sp);
@@ -8694,7 +8712,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.28.10';
+  var ZPTB_PAGE_VERSION = '2026.12.28.11';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
