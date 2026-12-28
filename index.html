@@ -1608,13 +1608,22 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
        the warehouse pickup camera scan). */
     .qc-summary{grid-template-columns:repeat(5,1fr)}
     .qc-summary .att-tile .n{font-size:25px}
-    .qc-group-list{margin:0 0 14px}
-    .qc-group-row{display:flex;align-items:center;gap:10px;padding:9px 12px;
-      border:1px solid var(--line-soft);background:var(--surface);
-      border-radius:10px;margin-bottom:8px;font-size:14.5px}
-    .qc-group-row .g{font-weight:800;min-width:64px}
-    .qc-group-row .r{color:var(--ink2);line-height:1.5}
-    .qc-group-row .r b{color:var(--ink)}
+    .qc-rate-head{display:flex;align-items:center;justify-content:space-between;
+      gap:10px;margin:0 0 8px}
+    .qc-rate-head .ttl{font-size:16px;font-weight:800;line-height:1.3}
+    .qc-rate-head .ttl .zh{display:block;font-size:12px;font-weight:600;color:var(--ink2)}
+    .qc-rate-toggle{display:flex;gap:6px;flex:none}
+    .qc-rate-toggle button{padding:8px 14px;border-radius:999px;cursor:pointer;
+      border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+      font-size:14px;font-weight:800;line-height:1.25}
+    .qc-rate-toggle button .zh{display:block;font-size:11px;font-weight:600;opacity:.75}
+    .qc-rate-toggle button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+    .qc-group-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 14px}
+    .qc-group-tile{border:1px solid var(--line-soft);background:var(--surface);
+      border-radius:12px;padding:10px 12px;text-align:center;min-width:0}
+    .qc-group-tile .g{font-size:15px;font-weight:800;line-height:1.3}
+    .qc-group-tile .g .zh{display:block;font-size:12px;font-weight:600;color:var(--ink2)}
+    .qc-group-tile .r{font-size:28px;font-weight:900;line-height:1.2;margin-top:2px}
     .qc-group-btns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
     .qc-group-btns button{flex:1 1 21%;min-width:0;padding:13px 4px;border-radius:12px;
       border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
@@ -1670,7 +1679,6 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
     #view-qc .att-tile .t{font-weight:700}
     #view-qc .att-tile .t .zh{display:block;font-size:12px;font-weight:600;color:var(--ink2)}
     .qc-group-btns button .zh{display:block;font-size:12px;font-weight:600;opacity:.75}
-    .qc-group-row .g .zh{display:block;font-size:12px;font-weight:600;color:var(--ink2)}
     @media (max-width:640px){
       .qc-summary{grid-template-columns:repeat(3,1fr)}
       .qc-summary .att-tile .n{font-size:22px}
@@ -2260,7 +2268,14 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           <div class="att-tile"><div class="n" id="qc-sum-registered">–</div><div class="t">Bundles Done<span class="zh">已登记扎数</span></div></div>
           <div class="att-tile warn"><div class="n" id="qc-sum-unregistered">–</div><div class="t">Bundles Left<span class="zh">未登记扎数</span></div></div>
         </div>
-        <div class="qc-group-list" id="qc-group-list" aria-label="Pass rate by group 各组合格率"></div>
+        <div class="qc-rate-head">
+          <span class="ttl">Pass Rate by Group<span class="zh">各组合格率</span></span>
+          <span class="qc-rate-toggle" role="group" aria-label="Today or this month 今日或本月">
+            <button type="button" id="qc-rate-today" class="on">Today<span class="zh">今日</span></button>
+            <button type="button" id="qc-rate-month">This Month<span class="zh">本月</span></button>
+          </span>
+        </div>
+        <div class="qc-group-grid" id="qc-group-list" aria-label="Pass rate by group 各组合格率"></div>
 
         <div class="att-tabs" role="tablist">
           <button type="button" class="btn" id="qc-tab-scan">Scan<span class="zh">扫码登记</span></button>
@@ -2569,7 +2584,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.28.15 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.28.16 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -10610,7 +10625,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       var qcState = {
         summary: null, settings: null, today: '', perms: null,
         loaded: false, bundle: null, group: '', qcName: '',
-        records: [], importRows: null, importName: ''
+        records: [], importRows: null, importName: '', ratePeriod: 'today'
       };
       function qcMyPerms() {
         if (qcState.perms && typeof qcState.perms.view === 'boolean') {
@@ -10770,17 +10785,18 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           var n = g.group_name || '';
           if (n && names.indexOf(n) < 0) names.push(n);
         });
+        var period = qcState.ratePeriod === 'month' ? 'month' : 'today';
+        $('qc-rate-today').classList.toggle('on', period === 'today');
+        $('qc-rate-month').classList.toggle('on', period === 'month');
         $('qc-group-list').innerHTML = names.map(function (name) {
           var g = byName[name] || {};
-          var t = g.today || {}, m = g.month || {};
-          return '<div class="qc-group-row"><span class="g">' +
+          var d = g[period] || {};
+          return '<div class="qc-group-tile"><div class="g">' +
             esc(qcGroupEn(name)) +
             (qcGroupEn(name) !== name
               ? '<span class="zh">' + esc(name) + '</span>' : '') +
-            '</span><span class="r">Today <b>' + qcRateText(t.pass_rate) +
-            '</b> · This Month <b>' + qcRateText(m.pass_rate) +
-            '</b><br /><span class="zh">今日合格率 / 本月合格率</span>' +
-            '</span></div>';
+            '</div><div class="r">' + qcRateText(d.pass_rate) +
+            '</div></div>';
         }).join('');
       }
       function qcQueueLabel(item) {
@@ -11655,6 +11671,12 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         }).catch(function (e) { qcShowMsg(errText(e)); });
       });
       $('qc-upload-btn').addEventListener('click', qcUploadQueue);
+      $('qc-rate-today').addEventListener('click', function () {
+        qcState.ratePeriod = 'today'; qcRenderSummary();
+      });
+      $('qc-rate-month').addEventListener('click', function () {
+        qcState.ratePeriod = 'month'; qcRenderSummary();
+      });
       ['scan', 'input', 'records', 'import', 'export', 'settings'].forEach(function (t) {
         $('qc-tab-' + t).addEventListener('click', function () { qcSwitchTab(t); });
       });
@@ -12376,7 +12398,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.28.15';
+  var ZPTB_PAGE_VERSION = '2026.12.28.16';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
