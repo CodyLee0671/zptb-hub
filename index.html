@@ -329,7 +329,7 @@
       .op-row.urgent-red .days { color: var(--red); }
       .op-row.urgent-yellow .days { color: var(--warn-ink); }
       .op-footnote { font-size: 12.5px; color: var(--ink2); line-height: 1.7; margin: 12px 2px 0; }
-      .op-panel-head .op-open { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--navy); text-decoration: none; white-space: nowrap; }
+      .op-panel-head .op-open { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--navy); text-decoration: none; white-space: nowrap; display:inline-flex; align-items:center; min-height:44px; padding:0 6px; }
       @media (prefers-color-scheme: dark){ .op-panel-head .op-open { color: #f5b921; } }
       .op-amount { font-size: 13.5px; font-weight: 700; margin-top: 3px; }
 
@@ -787,9 +787,9 @@
       .clear-group h3 { margin: 0 0 4px; font-size: 16px; }
       .clear-group h3 .en { font-size: 13px; opacity: .75; margin-left: 6px; }
       .clear-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-      .clear-grid .btn.danger { display: block; flex: 1 1 220px; text-align: left; white-space: normal; line-height: 1.35; padding: 12px 14px; }
+      .clear-grid .btn.danger { display: block; flex: 1 1 220px; min-width:0; max-width:100%; box-sizing:border-box; overflow-wrap:anywhere; text-align: left; white-space: normal; line-height: 1.35; padding: 12px 14px; }
       .clear-grid .btn.danger .clear-desc { display: block; font-size: 12.5px; font-weight: 400; opacity: .85; margin-top: 3px; }
-      .clear-grid .btn.danger.clear-all { flex: 1 1 100%; }
+      .clear-grid .btn.danger.clear-all { flex: 1 1 100%; min-width:0; }
 
       /* ---------- Learning settings ---------- */
       /* iOS gives input[type=date] an intrinsic width wider than its box;
@@ -1380,6 +1380,11 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
 .sync-btn-en{display:block;font-size:12px;font-weight:600;line-height:1.3}
 .sync-note,.sync-meta,.sync-info{overflow-wrap:break-word}
 @media (max-width:360px){
+  .topbar img.logo,.topbar img.brand-logo{height:28px;max-width:52px}
+  .topbar .t-zh,.topbar .brand h1{font-size:14px}
+  .topbar .t-en,.topbar .sub{font-size:9px}
+  .acct-pill .who-name{display:none}
+  .acct-pill{padding:0 8px}
   .sync-actions>.btn,.sync-actions>.sync-btn,.sync-btn-row>.btn,.sync-btn-row>.sync-btn,
   .sync-bar>.sync-btn,.sync-bar>.pull-btn{font-size:13px;padding:8px 2px}
 }
@@ -1797,7 +1802,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.28.5 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.28.6 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -7467,6 +7472,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
     html.pwa-standalone #zptbAiPanel{ height:calc(100dvh - 24px - max(env(safe-area-inset-top, 0px), 50px) - env(safe-area-inset-bottom, 0px)); }
     html.pwa-standalone #zptbAiHead{ padding-top:calc(14px + max(env(safe-area-inset-top, 0px), 50px)); }
   }
+  @media (prefers-color-scheme: dark){#zptbAiPanel{background:#16283c;color:#eef4fa;border-color:#2a415c}#zptbAiMsgs{background:#101f30}#zptbAiQuick{background:#101f30}#zptbAiQuickToggle{color:#f5b921}.zptb-ai-bot{background:#1d334d;color:#eef4fa}}
   #zptbAiHead{ background:#10304f; color:#fff; padding:14px 16px; display:flex;
     align-items:center; gap:10px; flex:0 0 auto; }
   #zptbAiHead .t{ font-size:16px; font-weight:700; }
@@ -7504,7 +7510,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
 <div id="zptbAiPanel" role="dialog" aria-label="AI助手 AI Assistant">
   <div id="zptbAiHead">
     <div><div class="t">AI助手 AI Assistant</div>
-    <div class="s">问用法、查订单库存 · Ask how-to &amp; data <span style="opacity:.65">· v21</span></div></div>
+    <div class="s">问用法、查订单库存 · Ask how-to &amp; data</div></div>
     <button id="zptbAiClose" type="button" aria-label="关闭 Close">✕</button>
   </div>
   <div id="zptbAiMsgs"></div>
@@ -7875,6 +7881,12 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
     background:#f5b921;color:#0b243c;font-size:16px;font-weight:700}
   #zptbAnnOk:hover{background:#eda90e}
   #zptbAnnOk:disabled{opacity:.6;cursor:default}
+  @media (prefers-color-scheme: dark){
+    #zptbAnnCard{background:#16283c}
+    .zptbAnnItem{border-bottom-color:#2a415c}
+    .zptbAnnItem .en{color:#f2f6fb}
+    .zptbAnnItem .zh{color:#b9c9da}
+  }
 </style>
 <script>
 (function () {
@@ -7967,7 +7979,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.28.5';
+  var ZPTB_PAGE_VERSION = '2026.12.28.6';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
