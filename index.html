@@ -1568,8 +1568,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             </span>
             <h2 class="zptb-entry-title"><span class="zptb-entry-title-en">Warehousing System</span><span class="zptb-entry-title-zh">仓储系统</span></h2>
             <p class="zptb-entry-desc">
-              盘点库存、查货核对，导出 Excel。
-              <span class="en-line zptb-entry-desc-en">Stock counting, checking &amp; Excel export.</span>
+              布卷辅料、成品提货、盘点查货。
+              <span class="en-line zptb-entry-desc-en">Fabric rolls, accessories, pickup, counting &amp; checks.</span>
             </p>
             <span class="go zptb-entry-go">进入 / Open <span class="arrow" aria-hidden="true">→</span></span>
           </a>
@@ -1684,6 +1684,18 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
                 <span class="entry-badge hidden" id="badge-payment-delete">0</span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
+              <button type="button" class="btn accounts-entry-btn hidden" id="open-warehouse-approve-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5" /><path d="M5 10v9h14v-9" /><path d="m9.2 14.6 2 2 3.6-3.8" /></svg></span>
+                <span class="entry-text"><span class="entry-name">仓储审批<span class="en">Warehouse Approvals</span></span><span class="entry-desc">批准或拒绝仓储的替代料、超领、盘点差异等申请 Approve or reject warehouse substitution, over-issue and count-difference requests</span></span>
+                <span class="entry-badge hidden" id="badge-warehouse-approve">0</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
+              <button type="button" class="btn accounts-entry-btn hidden" id="open-warehouse-exception-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 19.5h18.4L12 4Z" /><path d="M12 10v4.2" /><path d="M12 17.2v.1" /></svg></span>
+                <span class="entry-text"><span class="entry-name">仓储异常<span class="en">Warehouse Exceptions</span></span><span class="entry-desc">处理同步冲突等仓储异常，处理完标记已解决 Resolve warehouse sync conflicts and other exceptions</span></span>
+                <span class="entry-badge hidden" id="badge-warehouse-exception">0</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
             </div>
           </div>
 
@@ -1768,7 +1780,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.24.12 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.28.1 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -1824,7 +1836,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
               <label for="uf-duty-custom">自定义职责<span class="en">Custom Duty</span></label>
               <input type="text" id="uf-duty-custom" maxlength="64" />
             </div>
-            <p class="desc">选了职责会自动填一套建议权限，下面每一项都能再改。<br />Choosing a duty fills in suggested permissions — every item below can still be changed.</p>
+            <p class="desc">选了职责会自动填一套建议权限，下面每一项都能再改。改职责时，你手动改过的权限会保留，不会被预设盖掉。<br />Choosing a duty fills in suggested permissions — every item below can still be changed. Permissions you set by hand are kept when the duty changes.</p>
+            <p class="desc">仓储权限是下面「仓储」组的 15 个开关。领料、退余布在巴枪上还要扫个人卡，账号勾了也不能代替扫卡；巴枪设备账号只勾「巴枪设备」。<br />Warehouse rights are the 15 switches in the Warehouse group below. Issuing and fabric returns on the PDA still need a personal card scan — an account switch never replaces the card. The PDA device account gets “PDA Device” only.</p>
             <p class="desc">大货订单分文员级别：<strong>文员A 是总负责</strong>，能直接改订单状态，也能批准别人的改状态申请；<strong>文员B 是普通员工</strong>，改订单状态要先提交，等文员A（或老板、管理员）批准后才生效。谁能审批，看下面「大货订单」里的「审批状态」有没有勾上——职责选文员A 会自动勾上，你也能单独改。<br />Bulk orders use clerk levels: Clerk A (lead) can change order status directly and approve other people’s requests; Clerk B (staff) submits status changes for approval by Clerk A, the boss, or an admin. Approval rights come from the “Approve Status” permission under Bulk Orders below — choosing Clerk A ticks it automatically, and you can change it per person.</p>
             <div id="uf-perms"></div>
             <div class="field hidden" id="uf-disabled-wrap">
@@ -1902,6 +1915,38 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           </div>
         </div>
 
+        <!-- Warehouse v2 approvals sub-page -->
+        <div id="admin-warehouse-approve" class="hidden">
+          <div class="accounts-topbar">
+            <button type="button" class="btn ghost back-to-admin">← 返回设置 Back to Settings</button>
+            <span class="who">仓储审批<span class="en">Warehouse Approvals</span></span>
+          </div>
+          <div class="panel" id="panel-warehouse-approvals">
+            <h2>仓储申请<span class="en">Warehouse Requests</span></h2>
+            <p class="desc">仓储的替代料、超领、盘点差异、作废等申请在这里批准或拒绝。自己提交的申请不能自己批。<br />Warehouse requests (substitution, over-issue, count differences, voids) are approved or rejected here. You cannot decide your own request.</p>
+            <div id="wh2-approve-list"><p class="empty">正在加载… Loading…</p></div>
+            <div class="btn-row">
+              <button type="button" class="btn ghost small" id="wh2-approve-refresh">刷新 Refresh</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Warehouse v2 exceptions sub-page -->
+        <div id="admin-warehouse-exception" class="hidden">
+          <div class="accounts-topbar">
+            <button type="button" class="btn ghost back-to-admin">← 返回设置 Back to Settings</button>
+            <span class="who">仓储异常<span class="en">Warehouse Exceptions</span></span>
+          </div>
+          <div class="panel" id="panel-warehouse-exceptions">
+            <h2>仓储异常<span class="en">Warehouse Exceptions</span></h2>
+            <p class="desc">同步冲突等异常不会覆盖原数据，都留在这里。核对处理完后点「标记已解决」。<br />Sync conflicts never overwrite existing data — they wait here. Check each one, then mark it resolved.</p>
+            <div id="wh2-exception-list"><p class="empty">正在加载… Loading…</p></div>
+            <div class="btn-row">
+              <button type="button" class="btn ghost small" id="wh2-exception-refresh">刷新 Refresh</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Delete requests sub-page -->
         <div id="admin-delete" class="hidden">
           <div class="accounts-topbar">
@@ -1926,10 +1971,10 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           </div>
           <div class="panel danger-zone">
             <h2>一键清空<span class="en">Clear Data</span></h2>
-            <p class="desc">只清业务数据，<strong>账号、款式库、五金家具产品库、FSA 员工名单、基础资料选项和设置、学习进度证书永远不会被清空</strong>。清空后各设备刷新拉取后都会删掉这些数据，本机旧待上传队列也会清掉，清掉的数据找不回来。每个按钮点下去都会两次确认。<br />Business data only — <strong>accounts, style/product libraries, FSA employee list, master-data options, settings and learning records are never cleared</strong>. After a clear, devices drop the cleared copies and old pending uploads on the next Refresh / Pull. Cleared data cannot be recovered. Every button asks twice.</p>
+            <p class="desc">只清业务数据，<strong>账号、款式库、五金家具产品库、仓储货物品类、个人卡人员、FSA 员工名单、基础资料选项和设置、学习进度证书永远不会被清空</strong>。清空后各设备刷新拉取后都会删掉这些数据，本机旧待上传队列也会清掉，清掉的数据找不回来。每个按钮点下去都会两次确认。<br />Business data only — <strong>accounts, style/product libraries, warehouse items, personal-card people, FSA employee list, master-data options, settings and learning records are never cleared</strong>. After a clear, devices drop the cleared copies and old pending uploads on the next Refresh / Pull. Cleared data cannot be recovered. Every button asks twice.</p>
             <div class="clear-group">
               <div class="clear-grid">
-                <button type="button" class="btn danger clear-all" data-clear="all">清空全部业务数据 Clear All Business Data<span class="clear-desc">制衣/五金/家具/西装订单、仓库、采购、客户、满意度、FSA 扣分、审批、通知全清；保留账号、款式库、产品库、员工名单、设置、学习。Everything below; keeps accounts, libraries, employee list, settings, learning.</span></button>
+                <button type="button" class="btn danger clear-all" data-clear="all">清空全部业务数据 Clear All Business Data<span class="clear-desc">制衣/五金/家具/西装订单、仓库（布卷/成品袋/记录/查货/提货/盘点/仓储审批异常/临时授权）、采购、客户、满意度、FSA 扣分、审批、通知全清；保留账号、款式库、产品库、仓储货物品类、个人卡人员、员工名单、设置、学习。Everything below, incl. warehouse rolls/bags/records/checks/pickups/counts/approvals/exceptions/grants; keeps accounts, libraries, warehouse items, card people, employee list, settings, learning.</span></button>
               </div>
             </div>
             <div class="clear-group">
@@ -1939,7 +1984,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
                 <button type="button" class="btn danger" data-clear="hardware">清空五金厂订单 Clear Hardware Orders<span class="clear-desc">五金订单、付款、附件、关联满意度和审批；保留客户和产品库。Orders, payments, files, linked surveys/approvals; customers &amp; products stay.</span></button>
                 <button type="button" class="btn danger" data-clear="furniture">清空家具厂订单 Clear Furniture Orders<span class="clear-desc">家具订单、付款、附件、关联满意度和审批；保留客户和产品库。Orders, payments, files, linked surveys/approvals; customers &amp; products stay.</span></button>
                 <button type="button" class="btn danger" data-clear="suit">清空西装定制数据 Clear Suit Orders<span class="clear-desc">西装定制订单。Suit tailoring orders.</span></button>
-                <button type="button" class="btn danger" data-clear="warehouse">清空仓库数据 Clear Warehouse<span class="clear-desc">仓储盘点和查货/入库记录。Warehouse stocktaking and check/inbound records.</span></button>
+                <button type="button" class="btn danger" data-clear="warehouse">清空仓库数据 Clear Warehouse<span class="clear-desc">布卷、成品袋、出入库记录、国内货查货、提货、盘点、仓储审批/异常、临时授权和旧盘点查货记录；保留货物品类、个人卡人员和账号。Rolls, finished bags, movements, domestic checks, pickups, counts, warehouse approvals/exceptions, temporary grants and legacy sessions/checks; keeps items, card people and accounts.</span></button>
                 <button type="button" class="btn danger" data-clear="procurement">清空采购数据 Clear Procurement<span class="clear-desc">采购单。Purchase orders.</span></button>
               </div>
             </div>
@@ -2228,9 +2273,15 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       var TOKEN_KEY = 'zptb_hub_token';
 
       var PERM_GROUPS = [
-        { key: 'warehouse', zh: '仓储', en: 'Warehouse', perms: [
-          ['view', '查看 View'], ['add', '录入 Add'], ['edit', '修改 Edit'],
-          ['check', '查货 Check'], ['inbound', '入库 Inbound'], ['outbound', '出库 Outbound'], ['export', '导出 Export'], ['manage', '管理设置 Manage'], ['pda', '巴枪专用 PDA Scanner Only']
+        { key: 'warehouse2', zh: '仓储', en: 'Warehouse', note: '15 个开关，逐人勾。领料/退余布在巴枪上还要扫个人卡。15 switches per person. PDA issue/returns still need a personal card scan.', perms: [
+          ['query', '查询库存 Query Stock'], ['records', '出入库记录 Records'],
+          ['catalogEdit', '货物品类加改 Catalog Edit'], ['catalogManage', '品类管理（停用/合并）Catalog Manage'],
+          ['export', '导出 Export'], ['pdaDevice', '巴枪设备 PDA Device'],
+          ['inbound', '入库 Inbound'], ['issue', '领料出库 Issue Materials'],
+          ['returnFabric', '退余布 Return Fabric'], ['pickup', '成品提货 Pickup'],
+          ['count', '盘点 Count'], ['domesticCheck', '国内货查货 Domestic Check'],
+          ['approve', '仓储审批 Warehouse Approvals'], ['tempGrant', '临时授权 Temporary Grants'],
+          ['cardManage', '个人卡管理 Personal Cards']
         ]},
         { key: 'suit', zh: '西装定制', en: 'Suit', perms: [
           ['view', '查看 View'], ['create', '新建 Create'], ['edit', '修改 Edit'], ['export', '导出 Export']
@@ -2283,9 +2334,179 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         ]}
       ];
 
+      /* WAREHOUSE2-LOGIC-START
+         Warehouse v2 account permissions: permissions.warehouse2 with 15
+         switches. Legacy accounts without warehouse2 derive it from
+         role/duty/old warehouse object (migration table, 2026-12-28):
+         admin all except pdaDevice follows explicit old pda; Clerk A lead
+         set + inbound backup, no issue/return; Clerk B set with export
+         following old export, no inbound/issue/return/approve; boss set
+         (export on even if old export was off, issue never inferred from
+         old outbound); programmer set with pdaDevice following old pda;
+         PDA device account pdaDevice only; unknown duty query only when
+         old view was on. Once warehouse2 exists it is used as-is —
+         missing keys stay off, nothing is re-derived. */
+      var WH2_KEYS = ['query', 'records', 'catalogEdit', 'catalogManage', 'export',
+        'pdaDevice', 'inbound', 'issue', 'returnFabric', 'pickup', 'count',
+        'domesticCheck', 'approve', 'tempGrant', 'cardManage'];
+      function wh2Blank() {
+        var o = {};
+        WH2_KEYS.forEach(function (k) { o[k] = false; });
+        return o;
+      }
+      function wh2Set(o, keys) { keys.forEach(function (k) { o[k] = true; }); return o; }
+      /* Fresh-duty preset (new account / duty change). opts: {role, oldPda}.
+         Clerk B export defaults on here; derivation below instead follows
+         the account's old export flag. */
+      function wh2Preset(duty, opts) {
+        opts = opts || {};
+        var o = wh2Blank();
+        if (opts.role === 'admin') {
+          WH2_KEYS.forEach(function (k) { o[k] = true; });
+          o.pdaDevice = opts.oldPda === true;
+          return o;
+        }
+        duty = String(duty || '').trim();
+        if (duty === '文员A') {
+          return wh2Set(o, ['query', 'records', 'catalogEdit', 'catalogManage', 'export',
+            'inbound', 'count', 'domesticCheck', 'pickup', 'approve', 'tempGrant', 'cardManage']);
+        }
+        if (duty === '文员B' || duty === '文员') {
+          return wh2Set(o, ['query', 'records', 'catalogEdit', 'export',
+            'count', 'domesticCheck', 'pickup']);
+        }
+        if (duty === '老板') {
+          return wh2Set(o, ['query', 'records', 'export', 'approve', 'tempGrant', 'cardManage']);
+        }
+        if (duty === '程序员') {
+          wh2Set(o, ['query', 'records', 'catalogEdit', 'catalogManage', 'export']);
+          o.pdaDevice = opts.oldPda === true;
+          return o;
+        }
+        if (duty === '采购') return wh2Set(o, ['query', 'records', 'domesticCheck']);
+        return o;
+      }
+      /* Effective warehouse2 for an account: explicit object wins as-is;
+         absent object derives from role/duty/old warehouse (migration). */
+      function wh2Effective(perms, duty, role, username) {
+        perms = (perms && typeof perms === 'object') ? perms : {};
+        if (perms.warehouse2 && typeof perms.warehouse2 === 'object') {
+          var out = wh2Blank();
+          WH2_KEYS.forEach(function (k) {
+            if (typeof perms.warehouse2[k] === 'boolean') out[k] = perms.warehouse2[k];
+          });
+          return out;
+        }
+        var old = (perms.warehouse && typeof perms.warehouse === 'object') ? perms.warehouse : {};
+        duty = String(duty || '').trim();
+        if (role === 'admin') return wh2Preset(duty, { role: 'admin', oldPda: old.pda === true });
+        /* PDA device account: old pda on, no view (baqiang) — device only. */
+        if (username === 'baqiang' || (old.pda === true && old.view !== true &&
+            ['文员A', '文员B', '文员', '老板', '程序员', '采购'].indexOf(duty) < 0)) {
+          return wh2Set(wh2Blank(), ['pdaDevice']);
+        }
+        if (duty === '文员B' || duty === '文员') {
+          var b = wh2Preset(duty, {});
+          b.export = typeof old.export === 'boolean' ? old.export : true;
+          return b;
+        }
+        if (duty === '程序员') return wh2Preset(duty, { oldPda: old.pda === true });
+        if (duty === '采购') {
+          var pr = wh2Blank();
+          pr.query = old.view === true;
+          pr.records = pr.query;
+          pr.domesticCheck = old.check === true;
+          return pr;
+        }
+        if (duty === '文员A' || duty === '老板') return wh2Preset(duty, {});
+        if (duty === '稽核') return wh2Blank();
+        /* Unknown / custom / no duty: query only if old view was on;
+           a device flag on top of view keeps pdaDevice. */
+        var u = wh2Blank();
+        u.query = old.view === true;
+        u.pdaDevice = old.pda === true;
+        return u;
+      }
+      function wh2HasAccess(eff) {
+        return WH2_KEYS.some(function (k) { return !!(eff && eff[k]); });
+      }
+      /* Legacy warehouse object kept for compatibility, synced from
+         warehouse2 on save; unknown legacy keys are preserved. */
+      function wh2LegacyWarehouse(eff, oldWarehouse) {
+        var o = {};
+        if (oldWarehouse && typeof oldWarehouse === 'object') {
+          Object.keys(oldWarehouse).forEach(function (k) { o[k] = oldWarehouse[k]; });
+        }
+        eff = eff || wh2Blank();
+        o.view = !!eff.query;
+        o.add = !!eff.catalogEdit;
+        o.edit = !!eff.catalogEdit;
+        o.check = !!(eff.domesticCheck || eff.count);
+        o.inbound = !!eff.inbound;
+        o.outbound = !!eff.issue;
+        o.export = !!eff.export;
+        o.manage = !!eff.catalogManage;
+        o.pda = !!eff.pdaDevice;
+        return o;
+      }
+      function permClone(o) {
+        try { return JSON.parse(JSON.stringify(o || {})); } catch (e) { return {}; }
+      }
+      /* Duty/role change: start from the new preset, then re-apply every
+         value the admin set by hand (current differs from the baseline
+         preset the form was loaded / last preset with), so customised
+         switches are never wiped by changing duty. */
+      function permMergeCustom(current, baseline, preset) {
+        var out = permClone(preset);
+        current = current || {}; baseline = baseline || {};
+        Object.keys(current).forEach(function (g) {
+          if (!current[g] || typeof current[g] !== 'object') return;
+          if (!out[g] || typeof out[g] !== 'object') out[g] = {};
+          Object.keys(current[g]).forEach(function (k) {
+            var base = (baseline[g] && typeof baseline[g] === 'object') ? baseline[g][k] : undefined;
+            if (current[g][k] !== base) out[g][k] = current[g][k];
+          });
+        });
+        return out;
+      }
+      /* Save: form values overlay the account's original permissions, so
+         groups/keys the form does not show (custom or future switches)
+         survive a save untouched. Legacy warehouse syncs from warehouse2. */
+      function permMergeForSave(formPerms, originalPerms) {
+        var out = permClone(originalPerms);
+        formPerms = formPerms || {};
+        Object.keys(formPerms).forEach(function (g) {
+          if (!out[g] || typeof out[g] !== 'object') out[g] = {};
+          if (formPerms[g] && typeof formPerms[g] === 'object') {
+            Object.keys(formPerms[g]).forEach(function (k) { out[g][k] = formPerms[g][k]; });
+          }
+        });
+        out.warehouse = wh2LegacyWarehouse(out.warehouse2, out.warehouse);
+        return out;
+      }
+      /* WAREHOUSE2-LOGIC-END */
+
       var TABLE_LABELS = {
         warehouse_sessions: '仓储 Warehouse Session',
         warehouse_checks: '仓库查货 / 入库 Warehouse Check / Inbound',
+        warehouse_rolls: '布卷 Fabric Rolls',
+        wh_rolls: '布卷 Fabric Rolls',
+        warehouse_bags: '成品袋 Finished Bags',
+        wh_bags: '成品袋 Finished Bags',
+        warehouse_movements: '仓储出入库记录 Warehouse Movements',
+        wh_movements: '仓储出入库记录 Warehouse Movements',
+        warehouse_purchase_checks: '国内货查货 Domestic Checks',
+        wh_purchase_checks: '国内货查货 Domestic Checks',
+        warehouse_pickups: '提货单 Pickups',
+        wh_pickups: '提货单 Pickups',
+        warehouse_counts: '盘点 Counts',
+        wh_counts: '盘点 Counts',
+        warehouse_approvals: '仓储审批 Warehouse Approvals',
+        wh_approvals: '仓储审批 Warehouse Approvals',
+        warehouse_exceptions: '仓储异常 Warehouse Exceptions',
+        wh_exceptions: '仓储异常 Warehouse Exceptions',
+        warehouse_grants: '临时授权 Temporary Grants',
+        wh_grants: '临时授权 Temporary Grants',
         suit_orders: '西装订单 Suit Order',
         purchase_orders: '采购单 Purchase Order',
         bulk_orders: '大货订单 Bulk Order',
@@ -2366,8 +2587,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         notifications: '通知 Notifications'
       };
       var CLEAR_DESCS = {
-        all: '清掉：制衣/五金/家具/西装订单、仓库、采购、客户、满意度/NPS、FSA 扣分、全部审批、全部通知。保留：账号权限、款式库、五金家具产品库、FSA 员工名单、基础资料选项和设置、学习进度证书。Clears garment/hardware/furniture/suit orders, warehouse, procurement, customers, surveys/NPS, FSA deductions, all approvals and notifications. Keeps accounts, style/product libraries, FSA employee list, options, settings and learning records.',
-        warehouse: '清掉仓储盘点和查货/入库记录，保留其他数据。Clears warehouse stocktaking and check/inbound records; everything else stays.',
+        all: '清掉：制衣/五金/家具/西装订单、仓库（布卷、成品袋、出入库记录、国内货查货、提货、盘点、仓储审批/异常、临时授权和旧盘点查货）、采购、客户、满意度/NPS、FSA 扣分、全部审批、全部通知。保留：账号权限、款式库、五金家具产品库、仓储货物品类、个人卡人员、FSA 员工名单、基础资料选项和设置、学习进度证书。Clears garment/hardware/furniture/suit orders, warehouse (rolls, finished bags, movements, domestic checks, pickups, counts, warehouse approvals/exceptions, temporary grants and legacy sessions/checks), procurement, customers, surveys/NPS, FSA deductions, all approvals and notifications. Keeps accounts, style/product libraries, warehouse items, personal-card people, FSA employee list, options, settings and learning records.',
+        warehouse: '清掉布卷、成品袋、出入库记录、国内货查货、提货、盘点、仓储审批/异常、临时授权和旧盘点查货记录；保留仓储货物品类、个人卡人员、账号和其他数据。Clears rolls, finished bags, movements, domestic checks, pickups, counts, warehouse approvals/exceptions, temporary grants and legacy sessions/checks. Keeps warehouse items, personal-card people, accounts and everything else.',
         suit: '清掉西装定制订单，保留其他数据。Clears suit tailoring orders; everything else stays.',
         procurement: '清掉采购单，保留其他数据。Clears purchase orders; everything else stays.',
         bulk: '清掉大货订单和大货客户及关联审批，保留款式库和其他厂数据。Clears bulk orders, bulk customers and linked approvals; style library and other factories stay.',
@@ -2585,13 +2806,26 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         var f = (perms || {}).factory || {};
         return !!(f.hardware_view || f.hardware_create || f.furniture_view || f.furniture_create);
       }
+      /* 我的仓储 v2 权限（旧账号按迁移表推导）。My warehouse v2 rights
+         (legacy accounts derive per the migration table). */
+      function myWarehouse2() {
+        if (!me) return wh2Blank();
+        return wh2Effective(me.permissions || {}, me.duty, me.role, me.username);
+      }
+      function hasWarehouse2Approve() { return !!myWarehouse2().approve; }
       function canAccessSite(site) {
         if (!me || !site) return false;
+        /* 仓储入口只看 warehouse2 十五开关（旧账号先推导）：管理员推导
+           默认有查询所以能进；手动把十五项全关就进不去，可在设置改回。
+           Warehouse entry follows the 15 warehouse2 switches only
+           (legacy accounts derive first): admins derive query so they
+           get in; turning all 15 off closes the entry until re-enabled
+           in Settings. */
+        if (site === 'warehouse') return wh2HasAccess(myWarehouse2());
         if (me.role === 'admin') return true;
         var perms = me.permissions || {};
         /* 学习网站的权限叫 access，不叫 view。Learning uses access, not view. */
         if (site === 'learn') return !!(perms.learn && (perms.learn.access || perms.learn.view));
-        if (site === 'warehouse') return !!(perms.warehouse && (perms.warehouse.view || perms.warehouse.pda));
         /* 订单下单和客户管理都在 orders 站：制衣查看、五金/家具查看或
            下单、客户管理查看，任一成立就能进。
            Place Order and Customers both live on the orders site: bulk
@@ -2687,7 +2921,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         return !!((perms.bulk && perms.bulk.approve) || me.duty === '老板' || me.duty === '文员A');
       }
       function hasAnyApprove() {
-        return ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete', 'factory_edit', 'factory_delete', 'factory_payment_delete', 'survey_edit'].some(hasApprove);
+        return hasWarehouse2Approve() ||
+          ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete', 'factory_edit', 'factory_delete', 'factory_payment_delete', 'survey_edit'].some(hasApprove);
       }
       function hasBulkApprove() { return hasApprove('bulk_edit'); }
       /* 设置首页入口可见性：订单修改审批和大货删除审批两个入口只给有
@@ -2711,6 +2946,13 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         Object.keys(appr).forEach(function (id) {
           var el = $(id);
           if (el) el.classList.toggle('hidden', !hasApprove(appr[id]));
+        });
+        /* 仓储审批/异常只给 warehouse2.approve 的人（管理员推导默认有，
+           手动关掉就不显示）。Warehouse approvals/exceptions show only
+           to warehouse2.approve holders (admins derive it by default). */
+        ['open-warehouse-approve-btn', 'open-warehouse-exception-btn'].forEach(function (id) {
+          var el = $(id);
+          if (el) el.classList.toggle('hidden', !hasWarehouse2Approve());
         });
         if (me.role === 'admin') {
           ['open-accounts-btn', 'open-learn-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-fsa-btn', 'open-log-btn', 'open-loginlog-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
@@ -2742,8 +2984,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         if (!me) return;
         var perms = me.permissions || {};
         var isAdmin = me.role === 'admin';
-        function has(site) { return isAdmin || !!(perms[site] && (perms[site].view || (site === 'warehouse' && perms[site].pda))); }
-        var w = has('warehouse'), p = has('procurement'), f = has('fsa');
+        function has(site) { return isAdmin || !!(perms[site] && perms[site].view); }
+        var w = wh2HasAccess(myWarehouse2()), p = has('procurement'), f = has('fsa');
         /* 订单下单卡：制衣查看、五金/家具任一查看或下单、客户管理查看，
            任一成立就显示；客户管理卡看 crm.view（旧缓存按职责推导）。
            Place Order shows on bulk view, any hardware/furniture
@@ -3700,6 +3942,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
            Order-edit notifications always land on the Order Edit Approvals page. */
         if (n.type === 'payment_delete_request') link = 'admin-payment-delete-requests';
         else if (n.type === 'order_edit_request') link = 'admin-bulk-edit-requests';
+        else if (n.type === 'warehouse_approval' || n.type === 'warehouse2_approval') link = 'admin-warehouse-approvals';
+        else if (n.type === 'warehouse_exception' || n.type === 'warehouse2_exception') link = 'admin-warehouse-exceptions';
         else if (!link) {
           if (n.type === 'delete_request') link = 'admin-delete-requests';
           else if (n.type === 'edit_request') link = 'admin-edit-requests';
@@ -3765,6 +4009,12 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             var el = $('panel-edit-requests');
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }, 80);
+          return;
+        }
+        if (link === 'admin-warehouse-approvals' || link === 'admin-warehouse-exceptions') {
+          if (!me || !hasWarehouse2Approve()) { showDenyMsg(); return; }
+          openAdmin();
+          if (link === 'admin-warehouse-approvals') openWarehouseApprovals(); else openWarehouseExceptions();
           return;
         }
         var targets = {
@@ -4008,6 +4258,10 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       $('open-bulk-delete-btn').addEventListener('click', function () { openBulkDeleteRequests(); });
       $('open-payment-delete-btn').addEventListener('click', function () { openPaymentDeleteRequests(); });
       $('open-delete-btn').addEventListener('click', function () { openDeleteRequests(); });
+      $('open-warehouse-approve-btn').addEventListener('click', function () { openWarehouseApprovals(); });
+      $('open-warehouse-exception-btn').addEventListener('click', function () { openWarehouseExceptions(); });
+      $('wh2-approve-refresh').addEventListener('click', loadWarehouseApprovals);
+      $('wh2-exception-refresh').addEventListener('click', loadWarehouseExceptions);
       $('open-clear-btn').addEventListener('click', function () { openAdminSub('admin-clear'); });
       $('open-log-btn').addEventListener('click', function () { openLogPage(); });
       $('open-loginlog-btn').addEventListener('click', function () { openLoginLogPage(); });
@@ -4033,11 +4287,15 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         });
         return o;
       }
-      function presetForDuty(duty) {
+      function presetForDuty(duty, opts) {
+        opts = opts || {};
         var o = blankPerms();
         function set(site, keys) { keys.forEach(function (k) { if (o[site] && k in o[site]) o[site][k] = true; }); }
+        /* 仓储十五开关按职责预设（管理员全开、巴枪设备跟旧 pda）。
+           Warehouse 15 switches by duty preset (admin: all, PDA device
+           follows the old pda flag). */
+        o.warehouse2 = wh2Preset(duty, { role: opts.role, oldPda: opts.oldPda === true });
         if (duty === '文员' || duty === '文员A' || duty === '文员B') {
-          set('warehouse', ['view', 'add', 'edit', 'check', 'inbound', 'export']);
           set('suit', ['view', 'create', 'edit', 'export']);
           set('procurement', ['view']);
           /* 文员A 是总负责：多给大货订单的审批状态权限，能批文员B 的改状态申请；
@@ -4049,11 +4307,9 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           else { set('bulk', ['view', 'create', 'edit', 'export']); set('crm', ['view', 'create', 'edit', 'survey']); }
         } else if (duty === '采购') {
           set('procurement', ['view', 'create', 'edit', 'export']);
-          set('warehouse', ['view', 'check']);
           set('bulk', ['view']);
           set('crm', ['view', 'create', 'edit', 'survey']);
         } else if (duty === '老板') {
-          set('warehouse', ['view']);
           set('suit', ['view']);
           set('procurement', ['view']);
           set('bulk', ['view', 'approve', 'export', 'payment_view', 'payment_add']);
@@ -4065,7 +4321,6 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         } else if (duty === '稽核') {
           set('fsa', ['view', 'deduct']);
         } else if (duty === '程序员') {
-          set('warehouse', ['view']);
           set('suit', ['view']);
           set('procurement', ['view']);
           set('bulk', ['view']);
@@ -4082,6 +4337,13 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           title.className = 'pg-title';
           title.innerHTML = esc(g.zh) + '<span class="en">' + esc(g.en) + '</span>';
           box.appendChild(title);
+          if (g.note) {
+            var note = document.createElement('div');
+            note.className = 'pg-note';
+            note.style.cssText = 'font-size:12.5px;opacity:.75;margin:2px 0 8px;line-height:1.5;';
+            note.textContent = g.note;
+            box.appendChild(note);
+          }
           var items = document.createElement('div');
           items.className = 'perm-items';
           g.perms.forEach(function (pr) {
@@ -4109,22 +4371,25 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         });
         return o;
       }
-      function writePerms(prefix, perms, duty) {
+      function writePerms(prefix, perms, duty, userLike) {
         var o = blankPerms();
+        userLike = userLike || {};
+        if (perms && typeof perms === 'string') {
+          try { perms = JSON.parse(perms); } catch (e) { perms = null; }
+        }
         if (perms) {
           PERM_GROUPS.forEach(function (g) {
             if (perms[g.key]) g.perms.forEach(function (pr) {
               if (typeof perms[g.key][pr[0]] === 'boolean') o[g.key][pr[0]] = perms[g.key][pr[0]];
             });
           });
-          /* 老账号还没有出库字段时，按仓储那边的老规矩：有修改权限就默认能出库，
-             不能在编辑表单里默认未勾选、一保存就把出库悄悄关掉。管理员仍可手动取消勾选。
-             Legacy accounts without an outbound flag follow warehouse.edit, so that
-             merely opening and saving the form never silently turns outbound off. */
-          if (perms.warehouse && typeof perms.warehouse.outbound !== 'boolean' &&
-              typeof perms.warehouse.edit === 'boolean') {
-            o.warehouse.outbound = perms.warehouse.edit;
-          }
+          /* 仓储十五开关：已有 warehouse2 就原样显示（缺项=关，不重新
+             推导）；老账号没有 warehouse2 时按迁移表推导显示，保存后
+             就以保存的十五开关为准。Warehouse 15 switches: an existing
+             warehouse2 shows as-is (missing = off, never re-derived);
+             legacy accounts without it show the migration derivation,
+             and saving makes those 15 switches the record. */
+          o.warehouse2 = wh2Effective(perms, duty, userLike.role, userLike.username);
           /* 查看收款/收款是后加的开关：老账号没有这两键时，有大货修改或
              审批就默认都开（和服务器推导一致），编辑表单先勾上，
              保存不会悄悄把收款关掉；管理员可手动取消。
@@ -4214,7 +4479,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           'ufp-approve-payment_delete': ['ufp-bulk-view', 'ufp-bulk-payment_view'],
           'ufp-approve-factory_payment_delete': ['ufp-factory-payment_view'],
           'ufp-approve-survey_edit': ['ufp-crm-view'],
-          'ufp-approve-edit': ['ufp-warehouse-view']
+          'ufp-approve-edit': ['ufp-warehouse2-query']
         };
         Object.keys(map).forEach(function (id) {
           var cb = $(id);
@@ -4226,19 +4491,73 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         });
       })();
 
+      /* 仓储开关依赖：记录/品类/导出/入库/领料/退布/提货/盘点/查货
+         都要先能查询库存，勾上自动勾查询，取消查询自动取消这些；
+         品类管理还要能品类加改。审批/临时授权/个人卡/巴枪设备不强制查询。
+         Warehouse switch dependencies: records/catalog/export/inbound/
+         issue/return/pickup/count/domestic-check need Query Stock;
+         Catalog Manage also needs Catalog Edit. Approvals, temp grants,
+         cards and PDA device do not force Query. */
+      (function () {
+        var needQuery = ['records', 'catalogEdit', 'catalogManage', 'export', 'inbound',
+          'issue', 'returnFabric', 'pickup', 'count', 'domesticCheck'];
+        var q = $('ufp-warehouse2-query');
+        if (!q) return;
+        needQuery.forEach(function (k) {
+          var cb = $('ufp-warehouse2-' + k);
+          if (cb) cb.addEventListener('change', function () { if (cb.checked) q.checked = true; });
+        });
+        var cm = $('ufp-warehouse2-catalogManage'), ce = $('ufp-warehouse2-catalogEdit');
+        if (cm && ce) cm.addEventListener('change', function () { if (cm.checked) ce.checked = true; });
+        q.addEventListener('change', function () {
+          if (q.checked) return;
+          needQuery.forEach(function (k) {
+            var cb = $('ufp-warehouse2-' + k);
+            if (cb) cb.checked = false;
+          });
+        });
+      })();
+
+      /* 编辑账号时留底：原权限（保存时保留表单外自定义开关）和预设
+         基线（改职责时判断哪些是手动改过的自定义）。
+         Editing keeps the original permissions (so off-form custom
+         switches survive saving) and the preset baseline (so a duty
+         change can tell hand-set switches from preset ones). */
+      var editingUserPerms = null;
+      var formBaselinePerms = null;
+      function formOldPda() {
+        if (editingUserPerms && editingUserPerms.warehouse) return editingUserPerms.warehouse.pda === true;
+        return false;
+      }
       function dutySelectChanged() {
         var v = $('uf-duty').value;
         $('uf-duty-custom-wrap').classList.toggle('hidden', v !== '__custom__');
-        if (v && v !== '__custom__') writePerms('ufp', presetForDuty(v));
+        if (!v || v === '__custom__') return;
+        var preset = presetForDuty(v, { role: $('uf-role').value, oldPda: formOldPda() });
+        var merged = permMergeCustom(readPerms('ufp'), formBaselinePerms || blankPerms(), preset);
+        writePerms('ufp', merged, v, { role: $('uf-role').value });
+        formBaselinePerms = preset;
       }
       $('uf-duty').addEventListener('change', dutySelectChanged);
+      /* 角色改管理员：仓储十五开关变全开（巴枪设备跟旧 pda），手动
+         改过的自定义保留；改回普通用户恢复职责预设，自定义同样保留。
+         Role -> admin turns all 15 warehouse switches on (PDA device
+         follows old pda) keeping hand-set customs; back to staff
+         restores the duty preset, customs still kept. */
+      $('uf-role').addEventListener('change', function () {
+        var preset = permClone(formBaselinePerms || presetForDuty(currentDuty(), {}));
+        preset.warehouse2 = wh2Preset(currentDuty(), { role: $('uf-role').value, oldPda: formOldPda() });
+        var merged = permMergeCustom(readPerms('ufp'), formBaselinePerms || blankPerms(), preset);
+        writePerms('ufp', merged, currentDuty(), { role: $('uf-role').value });
+        formBaselinePerms = preset;
+      });
       function currentDuty() {
         var v = $('uf-duty').value;
         if (v === '__custom__') return $('uf-duty-custom').value.trim();
         return v;
       }
       function setDutyForm(duty) {
-        var known = ['文员', '文员A', '文员B', '采购', '程序员', '老板'];
+        var known = ['文员', '文员A', '文员B', '采购', '程序员', '老板', '稽核'];
         if (!duty) { $('uf-duty').value = ''; $('uf-duty-custom').value = ''; }
         else if (known.indexOf(duty) >= 0) { $('uf-duty').value = duty; $('uf-duty-custom').value = ''; }
         else { $('uf-duty').value = '__custom__'; $('uf-duty-custom').value = duty; }
@@ -4246,7 +4565,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       }
 
       /* ---------- Users admin ---------- */
-      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-learn', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-loginlog', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig', 'admin-fsa', 'admin-bulk-edit', 'admin-bulk-delete', 'admin-payment-delete', 'admin-notif'];
+      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-learn', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-loginlog', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig', 'admin-fsa', 'admin-bulk-edit', 'admin-bulk-delete', 'admin-payment-delete', 'admin-warehouse-approve', 'admin-warehouse-exception', 'admin-notif'];
       function showAdminMain() {
         var main = $('admin-main');
         if (main) main.classList.remove('hidden');
@@ -4270,6 +4589,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       function openBulkDeleteRequests() { openAdminSub('admin-bulk-delete'); loadBulkDeleteRequests(); }
       function openPaymentDeleteRequests() { openAdminSub('admin-payment-delete'); loadPaymentDeleteRequests(); }
       function openDeleteRequests() { openAdminSub('admin-delete'); loadRequests(); }
+      function openWarehouseApprovals() { openAdminSub('admin-warehouse-approve'); loadWarehouseApprovals(); }
+      function openWarehouseExceptions() { openAdminSub('admin-warehouse-exception'); loadWarehouseExceptions(); }
       function openLogPage() { openAdminSub('admin-log'); loadLog(); }
       function openLoginLogPage() { openAdminSub('admin-loginlog'); loadLoginLog(); }
       function openLowStock() { openAdminSub('admin-lowstock'); loadLowStock(); }
@@ -4379,6 +4700,14 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             setEntryBadge('badge-payment-delete', list.filter(function (r) { return !r.status || r.status === 'pending'; }).length);
           }).catch(function () {});
         }
+        if (hasWarehouse2Approve()) {
+          apiFetch('/api/warehouse-v2/bootstrap').then(function (data) {
+            setEntryBadge('badge-warehouse-approve',
+              ((data && data.approvals) || []).filter(wh2ApprovalPending).length);
+            setEntryBadge('badge-warehouse-exception',
+              ((data && data.exceptions) || []).filter(wh2ExceptionOpen).length);
+          }).catch(function () {});
+        }
       }
 
       function loadUsers() {
@@ -4437,6 +4766,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
 
       function resetUserForm() {
         editingUserId = null;
+        editingUserPerms = null;
+        formBaselinePerms = blankPerms();
         $('user-form-title').innerHTML = '新建账号<span class="en">New Account</span>';
         $('uf-username').value = '';
         $('uf-username').disabled = false;
@@ -4463,7 +4794,16 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         $('uf-password').placeholder = '不重置就留空；填了新密码，他要用新密码登录 Leave blank to keep it; a new password takes effect at once';
         $('uf-role').value = u.role === 'admin' ? 'admin' : 'staff';
         setDutyForm(u.duty || '');
-        writePerms('ufp', u.permissions, u.duty || '');
+        var origPerms = u.permissions;
+        if (origPerms && typeof origPerms === 'string') {
+          try { origPerms = JSON.parse(origPerms); } catch (e) { origPerms = null; }
+        }
+        editingUserPerms = permClone(origPerms);
+        formBaselinePerms = presetForDuty(u.duty || '', {
+          role: u.role,
+          oldPda: !!(origPerms && origPerms.warehouse && origPerms.warehouse.pda === true)
+        });
+        writePerms('ufp', origPerms, u.duty || '', { role: u.role, username: u.username });
         $('uf-disabled').checked = !!u.disabled;
         $('uf-disabled-wrap').classList.remove('hidden');
         $('uf-submit').textContent = '保存修改 Save Changes';
@@ -4486,7 +4826,10 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           return;
         }
         var duty = currentDuty();
-        var perms = readPerms('ufp');
+        /* 保存不丢自定义：表单外的开关原样保留，旧 warehouse 对象
+           按十五开关同步兼容。Saving keeps off-form custom switches;
+           the legacy warehouse object syncs from the 15 switches. */
+        var perms = permMergeForSave(readPerms('ufp'), editingUserId ? editingUserPerms : null);
         var role = $('uf-role').value;
         var btn = $('uf-submit');
         btn.disabled = true;
@@ -5008,6 +5351,196 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         }).catch(function (e) { if (btn) btn.disabled = false; showMsg('admin-msg', errText(e)); });
       }
       $('payment-delete-req-refresh').addEventListener('click', loadPaymentDeleteRequests);
+
+      /* ---------- Warehouse v2 approvals & exceptions ----------
+         Lists come from GET /api/warehouse-v2/bootstrap (approvals /
+         exceptions); decisions go back as sync operations
+         (approval_decide / exception_resolve), idempotent by client_id.
+         Only warehouse2.approve holders see these entries; the server
+         also refuses self-approval. */
+      var WH2_KIND_LABELS = {
+        substitution: '替代料 Substitution',
+        over_issue: '超领 Over-issue',
+        overissue: '超领 Over-issue',
+        count_difference: '盘点差异 Count Difference',
+        count_diff: '盘点差异 Count Difference',
+        bag_void: '成品袋作废 Bag Void',
+        void: '作废 Void',
+        roll_close: '布卷关闭 Roll Close',
+        return_closed: '已关闭布卷退回 Closed-roll Return',
+        item_merge: '品类合并 Item Merge',
+        item_disable: '品类停用 Item Disable',
+        conflict: '同步冲突 Sync Conflict'
+      };
+      function wh2ApprovalPending(r) {
+        return !r.status || r.status === 'pending' || r.status === 'open' || r.status === 'requested';
+      }
+      function wh2ExceptionOpen(r) {
+        return !r.status || ['open', 'pending', 'unresolved', 'new'].indexOf(r.status) >= 0;
+      }
+      function wh2KindText(kind) { return WH2_KIND_LABELS[kind] || String(kind || '仓储申请 Warehouse Request'); }
+      /* 申请内容只显示看得懂的字段：单号/货号/数量/原因等标量，
+         照片、签名、卡码哈希和内部编号不显示。
+         Show readable scalar fields only — never photos, signatures,
+         card-code hashes or internal ids. */
+      function wh2SummaryText(obj) {
+        if (!obj || typeof obj !== 'object') return obj == null ? '' : String(obj);
+        var skip = /id$|hash|photo|signature|code_hash|password|token/i;
+        var parts = [];
+        Object.keys(obj).forEach(function (k) {
+          if (parts.length >= 6 || skip.test(k)) return;
+          var v = obj[k];
+          if (v === null || v === undefined || v === '' || typeof v === 'object') return;
+          parts.push(k + '：' + String(v));
+        });
+        return parts.join(' · ');
+      }
+      function wh2When(r) {
+        var t = r.createdAt || r.created_at || r.at || r.updatedAt || r.updated_at;
+        if (!t) return '';
+        return fmtTime(typeof t === 'number' ? t : Date.parse(t));
+      }
+      function wh2SyncOp(type, payload) {
+        var clientId = 'hub-wh2-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+        return apiFetch('/api/warehouse-v2/sync', {
+          method: 'POST',
+          body: { operations: [{ client_id: clientId, type: type, at: Date.now(), payload: payload }] }
+        }).then(function (data) {
+          var res = data && data.results && data.results[0];
+          if (res && res.ok === false) {
+            var err = new Error(res.error || 'conflict');
+            err.code = res.error || (res.conflict ? 'conflict' : '');
+            err.detail = res.detail || '';
+            throw err;
+          }
+          return data;
+        });
+      }
+      function loadWarehouseApprovals() {
+        $('wh2-approve-list').innerHTML = '<p class="empty">正在加载… Loading…</p>';
+        apiFetch('/api/warehouse-v2/bootstrap').then(function (data) {
+          renderWarehouseApprovals((data && data.approvals) || []);
+        }).catch(function (e) {
+          $('wh2-approve-list').innerHTML = '<p class="empty">' + esc(errText(e)) + '</p>';
+        });
+      }
+      function renderWarehouseApprovals(list) {
+        var wrap = $('wh2-approve-list');
+        wrap.innerHTML = '';
+        var sorted = list.slice().sort(function (a, b) {
+          return (wh2ApprovalPending(b) ? 1 : 0) - (wh2ApprovalPending(a) ? 1 : 0);
+        });
+        if (!sorted.length) { wrap.innerHTML = '<p class="empty">没有仓储申请。No warehouse requests.</p>'; return; }
+        sorted.forEach(function (r) {
+          var row = document.createElement('div');
+          row.className = 'list-row';
+          var info = document.createElement('div');
+          var summary = wh2SummaryText(r.payload);
+          var requester = r.requestedByName || r.requested_by_name || r.requestedBy || r.requested_by || '';
+          info.innerHTML =
+            '<span class="main">' + esc(wh2KindText(r.kind || r.type)) + '</span>' +
+            '<div class="meta">' +
+            (summary ? esc(summary) + '<br />' : '') +
+            (requester ? '申请人 Requested by：' + esc(requester) + '<br />' : '') +
+            (r.reason ? '原因 Reason：' + esc(r.reason) + '<br />' : '') +
+            esc(wh2When(r)) + '</div>';
+          row.appendChild(info);
+          var sp = document.createElement('span'); sp.className = 'spacer'; row.appendChild(sp);
+          if (wh2ApprovalPending(r)) {
+            var mine = me && (String(requester) === String(me.username || '') ||
+              String(r.requestedBy || r.requested_by || '') === String(me.id || ''));
+            var tag = document.createElement('span'); tag.className = 'tag pending'; tag.textContent = '待批准 Pending'; row.appendChild(tag);
+            if (mine) {
+              var note = document.createElement('span');
+              note.className = 'tag off';
+              note.textContent = '自己的申请不能自己批 Cannot decide your own';
+              row.appendChild(note);
+            } else {
+              var okBtn = document.createElement('button');
+              okBtn.type = 'button'; okBtn.className = 'btn small'; okBtn.textContent = '批准 Approve';
+              okBtn.addEventListener('click', function () { decideWarehouseApproval(r, 'approve', okBtn); });
+              row.appendChild(okBtn);
+              var noBtn = document.createElement('button');
+              noBtn.type = 'button'; noBtn.className = 'btn ghost small'; noBtn.textContent = '拒绝 Reject';
+              noBtn.addEventListener('click', function () { decideWarehouseApproval(r, 'reject', noBtn); });
+              row.appendChild(noBtn);
+            }
+          } else {
+            var tag2 = document.createElement('span');
+            var approved = r.status === 'approved';
+            tag2.className = 'tag' + (approved ? '' : ' off');
+            tag2.textContent = approved ? '已批准 Approved' : '已拒绝 Rejected';
+            row.appendChild(tag2);
+          }
+          wrap.appendChild(row);
+        });
+      }
+      function decideWarehouseApproval(r, decision, btn) {
+        btn.disabled = true;
+        wh2SyncOp('approval_decide', {
+          approvalId: r.id, id: r.id,
+          decision: decision,
+          status: decision === 'approve' ? 'approved' : 'rejected'
+        }).then(function () {
+          showMsg('admin-msg', decision === 'approve' ? '已批准这条仓储申请。\nWarehouse request approved.' : '已拒绝这条仓储申请。\nWarehouse request rejected.', true);
+          loadWarehouseApprovals();
+          refreshPendingCounts();
+          fetchNotifications();
+        }).catch(function (e) { btn.disabled = false; showMsg('admin-msg', errText(e)); });
+      }
+      function loadWarehouseExceptions() {
+        $('wh2-exception-list').innerHTML = '<p class="empty">正在加载… Loading…</p>';
+        apiFetch('/api/warehouse-v2/bootstrap').then(function (data) {
+          renderWarehouseExceptions((data && data.exceptions) || []);
+        }).catch(function (e) {
+          $('wh2-exception-list').innerHTML = '<p class="empty">' + esc(errText(e)) + '</p>';
+        });
+      }
+      function renderWarehouseExceptions(list) {
+        var wrap = $('wh2-exception-list');
+        wrap.innerHTML = '';
+        var sorted = list.slice().sort(function (a, b) {
+          return (wh2ExceptionOpen(b) ? 1 : 0) - (wh2ExceptionOpen(a) ? 1 : 0);
+        });
+        if (!sorted.length) { wrap.innerHTML = '<p class="empty">没有仓储异常。No warehouse exceptions.</p>'; return; }
+        sorted.forEach(function (r) {
+          var row = document.createElement('div');
+          row.className = 'list-row';
+          var info = document.createElement('div');
+          var detail = wh2SummaryText(r.detail);
+          info.innerHTML =
+            '<span class="main">' + esc(wh2KindText(r.type || r.kind)) + '</span>' +
+            '<div class="meta">' +
+            (detail ? esc(detail) + '<br />' : '') +
+            esc(wh2When(r)) + '</div>';
+          row.appendChild(info);
+          var sp = document.createElement('span'); sp.className = 'spacer'; row.appendChild(sp);
+          if (wh2ExceptionOpen(r)) {
+            var tag = document.createElement('span'); tag.className = 'tag pending'; tag.textContent = '待处理 Open'; row.appendChild(tag);
+            var btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'btn small'; btn.textContent = '标记已解决 Mark Resolved';
+            btn.addEventListener('click', function () { resolveWarehouseException(r, btn); });
+            row.appendChild(btn);
+          } else {
+            var tag2 = document.createElement('span');
+            tag2.className = 'tag';
+            tag2.textContent = '已解决 Resolved';
+            row.appendChild(tag2);
+          }
+          wrap.appendChild(row);
+        });
+      }
+      function resolveWarehouseException(r, btn) {
+        btn.disabled = true;
+        wh2SyncOp('exception_resolve', {
+          exceptionId: r.id, id: r.id, status: 'resolved', resolution: 'resolved'
+        }).then(function () {
+          showMsg('admin-msg', '这条仓储异常已标记解决。\nWarehouse exception marked resolved.', true);
+          loadWarehouseExceptions();
+          refreshPendingCounts();
+          fetchNotifications();
+        }).catch(function (e) { btn.disabled = false; showMsg('admin-msg', errText(e)); });
+      }
 
       /* ---------- Delete requests ---------- */
       function loadRequests() {
@@ -7415,7 +7948,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.24.12';
+  var ZPTB_PAGE_VERSION = '2026.12.28.1';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
