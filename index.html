@@ -1512,6 +1512,55 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
   .sync-bar>.sync-btn,.sync-bar>.pull-btn{font-size:13px;padding:8px 2px}
 }
 </style>
+  <style id="zptb-attendance-v44">
+    /* Attendance （考勤）: same cards/panels/buttons as the rest of the
+       hub; only layout helpers for summary tiles, tabs and forms. */
+    .att-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 14px}
+    .att-tile{background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;padding:14px 8px;text-align:center;box-shadow:var(--shadow)}
+    .att-tile .n{font-size:28px;font-weight:800;line-height:1.15;color:var(--ink)}
+    .att-tile .t{font-size:13px;color:var(--ink2);line-height:1.45}
+    .att-tile.warn .n{color:var(--red)}
+    .att-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+    .att-tabs .btn{flex:1 1 30%;min-width:0;padding:10px 6px}
+    .att-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+    .att-grid .field{min-width:0}
+    .att-wide{grid-column:1/-1}
+    #view-attendance input[type="time"],#view-attendance input[type="month"],
+    #view-attendance input[type="file"]{
+      width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--field-border);
+      border-radius:10px;background:var(--field-bg);color:var(--ink);font-size:15px;min-height:3rem}
+    .att-emp-results{margin:-6px 0 14px}
+    .att-emp-results button{display:flex;width:100%;text-align:left;gap:10px;align-items:center;
+      padding:11px 12px;border:1px solid var(--line-soft);background:var(--surface);
+      color:var(--ink);border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:15px}
+    .att-emp-results button.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--focus-ring)}
+    .att-rec{border:1px solid var(--line-soft);background:var(--surface);border-radius:14px;
+      padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+    .att-rec .head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .att-rec .who{font-weight:700;font-size:15.5px}
+    .att-rec .meta{font-size:13.5px;color:var(--ink2);line-height:1.65;margin-top:4px;overflow-wrap:break-word}
+    .att-rec .btn-row{margin-top:10px}
+    .att-rec .btn-row .btn{flex:1 1 40%}
+    .att-tag{border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700;background:var(--chip);color:var(--ink)}
+    .att-tag.late{background:var(--warn-bg);color:var(--warn-ink)}
+    .att-tag.absent{background:var(--red-bg);color:var(--red)}
+    .att-tag.leave{background:var(--green-bg);color:var(--green)}
+    .att-tag.early{background:var(--warn-bg);color:var(--warn-ink)}
+    .att-check{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.6;margin:0 0 14px}
+    .att-check input{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
+    .att-rest{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .att-rest label{display:flex;gap:6px;align-items:center;white-space:nowrap;border:1px solid var(--line);
+      border-radius:999px;padding:8px 13px;font-size:14px;background:var(--surface);cursor:pointer}
+    .att-queue-item{border:1px dashed var(--line);border-radius:12px;padding:12px;margin-bottom:10px;
+      font-size:14px;line-height:1.65;background:var(--surface2)}
+    .att-queue-item .err{color:var(--red)}
+    @media (max-width:640px){
+      .att-summary{grid-template-columns:repeat(2,1fr)}
+      .att-grid{grid-template-columns:1fr 1fr}
+      .att-tabs .btn{flex:1 1 45%}
+    }
+  </style>
+
 </head>
   <body>
     <header class="topbar" id="topbar">
@@ -1750,6 +1799,23 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <span class="go zptb-entry-go">进入 / Open <span class="arrow" aria-hidden="true">→</span></span>
           </a>
 
+          <button type="button" class="card zptb-entry-card hidden" id="card-attendance">
+            <span class="icon zptb-entry-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="5" width="16" height="15" rx="2" />
+                <path d="M4 10h16" />
+                <path d="M8 3v4M16 3v4" />
+                <path d="m9 15.5 2 2 4-4" />
+              </svg>
+            </span>
+            <h2 class="zptb-entry-title"><span class="zptb-entry-title-en">Attendance</span><span class="zptb-entry-title-zh">考勤</span></h2>
+            <p class="zptb-entry-desc">
+              今日在岗、迟到、请假、旷工，考勤登记和记录。
+              <span class="en-line zptb-entry-desc-en">Present, late, leave and absent today — register and view records.</span>
+            </p>
+            <span class="go zptb-entry-go">进入 / Open <span class="arrow" aria-hidden="true">→</span></span>
+          </button>
+
           <button type="button" class="card zptb-entry-card hidden" id="card-admin">
             <span class="icon zptb-entry-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/></svg>
@@ -1771,6 +1837,244 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <a class="btn" id="learn-only-link" href="https://zptb-learn.1316668677.workers.dev/">进入学习网站 Go to Learning Site</a>
             <button type="button" class="btn ghost" id="learn-only-logout">退出登录 Log Out</button>
           </div>
+        </div>
+      </section>
+
+      <!-- Attendance 考勤 (v44): exception-only, inside the hub.
+           Clerks import clock punches, register today's exceptions and
+           view past days read-only; settings / audit / month export /
+           past edits are management-only (server-enforced). -->
+      <section id="view-attendance" class="mid hidden">
+        <div class="userbar">
+          <span class="who">考勤<span class="en">Attendance</span></span>
+          <span class="spacer"></span>
+          <button type="button" class="btn ghost small" id="att-back-btn">← 返回工作台 Back</button>
+        </div>
+        <div id="att-msg" class="msg hidden" role="alert"></div>
+
+        <div class="sync-card">
+          <div class="sync-info" id="att-sync-info">刷新拉取最新考勤；本机登记先存手机，点一键上传才到服务器。<br />Refresh to pull the latest; registrations stay on this phone until you tap Upload.</div>
+          <div class="sync-actions">
+            <button type="button" class="btn ghost sync-btn" id="att-pull-btn"><span class="sync-btn-zh">刷新拉取</span><span class="sync-btn-en">Refresh / Pull</span></button>
+            <button type="button" class="btn sync-btn no-pend" id="att-upload-btn"><span class="sync-btn-zh">一键上传</span><span class="sync-btn-en">Upload</span></button>
+          </div>
+        </div>
+
+        <div class="att-summary" aria-label="今日考勤 Today">
+          <div class="att-tile"><div class="n" id="att-sum-present">–</div><div class="t">今日在岗<br />Present Today</div></div>
+          <div class="att-tile warn"><div class="n" id="att-sum-late">–</div><div class="t">迟到<br />Late</div></div>
+          <div class="att-tile"><div class="n" id="att-sum-leave">–</div><div class="t">请假<br />On Leave</div></div>
+          <div class="att-tile warn"><div class="n" id="att-sum-absent">–</div><div class="t">旷工<br />Absent</div></div>
+        </div>
+        <p class="desc" id="att-sum-note" style="margin:-6px 0 14px;font-size:13.5px;color:var(--ink2);line-height:1.65"></p>
+
+        <div class="att-tabs" role="tablist">
+          <button type="button" class="btn" id="att-tab-register">考勤登记<br />Register</button>
+          <button type="button" class="btn ghost" id="att-tab-import">导入考勤机<br />Import Clock</button>
+          <button type="button" class="btn ghost" id="att-tab-records">考勤记录<br />Records</button>
+          <button type="button" class="btn ghost hidden" id="att-tab-export">月统计导出<br />Monthly Export</button>
+          <button type="button" class="btn ghost hidden" id="att-tab-settings">考勤设置<br />Settings</button>
+        </div>
+
+        <div id="att-queue-wrap" class="panel hidden">
+          <h2>待上传<span class="en">Waiting to Upload</span></h2>
+          <p class="desc">这些还只存在这台手机上，点上面「一键上传」才到服务器。上传前可以删掉重填。<br />These are only on this phone — tap Upload above to send them. You can delete and redo them before uploading.</p>
+          <div id="att-queue-list"></div>
+        </div>
+
+        <!-- 考勤登记 Register -->
+        <div id="att-panel-register" class="panel">
+          <h2>考勤登记<span class="en">Attendance Register</span></h2>
+          <p class="desc">只登记迟到、请假、旷工、早退，正常上班不用逐个确认。文员登记今日（请假可以提前登记），提交后修改要找文员A或老板。<br />Only late, leave, absent and early departures are registered — normal attendance needs no confirmation. Clerks register today (leave may be entered in advance); after submitting, changes go through Clerk A or the boss.</p>
+          <form id="att-form" autocomplete="off">
+            <div class="field">
+              <label for="att-emp-search">搜姓名或工号<span class="en">Search Name or Employee No.</span></label>
+              <input type="text" id="att-emp-search" placeholder="例如 e.g. Alice / E001" />
+            </div>
+            <div class="att-emp-results" id="att-emp-results"></div>
+            <div class="att-grid">
+              <div class="field">
+                <label for="att-type">类型<span class="en">Type</span></label>
+                <select id="att-type">
+                  <option value="late">迟到 Late</option>
+                  <option value="leave">请假 Leave</option>
+                  <option value="absent">旷工 Absent</option>
+                  <option value="early">早退 Early Leave</option>
+                </select>
+              </div>
+              <div class="field" id="att-f-date">
+                <label for="att-date">日期<span class="en">Date</span></label>
+                <input type="date" id="att-date" />
+              </div>
+              <div class="field hidden" id="att-f-arrival">
+                <label for="att-arrival">到达时间<span class="en">Arrival Time</span></label>
+                <input type="time" id="att-arrival" />
+              </div>
+              <div class="field hidden" id="att-f-leavetime">
+                <label for="att-leave-time">离开时间<span class="en">Leaving Time</span></label>
+                <input type="time" id="att-leave-time" />
+              </div>
+              <div class="field hidden" id="att-f-minutes">
+                <label for="att-minutes">分钟<span class="en">Minutes</span></label>
+                <input type="number" id="att-minutes" min="0" max="1440" inputmode="numeric" placeholder="可留空自动算 Auto if blank" />
+              </div>
+              <div class="field hidden" id="att-f-leavetype">
+                <label for="att-leave-type">请假类型<span class="en">Leave Type</span></label>
+                <select id="att-leave-type"></select>
+              </div>
+              <div class="field hidden" id="att-f-startdate">
+                <label for="att-start-date">开始日期<span class="en">Start Date</span></label>
+                <input type="date" id="att-start-date" />
+              </div>
+              <div class="field hidden" id="att-f-enddate">
+                <label for="att-end-date">结束日期<span class="en">End Date</span></label>
+                <input type="date" id="att-end-date" />
+              </div>
+              <div class="field hidden" id="att-f-starttime">
+                <label for="att-start-time">开始时间（可空）<span class="en">Start Time (optional)</span></label>
+                <input type="time" id="att-start-time" />
+              </div>
+              <div class="field hidden" id="att-f-endtime">
+                <label for="att-end-time">结束时间（可空）<span class="en">End Time (optional)</span></label>
+                <input type="time" id="att-end-time" />
+              </div>
+              <div class="field hidden" id="att-f-half">
+                <label for="att-half">半天假<span class="en">Half-Day Leave</span></label>
+                <select id="att-half">
+                  <option value="">全天 Full Day</option>
+                  <option value="am">上午半天 Morning Half</option>
+                  <option value="pm">下午半天 Afternoon Half</option>
+                </select>
+              </div>
+              <div class="field att-wide">
+                <label for="att-reason">原因<span class="en">Reason</span></label>
+                <input type="text" id="att-reason" maxlength="500" placeholder="请假必填 Required for leave" />
+              </div>
+              <div class="field att-wide hidden" id="att-f-diff">
+                <label for="att-diff">与考勤机不一致的原因<span class="en">Difference from Clock — Reason</span></label>
+                <input type="text" id="att-diff" maxlength="500" />
+              </div>
+            </div>
+            <p class="desc hidden" id="att-edit-note"></p>
+            <div class="btn-row">
+              <button type="submit" class="btn" id="att-save-btn">保存到本机 Save on Phone</button>
+              <button type="button" class="btn ghost hidden" id="att-cancel-edit-btn">取消修改 Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 导入考勤机 Import -->
+        <div id="att-panel-import" class="panel hidden">
+          <h2>导入考勤机<span class="en">Import Time Clock</span></h2>
+          <p class="desc">选考勤机导出的 Excel（.xlsx）或 CSV 文件，系统按考勤设置自动算迟到、早退、旷工。同一份文件重复导入不会重复计算。文件先存在本机，点上面「一键上传」才到服务器。<br />Pick the Excel (.xlsx) or CSV file exported from the time clock — late, early and absent are worked out from the attendance settings. Importing the same file again never double-counts. The file stays on this phone until you tap Upload above.</p>
+          <div class="field">
+            <label for="att-file">考勤机文件<span class="en">Clock File (.xlsx / .csv)</span></label>
+            <input type="file" id="att-file" accept=".xlsx,.csv,.txt" />
+          </div>
+          <label class="att-check">
+            <input type="checkbox" id="att-finalize" checked />
+            <span>这是全天完整的打卡（算早退和旷工）。如果只是上午的打卡，不要勾。<br />This is the full day's punches (count early departures and absences). Untick for a morning-only export.</span>
+          </label>
+          <div id="att-import-preview"></div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="att-import-save-btn" disabled>保存到本机 Save on Phone</button>
+            <button type="button" class="btn ghost" id="att-template-btn">下载导入模板 Download Template</button>
+          </div>
+          <p class="desc" style="margin-top:14px">模板列：工号、姓名、日期、上班打卡、下班打卡。也可以一列打卡时间，每行一次打卡。<br />Template columns: Employee No., Name, Date, Clock In, Clock Out. A single punch-time column (one row per punch) also works.</p>
+        </div>
+
+        <!-- 考勤记录 Records -->
+        <div id="att-panel-records" class="panel hidden">
+          <h2>考勤记录<span class="en">Attendance Records</span></h2>
+          <p class="desc" id="att-records-note">按日期查看。往日记录文员只能看，不能改；今日考勤机记录文员可以确认，提交后修改要找文员A或老板。<br />View by date. Past records are read-only for clerks; today's clock records can be confirmed by clerks, and after submitting, changes go through Clerk A or the boss.</p>
+          <div class="att-grid">
+            <div class="field">
+              <label for="att-rec-date">日期<span class="en">Date</span></label>
+              <input type="date" id="att-rec-date" />
+            </div>
+            <div class="field">
+              <label for="att-rec-q">搜姓名或工号<span class="en">Search Name or No.</span></label>
+              <input type="text" id="att-rec-q" />
+            </div>
+          </div>
+          <div class="btn-row" style="margin:0 0 14px">
+            <button type="button" class="btn ghost" id="att-rec-today-btn">看今日 View Today</button>
+            <button type="button" class="btn ghost" id="att-rec-month-btn">看本月 View This Month</button>
+          </div>
+          <div id="att-records-list"><p class="empty">正在加载… Loading…</p></div>
+        </div>
+
+        <!-- 月统计导出 Monthly export (management) -->
+        <div id="att-panel-export" class="panel hidden">
+          <h2>月统计导出<span class="en">Monthly Statistics Export</span></h2>
+          <p class="desc">每人一行的 Excel：迟到次数和分钟、请假天数、旷工天数、早退次数和分钟，按文员确认的结果算。只有老板、文员A和管理员能导出。<br />One Excel row per employee: late count and minutes, leave days, absent days, early count and minutes, from the clerk-confirmed results. Boss, Clerk A and admins only.</p>
+          <div class="field">
+            <label for="att-export-month">月份<span class="en">Month</span></label>
+            <input type="month" id="att-export-month" />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="att-export-btn">导出 Excel Export Excel</button>
+          </div>
+          <div id="att-export-preview" style="margin-top:14px"></div>
+        </div>
+
+        <!-- 考勤设置 Settings + audit (management) -->
+        <div id="att-panel-settings" class="panel hidden">
+          <h2>考勤设置<span class="en">Attendance Settings</span></h2>
+          <p class="desc">只有老板、文员A和管理员能改。保存后，考勤机算出的迟到、早退、旷工会按新设置重算；文员已确认的结果不变。<br />Boss, Clerk A and admins only. Saving recalculates clock-derived late/early/absent under the new settings; clerk-confirmed results never change.</p>
+          <form id="att-settings-form" autocomplete="off">
+            <div class="att-grid">
+              <div class="field">
+                <label for="att-set-start">上班时间<span class="en">Work Starts</span></label>
+                <input type="time" id="att-set-start" required />
+              </div>
+              <div class="field">
+                <label for="att-set-end">下班时间<span class="en">Work Ends</span></label>
+                <input type="time" id="att-set-end" required />
+              </div>
+              <div class="field">
+                <label for="att-set-late-grace">迟到宽限（分钟）<span class="en">Late Grace (minutes)</span></label>
+                <input type="number" id="att-set-late-grace" min="0" max="240" inputmode="numeric" required />
+              </div>
+              <div class="field">
+                <label for="att-set-early-grace">早退宽限（分钟）<span class="en">Early Grace (minutes)</span></label>
+                <input type="number" id="att-set-early-grace" min="0" max="240" inputmode="numeric" required />
+              </div>
+            </div>
+            <div class="field">
+              <label>休息日<span class="en">Rest Days</span></label>
+              <div class="att-rest" id="att-set-rest"></div>
+            </div>
+            <div class="field">
+              <label for="att-set-holidays">节假日（每行一个日期）<span class="en">Holidays (one date per line)</span></label>
+              <textarea id="att-set-holidays" rows="4" placeholder="2027-01-01"></textarea>
+            </div>
+            <label class="att-check">
+              <input type="checkbox" id="att-set-half" />
+              <span>允许半天假 Allow half-day leave</span>
+            </label>
+            <div class="field">
+              <label for="att-set-leave-types">请假类型（每行一个）<span class="en">Leave Types (one per line)</span></label>
+              <textarea id="att-set-leave-types" rows="5"></textarea>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn">保存设置 Save Settings</button>
+            </div>
+          </form>
+          <h3 style="margin-top:22px">考勤机接口（预留）<span class="en">Clock API (Reserved)</span></h3>
+          <p class="desc">得力 1375CS 暂时没有公开的推送接口说明，现在请用上面的 Excel / CSV 导入。等厂家给了对接文档，可以用这里的密钥把打卡推送到系统，不用换流程。<br />The Deli 1375CS has no published push API yet, so please use the Excel / CSV import above for now. When the vendor supplies integration documents, punches can be pushed here with this key — no workflow change needed.</p>
+          <p class="desc" id="att-apikey-state"></p>
+          <div class="btn-row">
+            <button type="button" class="btn ghost" id="att-apikey-gen-btn">生成密钥 Generate Key</button>
+            <button type="button" class="btn ghost" id="att-apikey-revoke-btn">停用密钥 Revoke Key</button>
+          </div>
+          <p class="desc hidden" id="att-apikey-new" style="margin-top:12px;word-break:break-all"></p>
+          <h3 style="margin-top:22px">考勤审计<span class="en">Attendance Audit</span></h3>
+          <p class="desc">谁在什么时候导入、登记、确认、修改了什么，考勤机原值和文员确认值都保留。<br />Who imported, registered, confirmed or changed what, and when — clock values and clerk-confirmed values are both kept.</p>
+          <div class="btn-row" style="margin:0 0 14px">
+            <button type="button" class="btn ghost" id="att-audit-btn">查看审计 View Audit</button>
+          </div>
+          <div id="att-audit-list"></div>
         </div>
       </section>
 
@@ -1936,7 +2240,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.28.13 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.28.14 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -2155,7 +2459,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
               <h3>其他<span class="en">Other</span></h3>
               <div class="clear-grid">
                 <button type="button" class="btn danger" data-clear="fsa">清空 FSA 扣分记录 Clear FSA Deductions<span class="clear-desc">只清扣分记录和证据照片；保留员工名单和扣分标准。Deduction records + evidence photos only; employee list &amp; standards stay.</span></button>
-                <button type="button" class="btn danger" data-clear="approvals">清空审批记录 Clear Approvals<span class="clear-desc">待审批和审批历史（大货/仓储/五金家具/付款/改分）；保留业务数据本身。Pending + history for all approval kinds; business data stays.</span></button>
+                <button type="button" class="btn danger" data-clear="attendance">清空考勤数据 Clear Attendance<span class="clear-desc">只清考勤打卡、登记记录、导入和审计；保留员工名单和考勤设置。Punches, records, imports and audit only; employee list and attendance settings stay.</span></button>
+            <button type="button" class="btn danger" data-clear="approvals">清空审批记录 Clear Approvals<span class="clear-desc">待审批和审批历史（大货/仓储/五金家具/付款/改分）；保留业务数据本身。Pending + history for all approval kinds; business data stays.</span></button>
                 <button type="button" class="btn danger" data-clear="notifications">清空通知 Clear Notifications<span class="clear-desc">铃铛通知全部清掉，角标归零；保留业务数据和推送订阅。All bell notifications; business data and push subscriptions stay.</span></button>
               </div>
             </div>
@@ -2511,6 +2816,11 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           ['view', '查看 View'], ['deduct', '扣分 Deduct'], ['manage', '管理（申诉）Manage'],
           ['employees', '名单设置 Employee List Settings'], ['standards', '扣分标准 Deduction Standards']
         ]},
+        { key: 'attendance', zh: '考勤', en: 'Attendance', note: '文员默认查看考勤、考勤登记、查看往日开，导入考勤机、管理考勤关；老板、文员A、管理员全开。导入和管理只限老板、文员A、管理员，文员勾了也不生效。Clerks default: view, register and history on; import and manage off. Boss, Clerk A and admins: all on. Import/manage only ever work for the boss, Clerk A and admins.', perms: [
+          ['view', '查看考勤 View Attendance'], ['edit', '考勤登记 Register'],
+          ['history', '查看往日 View Past Days'], ['import', '导入考勤机 Import Clock'],
+          ['manage', '管理考勤 Manage Attendance']
+        ]},
         { key: 'learn', zh: '学习网站', en: 'Learning Site', perms: [
           ['access', '登录学习网站 Learn Login'],
           ['manage', '课程设置 Course Settings']
@@ -2701,6 +3011,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         purchase_orders: '采购单 Purchase Order',
         bulk_orders: '大货订单 Bulk Order',
         fsa_deductions: 'FSA 扣分 FSA Deduction',
+        attendance_records: '考勤记录 Attendance Record',
+        attendance_imports: '考勤导入 Attendance Import',
         fsa_employees: 'FSA 员工名单 FSA Employees',
         customers: '大货客户 Bulk Customer',
         factory_orders: '五金/家具订单 Hardware/Furniture Order',
@@ -2752,6 +3064,14 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         payment_delete_reject: '拒绝删除付款 Payment Delete Rejected',
         fsa_employee_delete: 'FSA 删除员工 FSA Employee Deleted',
         fsa_config_update: 'FSA 标准更新 FSA Standards Updated',
+        attendance_create: '考勤登记 Attendance Registered',
+        attendance_confirm: '考勤确认 Attendance Confirmed',
+        attendance_update: '考勤修改 Attendance Edited',
+        attendance_cancel: '考勤删除 Attendance Deleted',
+        attendance_import: '导入考勤机 Clock Imported',
+        attendance_settings_update: '考勤设置更新 Attendance Settings Updated',
+        attendance_api_key_generate: '考勤密钥生成 Attendance Key Generated',
+        attendance_api_key_revoke: '考勤密钥停用 Attendance Key Revoked',
         backup_download: '下载备份 Backup Downloaded',
         backup_scheduled: '自动备份 Scheduled Backup',
         backup_failed: '自动备份失败 Scheduled Backup Failed',
@@ -2773,6 +3093,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         customers: '客户管理数据 Customers',
         surveys: '满意度 / NPS Surveys / NPS',
         fsa: 'FSA 扣分记录 FSA Deductions',
+        attendance: '考勤数据 Attendance Data',
         approvals: '审批记录 Approvals',
         notifications: '通知 Notifications'
       };
@@ -2787,6 +3108,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         customers: '清掉客户名单和全部满意度/NPS，保留各厂订单，订单上的客户资料不丢。Clears the customer list and all surveys/NPS; factory orders and their customer details stay.',
         surveys: '只清满意度回访和 NPS 分数，保留客户和订单。Clears surveys and NPS scores only; customers and orders stay.',
         fsa: '只清 FSA 扣分记录和证据照片，保留员工名单和扣分标准设置。Clears FSA deduction records and evidence photos only; employee list and standards stay.',
+        attendance: '只清考勤打卡、登记记录、导入批次和考勤审计，保留员工名单和考勤设置。Clears punches, records, imports and attendance audit only; employee list and attendance settings stay.',
         approvals: '清掉待审批和审批历史（大货/仓储/五金家具/付款/改分），保留业务数据本身。Clears pending and past approvals of every kind; the business data itself stays.',
         notifications: '清掉全部铃铛通知、角标归零，保留业务数据和推送订阅。Clears all bell notifications; business data and push subscriptions stay.'
       };
@@ -2805,6 +3127,12 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         not_found: '这条记录在服务器上已经不存在了（可能已被删除）。\nThis record no longer exists on the server (it may have been deleted).',
         row_not_found: '这条记录在服务器上已经不存在了（可能已被删除）。\nThis record no longer exists on the server (it may have been deleted).',
         confirm_required: '需要确认后才能清空。\nConfirmation is required.',
+        past_read_only: '往日考勤文员只能看，不能改。修改请找文员A或老板。\nPast attendance is read-only for clerks — ask Clerk A or the boss.',
+        submitted_locked: '这条已提交，修改请找文员A或老板。\nAlready submitted — changes go through Clerk A or the boss.',
+        history_forbidden: '这个账号没有查看往日考勤的权限。\nThis account cannot view past attendance.',
+        diff_reason_required: '和考勤机不一样，要写差异原因。\nThis differs from the clock — write the difference reason.',
+        record_exists: '这条已经登记过了，修改请找文员A或老板。\nAlready registered — changes go through Clerk A or the boss.',
+        employee_not_found: '员工名单里没有这个人，请核对工号。\nNot on the employee list — check the number.',
         forbidden: '只有管理员能修改低库存设置。\nOnly admins can change the low stock settings.',
         admin_required: '只有管理员能修改低库存设置。\nOnly admins can change the low stock settings.',
         unauthorized: '登录已过期，请重新登录。\nYour session has expired — please sign in again.',
@@ -2930,6 +3258,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         $('view-login').classList.toggle('hidden', name !== 'login');
         $('view-hub').classList.toggle('hidden', name !== 'hub');
         $('view-admin').classList.toggle('hidden', name !== 'admin');
+        $('view-attendance').classList.toggle('hidden', name !== 'attendance');
         /* 登录页不显示顶部页眉条：页面只剩居中大 logo、标题和登录表单；
            登录后（hub / admin）页眉照常显示，铃铛 / 账号 / 退出不受影响。
            The top bar is hidden on the login view only; it returns as
@@ -3202,16 +3531,18 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
            不报错、不绕圈。Learning-only accounts see just the learning-site
            entry and log out — no error, no redirect loop. */
         var pk = isAdmin || !!(myWarehouse2() && myWarehouse2().pickup);
-        var learnOnly = !isAdmin && !w && !p && !b && !crm && !pk && !f && !hasAnyApprove() && !hasLearnManage() && !hasFsaSettings() && hasLearnAccess();
+        var att = attHasEntry();
+        var learnOnly = !isAdmin && !w && !p && !b && !crm && !pk && !f && !att && !hasAnyApprove() && !hasLearnManage() && !hasFsaSettings() && hasLearnAccess();
         $('card-bulk').classList.toggle('hidden', !b);
         $('card-crm').classList.toggle('hidden', !crm);
         $('card-pickup').classList.toggle('hidden', !pk);
         $('card-warehouse').classList.toggle('hidden', !w);
         $('card-procurement').classList.toggle('hidden', !p);
         $('card-fsa').classList.toggle('hidden', !f);
+        $('card-attendance').classList.toggle('hidden', !att);
         $('card-admin').classList.toggle('hidden', !canSettings);
         $('learn-only').classList.toggle('hidden', !learnOnly);
-        $('no-sites').classList.toggle('hidden', !!(b || crm || pk || w || p || f || canSettings || learnOnly));
+        $('no-sites').classList.toggle('hidden', !!(b || crm || pk || w || p || f || att || canSettings || learnOnly));
         applyAdminMenuVisibility();
         /* 订单进度区：只有管理员和老板 / 文员（含文员A、文员B）能看，
            其它职责整个区都不显示。第一次显示时自动拉一次数据。
@@ -4508,10 +4839,10 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           /* 文员A 是总负责：多给大货订单的审批状态权限，能批文员B 的改状态申请；
              文员B 和未分级的文员不给审批，改状态要向上提交等批准。
              Clerk A (lead) also gets bulk approve; Clerk B / ungraded clerks do not. */
-          if (duty === '文员A') { set('bulk', ['view', 'create', 'edit', 'approve', 'export', 'payment_view', 'payment_add']); set('factory', ['hardware_view', 'hardware_create', 'hardware_edit', 'furniture_view', 'furniture_create', 'furniture_edit', 'product_manage', 'payment_view', 'payment_add', 'export']); set('crm', ['view', 'create', 'edit', 'survey', 'export', 'amount_view']); set('approve', ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete', 'factory_edit', 'factory_delete', 'factory_payment_delete', 'survey_edit']); set('fsa', ['view', 'manage', 'employees', 'standards']); set('ai', ['chat']); }
+          if (duty === '文员A') { set('attendance', ['view', 'edit', 'history', 'import', 'manage']); set('bulk', ['view', 'create', 'edit', 'approve', 'export', 'payment_view', 'payment_add']); set('factory', ['hardware_view', 'hardware_create', 'hardware_edit', 'furniture_view', 'furniture_create', 'furniture_edit', 'product_manage', 'payment_view', 'payment_add', 'export']); set('crm', ['view', 'create', 'edit', 'survey', 'export', 'amount_view']); set('approve', ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete', 'factory_edit', 'factory_delete', 'factory_payment_delete', 'survey_edit']); set('fsa', ['view', 'manage', 'employees', 'standards']); set('ai', ['chat']); }
           /* 文员B / 未分级文员：客户管理基础四项开，五金家具全关。
              Clerk B / ungraded clerks: basic customer rights, no factory rights. */
-          else { set('bulk', ['view', 'create', 'edit', 'export']); set('crm', ['view', 'create', 'edit', 'survey']); }
+          else { set('attendance', ['view', 'edit', 'history']); set('bulk', ['view', 'create', 'edit', 'export']); set('crm', ['view', 'create', 'edit', 'survey']); }
         } else if (duty === '采购') {
           set('procurement', ['view', 'create', 'edit', 'export']);
           set('bulk', ['view']);
@@ -4524,6 +4855,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           set('crm', ['view', 'create', 'edit', 'survey', 'export', 'amount_view']);
           set('approve', ['delete', 'edit', 'bulk_edit', 'bulk_delete', 'payment_delete', 'factory_edit', 'factory_delete', 'factory_payment_delete', 'survey_edit']);
           set('fsa', ['view', 'deduct', 'manage', 'employees', 'standards']);
+          set('attendance', ['view', 'edit', 'history', 'import', 'manage']);
           set('ai', ['chat']);
         } else if (duty === '稽核') {
           set('fsa', ['view', 'deduct']);
@@ -4652,6 +4984,20 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           /* FSA 设置拆细前的老账号：有 manage 就默认名单设置和扣分标准都开，
              编辑表单里先勾上，保存不会悄悄关掉。
              Legacy FSA manage holders default both split settings on. */
+          /* 考勤五开关：老账号没有 attendance 组时按职责推导显示
+             （文员查看/登记/往日开，导入/管理关；老板、文员A全开），
+             保存后以勾选为准。Attendance five switches: legacy
+             accounts without the group derive from duty for display;
+             saving makes the ticks the record. */
+          if (!perms.attendance || typeof perms.attendance !== 'object') {
+            if (duty === '老板' || duty === '文员A') {
+              ['view', 'edit', 'history', 'import', 'manage'].forEach(function (k) { o.attendance[k] = true; });
+            } else if (['文员', '文员B'].indexOf(duty) >= 0) {
+              ['view', 'edit', 'history'].forEach(function (k) { o.attendance[k] = true; });
+            }
+          } else if (typeof perms.attendance.history !== 'boolean') {
+            o.attendance.history = !!perms.attendance.view;
+          }
           if (perms.fsa && perms.fsa.manage) {
             if (typeof perms.fsa.employees !== 'boolean') o.fsa.employees = true;
             if (typeof perms.fsa.standards !== 'boolean') o.fsa.standards = true;
@@ -4722,6 +5068,25 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             var cb = $('ufp-warehouse2-' + k);
             if (cb) cb.checked = false;
           });
+        });
+      })();
+
+      /* 考勤开关依赖：登记/往日/导入/管理都要先能查看考勤，勾上自动
+         勾查看，取消查看自动取消这四项。Attendance dependencies:
+         register/history/import/manage need View Attendance. */
+      (function () {
+        var view = $('ufp-attendance-view');
+        if (!view) return;
+        var others = ['edit', 'history', 'import', 'manage'].map(function (k) {
+          return $('ufp-attendance-' + k);
+        }).filter(Boolean);
+        others.forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            if (cb.checked) view.checked = true;
+          });
+        });
+        view.addEventListener('change', function () {
+          if (!view.checked) others.forEach(function (cb) { cb.checked = false; });
         });
       })();
 
@@ -8135,6 +8500,1227 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         });
       });
 
+
+      /* ---------- Attendance 考勤 (v44) ----------
+         Exception-only registration inside the hub. Top: today's
+         present / late / leave / absent. Big buttons: 考勤登记
+         Register, 导入考勤机 Import Clock (management only),
+         考勤记录 Records (past days read-only for clerks);
+         management also gets 月统计导出 Monthly Export and
+         考勤设置 Settings (incl. audit). Registrations and imports
+         queue on this phone first and upload manually （一键上传）,
+         like the other sites — Zambia network first. */
+      /* ATT-LOGIC-START
+         Pure import parsing helpers (unit-tested in
+         test-attendance.mjs): CSV text -> matrix, header aliases
+         (Chinese/English clock exports), date/time normalization
+         incl. Excel serials. */
+      function attParseCsv(text) {
+        text = String(text || '').replace(/^\uFEFF/, '');
+        var firstLine = text.split(/\r\n|\r|\n/)[0] || '';
+        var delim = ',';
+        var counts = { ',': 0, ';': 0, '\t': 0 };
+        var inQ = false;
+        for (var i = 0; i < firstLine.length; i++) {
+          var c = firstLine[i];
+          if (c === '"') inQ = !inQ;
+          else if (!inQ && counts[c] !== undefined) counts[c]++;
+        }
+        if (counts[';'] > counts[delim]) delim = ';';
+        if (counts['\t'] > counts[delim]) delim = '\t';
+        var rows = [], row = [], cell = '', quoted = false;
+        for (var j = 0; j < text.length; j++) {
+          var ch = text[j];
+          if (quoted) {
+            if (ch === '"') {
+              if (text[j + 1] === '"') { cell += '"'; j++; }
+              else quoted = false;
+            } else cell += ch;
+          } else if (ch === '"') quoted = true;
+          else if (ch === delim) { row.push(cell); cell = ''; }
+          else if (ch === '\n' || ch === '\r') {
+            if (ch === '\r' && text[j + 1] === '\n') j++;
+            row.push(cell); cell = '';
+            if (row.some(function (v) { return String(v).trim() !== ''; })) rows.push(row);
+            row = [];
+          } else cell += ch;
+        }
+        row.push(cell);
+        if (row.some(function (v) { return String(v).trim() !== ''; })) rows.push(row);
+        return rows;
+      }
+      var ATT_HEADER_ALIASES = {
+        emp_no: ['工号', '员工编号', '员工号', '编号', 'empno', 'employeeno', 'employeenumber', 'id', 'badge', 'cardno', '卡号'],
+        name: ['姓名', '员工姓名', 'name', 'employeename', '员工'],
+        date: ['日期', '打卡日期', 'date', '考勤日期'],
+        time: ['打卡时间', '时间', 'time', 'punchtime', '打卡'],
+        datetime: ['日期时间', '打卡日期时间', 'datetime', 'timestamp', '打卡时刻'],
+        in_time: ['上班', '上班打卡', '上班时间', '签到', 'clockin', 'checkin', 'in', '上班卡'],
+        out_time: ['下班', '下班打卡', '下班时间', '签退', 'clockout', 'checkout', 'out', '下班卡']
+      };
+      function attHeaderKey(h) {
+        var k = String(h == null ? '' : h).trim().toLowerCase()
+          .replace(/[\s_\-./()（）:：]/g, '');
+        var fields = Object.keys(ATT_HEADER_ALIASES);
+        for (var i = 0; i < fields.length; i++) {
+          if (ATT_HEADER_ALIASES[fields[i]].indexOf(k) >= 0) return fields[i];
+        }
+        return null;
+      }
+      function attPad2(n) { return String(n).padStart(2, '0'); }
+      function attSerialToDateTime(n) {
+        // Excel serial: days since 1899-12-30 (with the 1900 leap bug
+        // absorbed by that epoch for all modern dates).
+        var ms = Math.round((n - 25569) * 86400) * 1000;
+        var d = new Date(ms);
+        if (isNaN(d.getTime())) return null;
+        return {
+          date: d.getUTCFullYear() + '-' + attPad2(d.getUTCMonth() + 1) + '-' + attPad2(d.getUTCDate()),
+          time: attPad2(d.getUTCHours()) + ':' + attPad2(d.getUTCMinutes()) + ':' + attPad2(d.getUTCSeconds())
+        };
+      }
+      function attNormDateStr(v) {
+        if (v === null || v === undefined) return '';
+        var s = String(v).trim();
+        if (!s) return '';
+        if (/^\d+(\.\d+)?$/.test(s) && Number(s) > 20000) {
+          var sd = attSerialToDateTime(Number(s));
+          return sd ? sd.date : '';
+        }
+        var m = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/.exec(s);
+        if (m) return m[1] + '-' + attPad2(m[2]) + '-' + attPad2(m[3]);
+        m = /^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/.exec(s);
+        if (m) {
+          // Day/month/year (Zambia clock exports); swap only when the
+          // first part cannot be a day.
+          var a = Number(m[1]), b = Number(m[2]);
+          if (a > 12 && b <= 12) return m[3] + '-' + attPad2(b) + '-' + attPad2(a);
+          if (b > 12 && a <= 12) return m[3] + '-' + attPad2(a) + '-' + attPad2(b);
+          return m[3] + '-' + attPad2(b) + '-' + attPad2(a);
+        }
+        return s.slice(0, 10);
+      }
+      function attNormTimeStr(v) {
+        if (v === null || v === undefined) return '';
+        var s = String(v).trim();
+        if (!s) return '';
+        if (/^\d*\.\d+$/.test(s) && Number(s) < 1) {
+          var mins = Math.round(Number(s) * 1440);
+          return attPad2(Math.floor(mins / 60) % 24) + ':' + attPad2(mins % 60);
+        }
+        if (/^\d+(\.\d+)?$/.test(s) && Number(s) > 20000) {
+          var sd = attSerialToDateTime(Number(s));
+          return sd ? sd.time.slice(0, 5) : '';
+        }
+        var m = /(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?/.exec(s);
+        if (m) {
+          var h = Number(m[1]);
+          if (m[4]) {
+            var pm = m[4].toLowerCase() === 'pm';
+            if (pm && h < 12) h += 12;
+            if (!pm && h === 12) h = 0;
+          }
+          if (h > 23 || Number(m[2]) > 59) return '';
+          return attPad2(h) + ':' + m[2] + (m[3] ? ':' + m[3] : '');
+        }
+        if (/^\d{3,4}$/.test(s)) {
+          var p = s.padStart(4, '0');
+          var hh = Number(p.slice(0, 2)), mm = Number(p.slice(2));
+          if (hh <= 23 && mm <= 59) return attPad2(hh) + ':' + attPad2(mm);
+        }
+        return '';
+      }
+      /* Matrix (first row = headers) -> normalized import rows for
+         POST /api/attendance/import. Throws when no header matches. */
+      function attNormalizeImportRows(matrix) {
+        if (!matrix || !matrix.length) throw new Error('empty_file');
+        var header = matrix[0].map(attHeaderKey);
+        if (!header.some(Boolean)) throw new Error('no_header');
+        var rows = [];
+        for (var i = 1; i < matrix.length; i++) {
+          var cells = matrix[i];
+          var raw = {};
+          header.forEach(function (field, idx) {
+            if (field && raw[field] === undefined) raw[field] = cells[idx];
+          });
+          var empNo = raw.emp_no === undefined ? '' : String(raw.emp_no).trim();
+          var name = raw.name === undefined ? '' : String(raw.name).trim();
+          if (!empNo && !name) continue;
+          var date = attNormDateStr(raw.date);
+          var row = { emp_no: empNo, name: name, date: date };
+          var dt = raw.datetime === undefined ? '' : String(raw.datetime).trim();
+          if (dt) {
+            if (/^\d+(\.\d+)?$/.test(dt) && Number(dt) > 20000) {
+              var sd = attSerialToDateTime(Number(dt));
+              if (sd) { row.date = sd.date; row.time = sd.time; }
+            } else {
+              var dm = /^(\S+)[ T](.+)$/.exec(dt);
+              if (dm) {
+                row.date = attNormDateStr(dm[1]);
+                row.time = attNormTimeStr(dm[2]);
+              } else {
+                row.time = attNormTimeStr(dt);
+              }
+            }
+          }
+          if (raw.time !== undefined && String(raw.time).trim()) {
+            row.time = attNormTimeStr(raw.time);
+            if (!row.date && /^\d+(\.\d+)?$/.test(String(raw.time).trim()) &&
+                Number(raw.time) > 20000) {
+              row.date = attNormDateStr(raw.time);
+            }
+          }
+          if (raw.in_time !== undefined && String(raw.in_time).trim()) {
+            row.in_time = attNormTimeStr(raw.in_time);
+          }
+          if (raw.out_time !== undefined && String(raw.out_time).trim()) {
+            row.out_time = attNormTimeStr(raw.out_time);
+          }
+          rows.push(row);
+        }
+        return rows;
+      }
+      /* ATT-LOGIC-END */
+
+      var attState = {
+        employees: [], config: null, records: [], summary: null,
+        today: '', perms: null, loaded: false, epoch: 0
+      };
+      var attSelectedEmp = null;
+      var attEditing = null; // record being confirmed/edited
+      var attImportData = null;
+      var attRecMode = 'date'; // 'date' | 'month'
+      var attRecFetched = null;
+
+      function attMyPerms() {
+        var p = (me && me.permissions && me.permissions.attendance) || null;
+        if (p && typeof p.view === 'boolean') {
+          return {
+            view: !!p.view, edit: !!p.edit,
+            history: typeof p.history === 'boolean' ? p.history : !!p.view,
+            import: !!p.import, manage: !!p.manage
+          };
+        }
+        var duty = me ? String(me.duty || '').trim() : '';
+        if (me && me.role === 'admin') {
+          return { view: true, edit: true, history: true, import: true, manage: true };
+        }
+        if (duty === '老板' || duty === '文员A') {
+          return { view: true, edit: true, history: true, import: true, manage: true };
+        }
+        if (duty === '文员' || duty === '文员B') {
+          return { view: true, edit: true, history: true, import: false, manage: false };
+        }
+        return { view: false, edit: false, history: false, import: false, manage: false };
+      }
+      function attIsManager() {
+        if (!me) return false;
+        var p = attMyPerms();
+        return p.manage && (me.role === 'admin' || me.duty === '老板' || me.duty === '文员A');
+      }
+      function attHasEntry() {
+        var p = attMyPerms();
+        return p.view || p.edit;
+      }
+      function attQueueKey() { return 'zptb_att_queue_' + (me ? me.username : ''); }
+      function attCacheKey() { return 'zptb_att_cache_' + (me ? me.username : ''); }
+      function attLoadQueue() {
+        try {
+          var v = JSON.parse(localStorage.getItem(attQueueKey()) || '[]');
+          return Array.isArray(v) ? v : [];
+        } catch (e) { return []; }
+      }
+      function attSaveQueue(q) {
+        try { localStorage.setItem(attQueueKey(), JSON.stringify(q)); } catch (e) {}
+        attRenderQueue();
+      }
+      function attClientId(prefix) {
+        return prefix + '-' + Date.now().toString(36) + '-' +
+          Math.random().toString(36).slice(2, 10);
+      }
+      function attTypeLabel(type) {
+        return {
+          late: '迟到 Late', leave: '请假 Leave',
+          absent: '旷工 Absent', early: '早退 Early'
+        }[type] || type;
+      }
+      function attShowMsg(text, ok) { showMsg('att-msg', text, ok); }
+
+      function attApplyPermsUi() {
+        var p = attMyPerms();
+        var mgr = attIsManager();
+        $('att-tab-register').classList.toggle('hidden', !p.edit);
+        $('att-tab-records').classList.toggle('hidden', !p.view);
+        // 导入考勤机 is management work: clerks never see the button.
+        $('att-tab-import').classList.toggle('hidden', !(mgr && p.import));
+        $('att-tab-export').classList.toggle('hidden', !mgr);
+        $('att-tab-settings').classList.toggle('hidden', !mgr);
+        document.querySelector('.att-summary').classList.toggle('hidden', !p.view);
+        $('att-sum-note').classList.toggle('hidden', !p.view);
+      }
+      function attSwitchTab(name) {
+        var p = attMyPerms();
+        var mgr = attIsManager();
+        if (name === 'register' && !p.edit) name = 'records';
+        if (name === 'records' && !p.view) name = 'register';
+        if (name === 'import' && !(mgr && p.import)) name = p.edit ? 'register' : 'records';
+        if ((name === 'export' || name === 'settings') && !mgr) name = p.edit ? 'register' : 'records';
+        ['register', 'import', 'records', 'export', 'settings'].forEach(function (t) {
+          $('att-panel-' + t).classList.toggle('hidden', t !== name);
+          var btn = $('att-tab-' + t);
+          btn.classList.toggle('ghost', t !== name);
+        });
+        if (name === 'records') attLoadRecords();
+        if (name === 'settings') attFillSettings();
+        window.scrollTo(0, 0);
+      }
+      function attRenderSummary() {
+        var s = attState.summary;
+        $('att-sum-present').textContent = s ? s.present : '–';
+        $('att-sum-late').textContent = s ? s.late : '–';
+        $('att-sum-leave').textContent = s ? s.leave : '–';
+        $('att-sum-absent').textContent = s ? s.absent : '–';
+        $('att-sum-note').textContent = s
+          ? ('今日 ' + s.date + '，按文员确认的结果。正常上班不用逐个确认。 Today ' + s.date + ', from clerk-confirmed results. Normal attendance needs no confirmation.')
+          : '';
+      }
+      function attQueueLabel(item) {
+        if (item.kind === 'import') {
+          return '导入考勤机 Import: ' + esc(item.payload.filename || '') +
+            '（' + item.payload.rows.length + ' 行 rows）';
+        }
+        var v = item.payload || {};
+        var who = esc(v.emp_no || '') + ' ' + esc(item.emp_name || '');
+        var what = esc(attTypeLabel(v.type)) + ' ' +
+          esc(v.start_date || v.date || '');
+        if (item.kind === 'cancel') return '删除记录 Delete: ' + who + ' ' + what;
+        if (item.kind === 'update') return '确认/修改 Confirm/Edit: ' + who + ' ' + what;
+        return '考勤登记 Register: ' + who + ' ' + what;
+      }
+      function attRenderQueue() {
+        var q = attLoadQueue();
+        var wrap = $('att-queue-wrap');
+        if (!wrap) return;
+        wrap.classList.toggle('hidden', !q.length);
+        var btn = $('att-upload-btn');
+        btn.classList.toggle('ready', q.length > 0);
+        btn.classList.toggle('no-pend', !q.length);
+        btn.innerHTML = '<span class="sync-btn-zh">一键上传' +
+          (q.length ? '（' + q.length + '）' : '') +
+          '</span><span class="sync-btn-en">Upload' +
+          (q.length ? ' (' + q.length + ')' : '') + '</span>';
+        $('att-queue-list').innerHTML = q.map(function (item, i) {
+          return '<div class="att-queue-item">' + attQueueLabel(item) +
+            (item.error ? '<div class="err">' + esc(item.error) + '</div>' : '') +
+            '<div class="btn-row" style="margin-top:8px">' +
+            '<button type="button" class="btn ghost small" data-att-queue-del="' + i + '">删掉重填 Delete</button>' +
+            '</div></div>';
+        }).join('');
+      }
+      function attFillLeaveTypes() {
+        var types = (attState.config && attState.config.leave_types) || [];
+        var sel = $('att-leave-type');
+        var cur = sel.value;
+        sel.innerHTML = types.map(function (t) {
+          return '<option value="' + esc(t) + '">' + esc(t) + '</option>';
+        }).join('');
+        if (cur && types.indexOf(cur) >= 0) sel.value = cur;
+        var half = $('att-f-half');
+        if (half) half.classList.toggle('hidden',
+          $('att-type').value !== 'leave' ||
+          !(attState.config && attState.config.half_day_enabled));
+      }
+      function attRenderEmpResults() {
+        var q = $('att-emp-search').value.trim().toLowerCase();
+        var box = $('att-emp-results');
+        if (!q) { box.innerHTML = ''; return; }
+        var list = attState.employees.filter(function (e) {
+          return e.emp_no.toLowerCase().indexOf(q) >= 0 ||
+            e.name.toLowerCase().indexOf(q) >= 0;
+        }).slice(0, 8);
+        box.innerHTML = list.length ? list.map(function (e) {
+          var on = attSelectedEmp && attSelectedEmp.emp_no === e.emp_no;
+          return '<button type="button" class="' + (on ? 'on' : '') +
+            '" data-att-emp="' + esc(e.emp_no) + '"><strong>' + esc(e.emp_no) +
+            '</strong><span>' + esc(e.name) + (e.team ? ' · ' + esc(e.team) : '') +
+            '</span></button>';
+        }).join('')
+          : '<p class="empty">名单里没有这个人，请核对姓名或工号。Not on the employee list — check the name or number.</p>';
+      }
+      function attSelectEmp(empNo) {
+        var emp = attState.employees.filter(function (e) {
+          return e.emp_no === empNo;
+        })[0];
+        if (!emp) return;
+        attSelectedEmp = emp;
+        $('att-emp-search').value = emp.emp_no + ' ' + emp.name;
+        attRenderEmpResults();
+      }
+      function attToggleFormFields() {
+        var type = $('att-type').value;
+        $('att-f-date').classList.toggle('hidden', type === 'leave');
+        $('att-f-arrival').classList.toggle('hidden', type !== 'late');
+        $('att-f-leavetime').classList.toggle('hidden', type !== 'early');
+        $('att-f-minutes').classList.toggle('hidden', type !== 'late' && type !== 'early');
+        $('att-f-leavetype').classList.toggle('hidden', type !== 'leave');
+        $('att-f-startdate').classList.toggle('hidden', type !== 'leave');
+        $('att-f-enddate').classList.toggle('hidden', type !== 'leave');
+        $('att-f-starttime').classList.toggle('hidden', type !== 'leave');
+        $('att-f-endtime').classList.toggle('hidden', type !== 'leave');
+        attFillLeaveTypes();
+      }
+      function attResetForm() {
+        attEditing = null;
+        attSelectedEmp = null;
+        $('att-form').reset();
+        $('att-emp-results').innerHTML = '';
+        $('att-edit-note').classList.add('hidden');
+        $('att-f-diff').classList.add('hidden');
+        $('att-cancel-edit-btn').classList.add('hidden');
+        if (attState.today) {
+          $('att-date').value = attState.today;
+          $('att-start-date').value = attState.today;
+          $('att-end-date').value = attState.today;
+        }
+        attToggleFormFields();
+      }
+      function attStartEdit(rec) {
+        attEditing = rec;
+        attSwitchTab('register');
+        attSelectEmp(rec.emp_no);
+        $('att-type').value = rec.type;
+        $('att-date').value = rec.date;
+        $('att-arrival').value = rec.arrival_time || '';
+        $('att-leave-time').value = rec.leave_time || '';
+        $('att-minutes').value = rec.minutes === null ? '' : rec.minutes;
+        $('att-start-date').value = rec.start_date || rec.date;
+        $('att-end-date').value = rec.end_date || rec.date;
+        $('att-start-time').value = rec.start_time || '';
+        $('att-end-time').value = rec.end_time || '';
+        $('att-half').value = rec.half_day || '';
+        $('att-reason').value = rec.reason || '';
+        $('att-diff').value = rec.diff_reason || '';
+        attToggleFormFields();
+        if (rec.leave_type) $('att-leave-type').value = rec.leave_type;
+        var note = $('att-edit-note');
+        if (rec.machine_value) {
+          var mv = rec.machine_value;
+          note.textContent = '考勤机原值：' + attTypeLabel(mv.type) +
+            (mv.minutes !== null && mv.minutes !== undefined ? ' ' + mv.minutes + ' 分钟 minutes' : '') +
+            (mv.arrival_time ? ' 到达 arrival ' + mv.arrival_time : '') +
+            (mv.leave_time ? ' 离开 leaving ' + mv.leave_time : '') +
+            '。改得和考勤机不一样，要在下面写原因。Clock value shown above — if your value differs, write the reason below.';
+          note.classList.remove('hidden');
+          $('att-f-diff').classList.remove('hidden');
+        } else {
+          note.classList.add('hidden');
+          $('att-f-diff').classList.add('hidden');
+        }
+        $('att-cancel-edit-btn').classList.remove('hidden');
+        attShowMsg('正在确认/修改 ' + rec.emp_no + ' ' + rec.employee_name +
+          ' 的记录，保存到本机后点一键上传。Confirming/editing ' + rec.emp_no +
+          ' ' + rec.employee_name + ' — save on phone, then tap Upload.', true);
+      }
+      function attRecordMeta(rec) {
+        var bits = [];
+        if (rec.type === 'leave') {
+          bits.push(esc(rec.leave_type) + ' ' + esc(rec.start_date) +
+            (rec.end_date !== rec.start_date ? ' ~ ' + esc(rec.end_date) : '') +
+            (rec.half_day === 'am' ? ' 上午半天 AM half' : rec.half_day === 'pm' ? ' 下午半天 PM half' : ''));
+          if (rec.start_time || rec.end_time) {
+            bits.push(esc(rec.start_time || '') + '-' + esc(rec.end_time || ''));
+          }
+        } else {
+          bits.push(esc(rec.date));
+          if (rec.arrival_time) bits.push('到达 Arrival ' + esc(rec.arrival_time));
+          if (rec.leave_time) bits.push('离开 Leaving ' + esc(rec.leave_time));
+          if (rec.minutes !== null && rec.minutes !== undefined) {
+            bits.push(rec.minutes + ' 分钟 minutes');
+          }
+        }
+        if (rec.reason) bits.push('原因 Reason: ' + esc(rec.reason));
+        var src = rec.source === 'machine'
+          ? '考勤机算出，文员还没确认 Clock value, not yet clerk-confirmed'
+          : rec.source === 'both'
+            ? '考勤机 + 文员确认（以文员为准）Clock + clerk-confirmed (clerk wins)'
+            : '文员登记 Clerk-registered';
+        bits.push(src);
+        if (rec.machine_value && rec.clerk_value) {
+          var mv = rec.machine_value;
+          bits.push('考勤机原值 Clock: ' + esc(attTypeLabel(mv.type)) +
+            (mv.minutes !== null && mv.minutes !== undefined ? ' ' + mv.minutes + ' 分钟' : '') +
+            (mv.arrival_time ? ' ' + esc(mv.arrival_time) : '') +
+            (mv.leave_time ? ' ' + esc(mv.leave_time) : ''));
+        }
+        if (rec.diff_reason) bits.push('差异原因 Difference: ' + esc(rec.diff_reason));
+        if (rec.updated_by_name) bits.push('最后处理 By ' + esc(rec.updated_by_name));
+        return bits.join(' · ');
+      }
+      function attRenderRecords(list) {
+        var q = $('att-rec-q').value.trim().toLowerCase();
+        var rows = list.filter(function (r) {
+          return !q || r.emp_no.toLowerCase().indexOf(q) >= 0 ||
+            r.employee_name.toLowerCase().indexOf(q) >= 0;
+        });
+        var mgr = attIsManager();
+        var p = attMyPerms();
+        $('att-records-list').innerHTML = rows.length ? rows.map(function (rec) {
+          var canConfirm = p.edit && !rec.clerk_value &&
+            rec.start_date >= attState.today;
+          var btns = '';
+          if (mgr) {
+            btns = '<div class="btn-row">' +
+              '<button type="button" class="btn ghost small" data-att-edit="' + esc(rec.id) + '">修改 Edit</button>' +
+              '<button type="button" class="btn ghost small" data-att-del="' + esc(rec.id) + '">删除 Delete</button></div>';
+          } else if (canConfirm) {
+            btns = '<div class="btn-row">' +
+              '<button type="button" class="btn small" data-att-edit="' + esc(rec.id) + '">确认 / 修正 Confirm</button></div>';
+          } else if (rec.start_date < attState.today) {
+            btns = '<div class="meta">往日记录，只读。修改请找文员A或老板。Past record, read-only — changes go through Clerk A or the boss.</div>';
+          } else if (rec.clerk_value) {
+            btns = '<div class="meta">已提交，修改请找文员A或老板。Submitted — changes go through Clerk A or the boss.</div>';
+          }
+          return '<div class="att-rec"><div class="head">' +
+            '<span class="att-tag ' + esc(rec.type) + '">' + esc(attTypeLabel(rec.type)) + '</span>' +
+            '<span class="who">' + esc(rec.emp_no) + ' ' + esc(rec.employee_name) + '</span>' +
+            (rec.team ? '<span class="meta">' + esc(rec.team) + '</span>' : '') +
+            '</div><div class="meta">' + attRecordMeta(rec) + '</div>' + btns + '</div>';
+        }).join('')
+          : '<p class="empty">这一天没有迟到、请假、旷工或早退记录。No late, leave, absent or early records for this day.</p>';
+      }
+      function attLoadRecords() {
+        var date = $('att-rec-date').value || attState.today;
+        var path = attRecMode === 'month'
+          ? '/api/attendance/records?month=' + encodeURIComponent(date.slice(0, 7))
+          : '/api/attendance/records?date=' + encodeURIComponent(date);
+        apiFetch(path).then(function (data) {
+          attRecFetched = data.records || [];
+          attRenderRecords(attRecFetched);
+        }).catch(function (e) {
+          // Offline: fall back to the pulled month in cache.
+          var list = attState.records.filter(function (r) {
+            return attRecMode === 'month'
+              ? r.start_date.slice(0, 7) <= date.slice(0, 7) && r.end_date.slice(0, 7) >= date.slice(0, 7)
+              : r.start_date <= date && r.end_date >= date;
+          });
+          attRecFetched = list;
+          attRenderRecords(list);
+          attShowMsg(errText(e) + '\n现在显示的是本机上次拉取的记录。Showing the last pulled records on this phone.');
+        });
+      }
+      function attFillSettings() {
+        var cfg = attState.config;
+        if (!cfg) return;
+        $('att-set-start').value = cfg.work_start;
+        $('att-set-end').value = cfg.work_end;
+        $('att-set-late-grace').value = cfg.late_grace_minutes;
+        $('att-set-early-grace').value = cfg.early_grace_minutes;
+        var days = [[1, '周一 Mon'], [2, '周二 Tue'], [3, '周三 Wed'],
+          [4, '周四 Thu'], [5, '周五 Fri'], [6, '周六 Sat'], [0, '周日 Sun']];
+        $('att-set-rest').innerHTML = days.map(function (d) {
+          return '<label><input type="checkbox" data-att-rest="' + d[0] + '"' +
+            (cfg.rest_days.indexOf(d[0]) >= 0 ? ' checked' : '') + ' /> ' + d[1] + '</label>';
+        }).join('');
+        $('att-set-holidays').value = (cfg.holidays || []).join('\n');
+        $('att-set-half').checked = !!cfg.half_day_enabled;
+        $('att-set-leave-types').value = (cfg.leave_types || []).join('\n');
+        attRenderApiKeyState();
+      }
+      function attRenderApiKeyState() {
+        var st = attState.apiKey;
+        $('att-apikey-state').textContent = st && st.set
+          ? '密钥已生成（尾号 …' + (st.hint || '') + '）。生成新密钥后旧密钥立刻失效。A key is set (ends …' + (st.hint || '') + '). Generating a new one revokes the old key at once.'
+          : '还没有密钥。No key yet.';
+        $('att-apikey-revoke-btn').classList.toggle('hidden', !(st && st.set));
+      }
+      function attApplyBootstrap(data) {
+        attState.employees = data.employees || [];
+        attState.config = data.config || attState.config;
+        attState.records = data.records || [];
+        attState.summary = data.summary || null;
+        attState.today = data.today || attState.today;
+        if (data.api_key) attState.apiKey = data.api_key;
+        var epoch = data.clear_epoch_attendance || 0;
+        if (attState.epoch && epoch > attState.epoch) {
+          // Attendance was cleared on the server: old queued items
+          // must not resurrect cleared data.
+          attSaveQueue([]);
+          attShowMsg('考勤数据已被管理员清空，本机待上传已清掉，请重新登记。Attendance was cleared by an admin — pending uploads on this phone were dropped.', true);
+        }
+        attState.epoch = epoch;
+        attState.loaded = true;
+        try {
+          localStorage.setItem(attCacheKey(), JSON.stringify({
+            employees: attState.employees, config: attState.config,
+            records: attState.records, summary: attState.summary,
+            today: attState.today, epoch: epoch
+          }));
+        } catch (e) {}
+        if (!$('att-date').value) attResetForm();
+        if (!$('att-rec-date').value) $('att-rec-date').value = attState.today;
+        if (!$('att-export-month').value && attState.today) {
+          $('att-export-month').value = attState.today.slice(0, 7);
+        }
+        var p = attMyPerms();
+        if (!attIsManager() && !p.history && attState.today) {
+          $('att-rec-date').min = attState.today;
+        }
+        attApplyPermsUi();
+        attRenderSummary();
+        attFillLeaveTypes();
+        attRenderQueue();
+      }
+      function attPull() {
+        var month = attState.today ? attState.today.slice(0, 7) : '';
+        return apiFetch('/api/attendance/bootstrap' +
+          (month ? '?month=' + encodeURIComponent(month) : ''))
+          .then(function (data) {
+            attApplyBootstrap(data);
+            return data;
+          });
+      }
+      function openAttendance() {
+        if (!attHasEntry()) { showMsg('hub-msg', NO_ACCESS_MSG); return; }
+        showView('attendance');
+        try { window.history.replaceState(null, '', '#attendance'); } catch (e) {}
+        attApplyPermsUi();
+        attRenderQueue();
+        // Cached copy first so the page works offline, then pull.
+        try {
+          var cache = JSON.parse(localStorage.getItem(attCacheKey()) || 'null');
+          if (cache && !attState.loaded) {
+            attState.employees = cache.employees || [];
+            attState.config = cache.config || null;
+            attState.records = cache.records || [];
+            attState.summary = cache.summary || null;
+            attState.today = cache.today || '';
+            attState.epoch = cache.epoch || 0;
+            attRenderSummary();
+            attFillLeaveTypes();
+            if (attState.today && !$('att-date').value) attResetForm();
+            if (attState.today && !$('att-rec-date').value) {
+              $('att-rec-date').value = attState.today;
+            }
+          }
+        } catch (e) {}
+        var p = attMyPerms();
+        attSwitchTab(p.edit ? 'register' : 'records');
+        attPull().catch(function (e) {
+          attShowMsg(errText(e) + '\n本机登记和待上传不受影响，网络恢复后点刷新拉取。Registrations on this phone are safe — tap Refresh / Pull when the network is back.');
+        });
+      }
+      function attUploadQueue() {
+        var q = attLoadQueue();
+        if (!q.length) {
+          attShowMsg('没有待上传的考勤。Nothing waiting to upload.', true);
+          return;
+        }
+        var btn = $('att-upload-btn');
+        btn.disabled = true;
+        var done = 0;
+        function next() {
+          q = attLoadQueue();
+          if (!q.length) {
+            btn.disabled = false;
+            attShowMsg('上传完成（' + done + ' 条）。Uploaded ' + done + ' item(s).', true);
+            attPull().then(function () {
+              if (!$('att-panel-records').classList.contains('hidden')) attLoadRecords();
+            }).catch(function () {});
+            return;
+          }
+          var item = q[0];
+          var path, body;
+          if (item.kind === 'import') {
+            path = '/api/attendance/import';
+            body = item.payload;
+          } else if (item.kind === 'update') {
+            path = '/api/attendance/records/' + encodeURIComponent(item.record_id);
+            body = item.payload;
+          } else if (item.kind === 'cancel') {
+            path = '/api/attendance/records/' + encodeURIComponent(item.record_id) + '/cancel';
+            body = item.payload;
+          } else {
+            path = '/api/attendance/records';
+            body = item.payload;
+          }
+          apiFetch(path, { method: 'POST', body: body }).then(function (data) {
+            var q2 = attLoadQueue();
+            q2.shift();
+            attSaveQueue(q2);
+            done++;
+            if (item.kind === 'import' && data && data.unmatched && data.unmatched.length) {
+              attShowMsg('导入完成，但有 ' + data.unmatched.length +
+                ' 条打卡对不上员工名单，已跳过，请核对工号。Imported, but ' +
+                data.unmatched.length + ' punch(es) did not match the employee list and were skipped — please check the numbers.', true);
+            }
+            next();
+          }).catch(function (e) {
+            btn.disabled = false;
+            var q2 = attLoadQueue();
+            if (q2.length) {
+              q2[0].error = errText(e);
+              attSaveQueue(q2);
+            }
+            attShowMsg(errText(e) +
+              '\n这条还留在待上传里，没有丢。This item stays in the upload queue — nothing is lost.');
+          });
+        }
+        next();
+      }
+      /* XLSX reading (offline, no CDN): unzip via DecompressionStream,
+         then sharedStrings + first sheet XML. */
+      function attInflate(bytes, method) {
+        if (method === 0) return Promise.resolve(bytes);
+        if (typeof DecompressionStream === 'undefined') {
+          return Promise.reject(new Error('xlsx_unsupported'));
+        }
+        var ds = new DecompressionStream('deflate-raw');
+        var stream = new Response(new Blob([bytes]).stream().pipeThrough(ds));
+        return stream.arrayBuffer().then(function (buf) {
+          return new Uint8Array(buf);
+        });
+      }
+      function attUnzip(buf) {
+        var view = new DataView(buf);
+        var bytes = new Uint8Array(buf);
+        var eocd = -1;
+        for (var i = buf.byteLength - 22; i >= 0 && i > buf.byteLength - 66000; i--) {
+          if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+        }
+        if (eocd < 0) return Promise.reject(new Error('bad_xlsx'));
+        var count = view.getUint16(eocd + 10, true);
+        var offset = view.getUint32(eocd + 16, true);
+        var entries = [];
+        var dec = new TextDecoder();
+        for (var n = 0; n < count; n++) {
+          if (view.getUint32(offset, true) !== 0x02014b50) break;
+          var method = view.getUint16(offset + 10, true);
+          var compSize = view.getUint32(offset + 20, true);
+          var nameLen = view.getUint16(offset + 28, true);
+          var extraLen = view.getUint16(offset + 30, true);
+          var commentLen = view.getUint16(offset + 32, true);
+          var localOffset = view.getUint32(offset + 42, true);
+          var name = dec.decode(bytes.slice(offset + 46, offset + 46 + nameLen));
+          entries.push({ name: name, method: method, compSize: compSize, localOffset: localOffset });
+          offset += 46 + nameLen + extraLen + commentLen;
+        }
+        var files = {};
+        var chain = Promise.resolve();
+        entries.forEach(function (en) {
+          chain = chain.then(function () {
+            var lo = en.localOffset;
+            var lnLen = view.getUint16(lo + 26, true);
+            var leLen = view.getUint16(lo + 28, true);
+            var start = lo + 30 + lnLen + leLen;
+            return attInflate(bytes.slice(start, start + en.compSize), en.method)
+              .then(function (data) { files[en.name] = data; });
+          });
+        });
+        return chain.then(function () { return files; });
+      }
+      function attParseXlsx(buf) {
+        return attUnzip(buf).then(function (files) {
+          var dec = new TextDecoder();
+          var parser = new DOMParser();
+          var shared = [];
+          if (files['xl/sharedStrings.xml']) {
+            var sdoc = parser.parseFromString(
+              dec.decode(files['xl/sharedStrings.xml']), 'text/xml');
+            var sis = sdoc.getElementsByTagName('si');
+            for (var i = 0; i < sis.length; i++) {
+              var ts = sis[i].getElementsByTagName('t');
+              var text = '';
+              for (var j = 0; j < ts.length; j++) text += ts[j].textContent;
+              shared.push(text);
+            }
+          }
+          var sheetName = 'xl/worksheets/sheet1.xml';
+          if (files['xl/workbook.xml'] && files['xl/_rels/workbook.xml.rels']) {
+            var wdoc = parser.parseFromString(
+              dec.decode(files['xl/workbook.xml']), 'text/xml');
+            var rdoc = parser.parseFromString(
+              dec.decode(files['xl/_rels/workbook.xml.rels']), 'text/xml');
+            var sheet = wdoc.getElementsByTagName('sheet')[0];
+            var rid = sheet && (sheet.getAttribute('r:id') ||
+              sheet.getAttributeNS(
+                'http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'));
+            var rels = rdoc.getElementsByTagName('Relationship');
+            for (var k = 0; k < rels.length; k++) {
+              if (rels[k].getAttribute('Id') === rid) {
+                var target = rels[k].getAttribute('Target') || '';
+                sheetName = target.charAt(0) === '/'
+                  ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
+              }
+            }
+          }
+          if (!files[sheetName]) throw new Error('bad_xlsx');
+          var doc = parser.parseFromString(dec.decode(files[sheetName]), 'text/xml');
+          var matrix = [];
+          var rowEls = doc.getElementsByTagName('row');
+          for (var r = 0; r < rowEls.length; r++) {
+            var cells = rowEls[r].getElementsByTagName('c');
+            var row = [];
+            for (var c = 0; c < cells.length; c++) {
+              var ref = cells[c].getAttribute('r') || '';
+              var colLetters = (/^[A-Z]+/.exec(ref) || [''])[0];
+              var col = 0;
+              for (var q = 0; q < colLetters.length; q++) {
+                col = col * 26 + (colLetters.charCodeAt(q) - 64);
+              }
+              col = Math.max(0, col - 1);
+              var t = cells[c].getAttribute('t');
+              var vEl = cells[c].getElementsByTagName('v')[0];
+              var value = '';
+              if (t === 's' && vEl) value = shared[Number(vEl.textContent)] || '';
+              else if (t === 'inlineStr') {
+                var its = cells[c].getElementsByTagName('t');
+                for (var x = 0; x < its.length; x++) value += its[x].textContent;
+              } else if (vEl) value = vEl.textContent;
+              while (row.length < col) row.push('');
+              row[col] = value;
+            }
+            if (row.some(function (v) { return String(v).trim() !== ''; })) {
+              matrix.push(row);
+            }
+          }
+          return matrix;
+        });
+      }
+      function attHandleImportFile(file) {
+        attImportData = null;
+        $('att-import-save-btn').disabled = true;
+        $('att-import-preview').innerHTML =
+          '<p class="empty">正在读文件… Reading file…</p>';
+        var name = file.name || '';
+        var isXlsx = /\.xlsx$/i.test(name);
+        var read = isXlsx
+          ? file.arrayBuffer().then(attParseXlsx)
+          : file.text().then(function (text) { return attParseCsv(text); });
+        read.then(function (matrix) {
+          var rows = attNormalizeImportRows(matrix);
+          if (!rows.length) throw new Error('empty_file');
+          attImportData = { rows: rows, filename: name };
+          var dates = {};
+          var known = {};
+          attState.employees.forEach(function (e) { known[e.emp_no] = true; });
+          var unknown = 0;
+          rows.forEach(function (r) {
+            if (r.date) dates[r.date] = true;
+            if (r.emp_no && !known[r.emp_no]) unknown++;
+          });
+          var dateList = Object.keys(dates).sort();
+          $('att-import-preview').innerHTML =
+            '<p class="desc">读到 ' + rows.length + ' 行，日期 ' +
+            esc(dateList.join(', ') || '—') +
+            (unknown ? '。其中 ' + unknown + ' 行工号不在员工名单里，上传时会被跳过，请先核对。' +
+              ' ' + unknown + ' row(s) have numbers not on the employee list and will be skipped on upload.' : '。') +
+            '<br />Read ' + rows.length + ' row(s). Check, then save on phone and tap Upload.</p>' +
+            rows.slice(0, 5).map(function (r) {
+              return '<div class="att-queue-item">' + esc(r.emp_no || '') + ' ' +
+                esc(r.name || '') + ' · ' + esc(r.date || '') + ' ' +
+                esc(r.time || ((r.in_time || '') + ' / ' + (r.out_time || ''))) + '</div>';
+            }).join('');
+          $('att-import-save-btn').disabled = false;
+        }).catch(function (e) {
+          $('att-import-preview').innerHTML = '';
+          attShowMsg('这个文件读不了。请确认是考勤机导出的 Excel（.xlsx）或 CSV，旧版 .xls 请先另存为 .xlsx。\nCould not read this file. Please use the clock\'s Excel (.xlsx) or CSV export; save old .xls files as .xlsx first.');
+        });
+      }
+      function attDownloadTemplate() {
+        var lines = [
+          '工号 Employee No.,姓名 Name,日期 Date,上班打卡 Clock In,下班打卡 Clock Out',
+          'E001,Alice Banda,' + (attState.today || '2027-01-04') + ',07:58,17:02'
+        ];
+        var blob = new Blob(['\uFEFF' + lines.join('\r\n')],
+          { type: 'text/csv;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'zptb-attendance-import-template.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      }
+      function attExportMonth() {
+        var month = $('att-export-month').value ||
+          (attState.today ? attState.today.slice(0, 7) : '');
+        if (!month) return;
+        var btn = $('att-export-btn');
+        btn.disabled = true;
+        apiFetch('/api/attendance/export?month=' + encodeURIComponent(month))
+          .then(function (data) {
+            var cols = [
+              { h: '工号 Employee No.', w: 14 }, { h: '姓名 Name', w: 20 },
+              { h: '组别 Team', w: 14 }, { h: '迟到次数 Late Count', w: 14 },
+              { h: '迟到分钟 Late Minutes', w: 14 },
+              { h: '请假天数 Leave Days', w: 14 },
+              { h: '请假明细 Leave Detail', w: 36 },
+              { h: '旷工天数 Absent Days', w: 14 },
+              { h: '早退次数 Early Count', w: 14 },
+              { h: '早退分钟 Early Minutes', w: 14 }
+            ];
+            var colsXml = '<cols>' + cols.map(function (c, i) {
+              return '<col min="' + (i + 1) + '" max="' + (i + 1) +
+                '" width="' + c.w + '" customWidth="1"/>';
+            }).join('') + '</cols>';
+            var out = '<row r="1">' + learnXlsxCell(1, 1,
+              'ZPTB 考勤月统计 Attendance Monthly Statistics ' + data.month, 1) + '</row>';
+            out += '<row r="2">' + cols.map(function (c, i) {
+              return learnXlsxCell(2, i + 1, c.h, 2);
+            }).join('') + '</row>';
+            data.rows.forEach(function (r, ri) {
+              var vals = [r.emp_no, r.name, r.team, r.late_count, r.late_minutes,
+                r.leave_days, r.leave_detail, r.absent_days,
+                r.early_count, r.early_minutes];
+              out += '<row r="' + (ri + 3) + '">' + vals.map(function (v, ci) {
+                return learnXlsxCell(ri + 3, ci + 1, v, 3);
+              }).join('') + '</row>';
+            });
+            var XMLNS_MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+            var XMLNS_R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+            var XMLNS_REL = 'http://schemas.openxmlformats.org/package/2006/relationships';
+            var sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<worksheet xmlns="' + XMLNS_MAIN + '" xmlns:r="' + XMLNS_R + '">' +
+              '<sheetViews><sheetView workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/>' +
+              '<selection pane="bottomLeft" activeCell="A3" sqref="A3"/></sheetView></sheetViews>' +
+              '<sheetFormatPr defaultRowHeight="15"/>' + colsXml +
+              '<sheetData>' + out + '</sheetData>' +
+              '<mergeCells count="1"><mergeCell ref="A1:' +
+              learnColName(cols.length) + '1"/></mergeCells></worksheet>';
+            var workbookXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<workbook xmlns="' + XMLNS_MAIN + '" xmlns:r="' + XMLNS_R + '"><sheets>' +
+              '<sheet name="考勤月统计 Attendance" sheetId="1" r:id="rId1"/></sheets></workbook>';
+            var wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<Relationships xmlns="' + XMLNS_REL + '">' +
+              '<Relationship Id="rId1" Type="' + XMLNS_R + '/worksheet" Target="worksheets/sheet1.xml"/>' +
+              '<Relationship Id="rId2" Type="' + XMLNS_R + '/styles" Target="styles.xml"/></Relationships>';
+            var stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<styleSheet xmlns="' + XMLNS_MAIN + '">' +
+              '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font>' +
+              '<font><b/><sz val="15"/><color rgb="FF0D2B52"/><name val="Calibri"/></font>' +
+              '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>' +
+              '<fills count="3"><fill><patternFill patternType="none"/></fill>' +
+              '<fill><patternFill patternType="gray125"/></fill>' +
+              '<fill><patternFill patternType="solid"><fgColor rgb="FF0D2B52"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+              '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+              '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+              '<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+              '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+              '<xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1">' +
+              '<alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+              '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1">' +
+              '<alignment vertical="center" wrapText="1"/></xf></cellXfs>' +
+              '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+            var ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+              '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+              '<Default Extension="xml" ContentType="application/xml"/>' +
+              '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+              '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+              '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>';
+            var rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<Relationships xmlns="' + XMLNS_REL + '">' +
+              '<Relationship Id="rId1" Type="' + XMLNS_R + '/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+            var blob = learnZipStore([
+              { name: '[Content_Types].xml', data: ct },
+              { name: '_rels/.rels', data: rootRels },
+              { name: 'xl/workbook.xml', data: workbookXml },
+              { name: 'xl/_rels/workbook.xml.rels', data: wbRels },
+              { name: 'xl/styles.xml', data: stylesXml },
+              { name: 'xl/worksheets/sheet1.xml', data: sheetXml }
+            ]);
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'zptb-attendance-' + data.month + '.xlsx';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+            $('att-export-preview').innerHTML =
+              '<p class="desc">已导出 ' + data.rows.length + ' 人（' + esc(data.month) +
+              '）。Exported ' + data.rows.length + ' employee(s).</p>';
+            attShowMsg('月统计已导出。Monthly statistics exported.', true);
+          }).catch(function (e) {
+            attShowMsg(errText(e));
+          }).then(function () { btn.disabled = false; });
+      }
+      function attLoadAudit() {
+        $('att-audit-list').innerHTML = '<p class="empty">正在加载… Loading…</p>';
+        apiFetch('/api/attendance/audit?limit=100').then(function (data) {
+          $('att-audit-list').innerHTML = data.entries.length
+            ? data.entries.map(function (en) {
+              return '<div class="att-rec"><div class="head">' +
+                '<span class="att-tag">' + esc(en.action) + '</span>' +
+                '<span class="who">' + esc(en.emp_no || '') + '</span></div>' +
+                '<div class="meta">' + esc(en.actor_name) + ' · ' +
+                esc(fmtTime(en.created_at)) +
+                (en.diff_reason ? ' · 差异原因 Difference: ' + esc(en.diff_reason) : '') +
+                '</div></div>';
+            }).join('')
+            : '<p class="empty">还没有审计记录。No audit entries yet.</p>';
+        }).catch(function (e) {
+          $('att-audit-list').innerHTML = '';
+          attShowMsg(errText(e));
+        });
+      }
+
+      $('card-attendance').addEventListener('click', openAttendance);
+      $('att-back-btn').addEventListener('click', function () {
+        try { window.history.replaceState(null, '', window.location.pathname); } catch (e) {}
+        renderHub();
+        window.scrollTo(0, 0);
+      });
+      $('att-pull-btn').addEventListener('click', function () {
+        attPull().then(function () {
+          attShowMsg('已刷新拉取最新考勤。Latest attendance pulled.', true);
+          if (!$('att-panel-records').classList.contains('hidden')) attLoadRecords();
+        }).catch(function (e) { attShowMsg(errText(e)); });
+      });
+      $('att-upload-btn').addEventListener('click', attUploadQueue);
+      ['register', 'import', 'records', 'export', 'settings'].forEach(function (t) {
+        $('att-tab-' + t).addEventListener('click', function () { attSwitchTab(t); });
+      });
+      $('att-queue-list').addEventListener('click', function (ev) {
+        var idx = ev.target.getAttribute && ev.target.getAttribute('data-att-queue-del');
+        if (idx === null || idx === undefined) return;
+        var q = attLoadQueue();
+        q.splice(Number(idx), 1);
+        attSaveQueue(q);
+      });
+      $('att-emp-search').addEventListener('input', function () {
+        attSelectedEmp = null;
+        attRenderEmpResults();
+      });
+      $('att-emp-results').addEventListener('click', function (ev) {
+        var el = ev.target.closest ? ev.target.closest('[data-att-emp]') : null;
+        if (el) attSelectEmp(el.getAttribute('data-att-emp'));
+      });
+      $('att-type').addEventListener('change', attToggleFormFields);
+      $('att-cancel-edit-btn').addEventListener('click', attResetForm);
+      $('att-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (!attSelectedEmp) {
+          attShowMsg('先搜姓名或工号，点选一个人。Search and tap an employee first.');
+          return;
+        }
+        var type = $('att-type').value;
+        var payload = {
+          emp_no: attSelectedEmp.emp_no, type: type,
+          reason: $('att-reason').value.trim(),
+          diff_reason: $('att-diff').value.trim()
+        };
+        if (type === 'leave') {
+          payload.leave_type = $('att-leave-type').value;
+          payload.start_date = $('att-start-date').value;
+          payload.end_date = $('att-end-date').value || payload.start_date;
+          payload.start_time = $('att-start-time').value;
+          payload.end_time = $('att-end-time').value;
+          payload.half_day = $('att-half').value;
+          if (!payload.start_date) {
+            attShowMsg('请选择开始日期。Pick a start date.');
+            return;
+          }
+          if (!payload.reason) {
+            attShowMsg('请假要写原因。Leave needs a reason.');
+            return;
+          }
+        } else {
+          payload.date = $('att-date').value;
+          if (!payload.date) {
+            attShowMsg('请选择日期。Pick a date.');
+            return;
+          }
+          if (type === 'late') payload.arrival_time = $('att-arrival').value;
+          if (type === 'early') payload.leave_time = $('att-leave-time').value;
+          var mins = $('att-minutes').value;
+          if (mins !== '') payload.minutes = Number(mins);
+          if (type === 'late' && !payload.arrival_time && payload.minutes === undefined) {
+            attShowMsg('迟到要填到达时间或分钟。Late needs an arrival time or minutes.');
+            return;
+          }
+          if (type === 'early' && !payload.leave_time && payload.minutes === undefined) {
+            attShowMsg('早退要填离开时间或分钟。Early leave needs a leaving time or minutes.');
+            return;
+          }
+        }
+        var startDate = payload.start_date || payload.date;
+        if (!attIsManager() && attState.today && startDate < attState.today) {
+          attShowMsg('往日考勤文员只能看，不能登记。修改请找文员A或老板。\nPast attendance is read-only for clerks — ask Clerk A or the boss.');
+          return;
+        }
+        var q = attLoadQueue();
+        if (attEditing) {
+          payload.version = attEditing.version;
+          q.push({
+            client_id: attClientId('att-upd'), kind: 'update',
+            record_id: attEditing.id, emp_name: attSelectedEmp.name,
+            payload: payload, at: Date.now()
+          });
+        } else {
+          payload.client_id = attClientId('att-rec');
+          q.push({
+            client_id: payload.client_id, kind: 'create',
+            emp_name: attSelectedEmp.name, payload: payload, at: Date.now()
+          });
+        }
+        attSaveQueue(q);
+        attResetForm();
+        attShowMsg('已保存到本机，点上面「一键上传」才到服务器。Saved on this phone — tap Upload above to send it.', true);
+        window.scrollTo(0, 0);
+      });
+      $('att-file').addEventListener('change', function () {
+        if (this.files && this.files[0]) attHandleImportFile(this.files[0]);
+      });
+      $('att-import-save-btn').addEventListener('click', function () {
+        if (!attImportData) return;
+        var q = attLoadQueue();
+        q.push({
+          client_id: attClientId('att-imp'), kind: 'import',
+          payload: {
+            client_id: attClientId('att-imp'),
+            filename: attImportData.filename,
+            finalize: $('att-finalize').checked,
+            rows: attImportData.rows
+          },
+          at: Date.now()
+        });
+        attSaveQueue(q);
+        attImportData = null;
+        $('att-file').value = '';
+        $('att-import-preview').innerHTML = '';
+        $('att-import-save-btn').disabled = true;
+        attShowMsg('导入文件已保存到本机，点上面「一键上传」才到服务器。Import saved on this phone — tap Upload above to send it.', true);
+        window.scrollTo(0, 0);
+      });
+      $('att-template-btn').addEventListener('click', attDownloadTemplate);
+      $('att-rec-date').addEventListener('change', function () {
+        attRecMode = 'date';
+        attLoadRecords();
+      });
+      $('att-rec-q').addEventListener('input', function () {
+        if (attRecFetched) attRenderRecords(attRecFetched);
+      });
+      $('att-rec-today-btn').addEventListener('click', function () {
+        attRecMode = 'date';
+        if (attState.today) $('att-rec-date').value = attState.today;
+        attLoadRecords();
+      });
+      $('att-rec-month-btn').addEventListener('click', function () {
+        attRecMode = 'month';
+        attLoadRecords();
+      });
+      $('att-records-list').addEventListener('click', function (ev) {
+        var editEl = ev.target.closest ? ev.target.closest('[data-att-edit]') : null;
+        var delEl = ev.target.closest ? ev.target.closest('[data-att-del]') : null;
+        var list = attRecFetched || attState.records;
+        if (editEl) {
+          var rec = list.filter(function (r) {
+            return r.id === editEl.getAttribute('data-att-edit');
+          })[0];
+          if (rec) attStartEdit(rec);
+        } else if (delEl) {
+          var rec2 = list.filter(function (r) {
+            return r.id === delEl.getAttribute('data-att-del');
+          })[0];
+          if (!rec2) return;
+          openModal('删除考勤记录 Delete Record',
+            esc(rec2.emp_no + ' ' + rec2.employee_name + ' ' +
+              attTypeLabel(rec2.type) + ' ' + rec2.date) +
+            '<span class="en-line">删除原因必填，会记进审计。A reason is required and goes into the audit trail.</span>' +
+            '<input type="text" id="att-cancel-reason" maxlength="500" ' +
+            'style="width:100%;box-sizing:border-box;margin-top:12px;padding:11px 12px;border:1px solid var(--field-border);border-radius:10px;background:var(--field-bg);color:var(--ink);font-size:15px" ' +
+            'placeholder="删除原因 Reason" />',
+            '确定删除 Delete',
+            function () {
+              var reasonEl = $('att-cancel-reason');
+              var reason = reasonEl ? reasonEl.value.trim() : '';
+              if (!reason) {
+                attShowMsg('删除要写原因。Delete needs a reason.');
+                return;
+              }
+              var q = attLoadQueue();
+              q.push({
+                client_id: attClientId('att-del'), kind: 'cancel',
+                record_id: rec2.id, emp_name: rec2.employee_name,
+                payload: {
+                  emp_no: rec2.emp_no, type: rec2.type, date: rec2.date,
+                  reason: reason
+                },
+                at: Date.now()
+              });
+              attSaveQueue(q);
+              attShowMsg('删除已保存到本机，点一键上传后生效。Delete saved on this phone — it takes effect after Upload.', true);
+              window.scrollTo(0, 0);
+            });
+        }
+      });
+      $('att-export-btn').addEventListener('click', attExportMonth);
+      $('att-settings-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var rest = [];
+        document.querySelectorAll('[data-att-rest]').forEach(function (cb) {
+          if (cb.checked) rest.push(Number(cb.getAttribute('data-att-rest')));
+        });
+        var config = {
+          work_start: $('att-set-start').value,
+          work_end: $('att-set-end').value,
+          late_grace_minutes: Number($('att-set-late-grace').value),
+          early_grace_minutes: Number($('att-set-early-grace').value),
+          rest_days: rest,
+          holidays: $('att-set-holidays').value.split(/\r?\n/)
+            .map(function (s) { return s.trim(); }).filter(Boolean),
+          half_day_enabled: $('att-set-half').checked,
+          leave_types: $('att-set-leave-types').value.split(/\r?\n/)
+            .map(function (s) { return s.trim(); }).filter(Boolean)
+        };
+        apiFetch('/api/attendance/settings', {
+          method: 'POST', body: { config: config }
+        }).then(function (data) {
+          attState.config = data.config;
+          attFillLeaveTypes();
+          attShowMsg('考勤设置已保存，考勤机记录已按新设置重算。Settings saved; clock records recalculated.', true);
+          attPull().catch(function () {});
+        }).catch(function (e) { attShowMsg(errText(e)); });
+      });
+      $('att-apikey-gen-btn').addEventListener('click', function () {
+        openModal('生成密钥 Generate Key',
+          '生成新密钥后，旧密钥立刻失效。新密钥只显示一次，请马上交给对接的人保管。' +
+          '<span class="en-line">The old key stops working at once. The new key is shown only once — hand it to whoever integrates the clock.</span>',
+          '生成 Generate',
+          function () {
+            apiFetch('/api/attendance/settings/api-key', {
+              method: 'POST', body: { action: 'generate' }
+            }).then(function (data) {
+              attState.apiKey = data.api_key;
+              attRenderApiKeyState();
+              var el = $('att-apikey-new');
+              el.textContent = '新密钥（只显示一次）New key (shown once): ' + data.key +
+                ' · 接口 Endpoint: POST /api/attendance/punches/push，请求头 Header: X-Attendance-Key';
+              el.classList.remove('hidden');
+            }).catch(function (e) { attShowMsg(errText(e)); });
+          });
+      });
+      $('att-apikey-revoke-btn').addEventListener('click', function () {
+        openModal('停用密钥 Revoke Key',
+          '停用后，考勤机推送接口立刻不能用。Excel / CSV 导入不受影响。' +
+          '<span class="en-line">The push endpoint stops working at once. Excel / CSV import is unaffected.</span>',
+          '停用 Revoke',
+          function () {
+            apiFetch('/api/attendance/settings/api-key', {
+              method: 'POST', body: { action: 'revoke' }
+            }).then(function (data) {
+              attState.apiKey = data.api_key;
+              attRenderApiKeyState();
+              $('att-apikey-new').classList.add('hidden');
+              attShowMsg('密钥已停用。Key revoked.', true);
+            }).catch(function (e) { attShowMsg(errText(e)); });
+          });
+      });
+      $('att-audit-btn').addEventListener('click', attLoadAudit);
+
+
       /* ---------- Boot ---------- */
       resetUserForm();
       (function boot() {
@@ -8142,7 +9728,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         if (!token) { showView('login'); return; }
         loadMe().then(function () {
           var next = nextParam();
-          if (!next) { renderHub(); return; }
+          if (!next) { renderHub(); if (window.location.hash === '#attendance' && attHasEntry()) openAttendance(); return; }
           var site = siteForUrl(next);
           if (site && canAccessSite(site)) {
             redirectWithCode(next).catch(function () { renderHub(); });
@@ -8166,6 +9752,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           $('view-login').classList.add('hidden');
           $('view-hub').classList.add('hidden');
           $('view-admin').classList.add('hidden');
+          $('view-attendance').classList.add('hidden');
           $('topbar').classList.remove('hidden');
           loadEl.classList.remove('hidden');
           loadEl.innerHTML = '';
@@ -8712,7 +10299,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.28.13';
+  var ZPTB_PAGE_VERSION = '2026.12.28.14';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
