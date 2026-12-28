@@ -1558,6 +1558,23 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <span class="go zptb-entry-go">进入 / Open <span class="arrow" aria-hidden="true">→</span></span>
           </a>
 
+          <a class="card zptb-entry-card" id="card-pickup" href="https://zptb-warehouse.1316668677.workers.dev/?from=hub#pickup">
+            <span class="icon zptb-entry-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5v-7Z" />
+                <path d="M4 8.5 12 13l8-4.5" />
+                <path d="M12 13v7" />
+                <path d="m9 16.5 2 2 4-4" />
+              </svg>
+            </span>
+            <h2 class="zptb-entry-title"><span class="zptb-entry-title-en">Pickup</span><span class="zptb-entry-title-zh">提货</span></h2>
+            <p class="zptb-entry-desc">
+              客户拿货扫码提货，签字确认。
+              <span class="en-line zptb-entry-desc-en">Scan the pickup slip &amp; bags, then sign.</span>
+            </p>
+            <span class="go zptb-entry-go">进入 / Open <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+
           <a class="card zptb-entry-card" id="card-warehouse" href="https://zptb-warehouse.1316668677.workers.dev/">
             <span class="icon zptb-entry-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -1568,8 +1585,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             </span>
             <h2 class="zptb-entry-title"><span class="zptb-entry-title-en">Warehousing System</span><span class="zptb-entry-title-zh">仓储系统</span></h2>
             <p class="zptb-entry-desc">
-              布卷辅料、成品提货、盘点查货。
-              <span class="en-line zptb-entry-desc-en">Fabric rolls, accessories, pickup, counting &amp; checks.</span>
+              布卷辅料、货品资料、盘点查货。
+              <span class="en-line zptb-entry-desc-en">Fabric rolls, accessories, catalog, counting &amp; checks.</span>
             </p>
             <span class="go zptb-entry-go">进入 / Open <span class="arrow" aria-hidden="true">→</span></span>
           </a>
@@ -2997,15 +3014,17 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         /* 只开学习网站的账号：六个入口都不显示，只给学习站入口和退出，
            不报错、不绕圈。Learning-only accounts see just the learning-site
            entry and log out — no error, no redirect loop. */
-        var learnOnly = !isAdmin && !w && !p && !b && !crm && !f && !hasAnyApprove() && !hasLearnManage() && !hasFsaSettings() && hasLearnAccess();
+        var pk = isAdmin || !!(myWarehouse2() && myWarehouse2().pickup);
+        var learnOnly = !isAdmin && !w && !p && !b && !crm && !pk && !f && !hasAnyApprove() && !hasLearnManage() && !hasFsaSettings() && hasLearnAccess();
         $('card-bulk').classList.toggle('hidden', !b);
         $('card-crm').classList.toggle('hidden', !crm);
+        $('card-pickup').classList.toggle('hidden', !pk);
         $('card-warehouse').classList.toggle('hidden', !w);
         $('card-procurement').classList.toggle('hidden', !p);
         $('card-fsa').classList.toggle('hidden', !f);
         $('card-admin').classList.toggle('hidden', !canSettings);
         $('learn-only').classList.toggle('hidden', !learnOnly);
-        $('no-sites').classList.toggle('hidden', !!(b || crm || w || p || f || canSettings || learnOnly));
+        $('no-sites').classList.toggle('hidden', !!(b || crm || pk || w || p || f || canSettings || learnOnly));
         applyAdminMenuVisibility();
         /* 订单进度区：只有管理员和老板 / 文员（含文员A、文员B）能看，
            其它职责整个区都不显示。第一次显示时自动拉一次数据。
@@ -4232,7 +4251,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       });
 
       $('card-admin').addEventListener('click', function () { openAdmin(); });
-      [['card-bulk', 'bulk'], ['card-crm', 'crm'], ['card-warehouse', 'warehouse'], ['card-procurement', 'procurement'], ['card-fsa', 'fsa']].forEach(function (pair) {
+      [['card-bulk', 'bulk'], ['card-crm', 'crm'], ['card-pickup', 'warehouse'], ['card-warehouse', 'warehouse'], ['card-procurement', 'procurement'], ['card-fsa', 'fsa']].forEach(function (pair) {
         var cardEl = $(pair[0]);
         if (!cardEl) return;
         cardEl.addEventListener('click', function (ev) {
