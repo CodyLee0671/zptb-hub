@@ -1606,8 +1606,31 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
        only layout helpers for the 5 summary tiles, group rows, group
        picker buttons, bundle info and the camera overlay (copied from
        the warehouse pickup camera scan). */
-    .qc-summary{grid-template-columns:repeat(5,1fr)}
+    .qc-summary{grid-template-columns:repeat(4,1fr)}
     .qc-summary .att-tile .n{font-size:25px}
+    /* Completion card: registered bundles / total bundles.
+       English big and bold first, Chinese small underneath. */
+    .qc-completion{background:var(--surface);border:1px solid var(--line-soft);
+      border-radius:14px;padding:14px;margin:0 0 10px;box-shadow:var(--shadow)}
+    .qc-completion-head{display:flex;align-items:flex-start;
+      justify-content:space-between;gap:10px}
+    .qc-completion-head .ttl{font-size:16px;font-weight:800;line-height:1.3}
+    .qc-completion-head .ttl .zh{display:block;font-size:12px;
+      font-weight:600;color:var(--ink2)}
+    .qc-sample-badge{flex:none;text-align:center;border-radius:999px;
+      padding:5px 12px;background:#f5b921;color:#0b243c;
+      font-size:13px;font-weight:900;line-height:1.3}
+    .qc-sample-badge .zh{display:block;font-size:11px;font-weight:700}
+    .qc-completion-main{display:flex;align-items:center;gap:16px;margin-top:4px}
+    .qc-completion-rate{font-size:42px;font-weight:900;line-height:1.1;
+      color:var(--ink);flex:none}
+    .qc-completion-counts{min-width:0;line-height:1.45}
+    .qc-completion-frac{font-size:21px;font-weight:900;color:var(--ink)}
+    .qc-completion-sub{font-size:13px;font-weight:700;color:var(--ink2)}
+    .qc-completion-sub .zh{display:block;font-size:12px;font-weight:600}
+    .qc-completion-left{font-size:15px;font-weight:800;color:var(--red)}
+    .qc-completion-left .zh{font-size:12px;font-weight:600;margin-left:6px}
+    .qc-completion .qc-progress{margin:10px 0 2px}
     .qc-rate-head{display:flex;align-items:center;justify-content:space-between;
       gap:10px;margin:0 0 8px}
     .qc-rate-head .ttl{font-size:16px;font-weight:800;line-height:1.3}
@@ -1680,7 +1703,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
     #view-qc .att-tile .t .zh{display:block;font-size:12px;font-weight:600;color:var(--ink2)}
     .qc-group-btns button .zh{display:block;font-size:12px;font-weight:600;opacity:.75}
     @media (max-width:640px){
-      .qc-summary{grid-template-columns:repeat(3,1fr)}
+      .qc-summary{grid-template-columns:repeat(2,1fr)}
       .qc-summary .att-tile .n{font-size:22px}
       .qc-group-btns button{flex:1 1 21%}
     }
@@ -2261,12 +2284,26 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           </div>
         </div>
 
+        <div class="qc-completion" aria-label="Completion 完成率">
+          <div class="qc-completion-head">
+            <span class="ttl">Completion<span class="zh">完成率</span></span>
+            <span class="qc-sample-badge hidden" id="qc-sample-badge">SAMPLE<span class="zh">样本 · 500 bundles 500扎</span></span>
+          </div>
+          <div class="qc-completion-main">
+            <div class="qc-completion-rate" id="qc-completion-rate">–</div>
+            <div class="qc-completion-counts">
+              <div class="qc-completion-frac" id="qc-completion-frac">– / –</div>
+              <div class="qc-completion-sub">Bundles Done / Total<span class="zh">已登记 / 总扎</span></div>
+              <div class="qc-completion-left"><span id="qc-completion-left">–</span> Left<span class="zh">未登记</span></div>
+            </div>
+          </div>
+          <div class="qc-progress" aria-hidden="true"><div id="qc-completion-bar"></div></div>
+        </div>
         <div class="att-summary qc-summary" aria-label="Quality Check Today 今日质检">
           <div class="att-tile"><div class="n" id="qc-sum-rate">–</div><div class="t">Pass Rate Today<span class="zh">今日全厂合格率</span></div></div>
           <div class="att-tile"><div class="n" id="qc-sum-checked">–</div><div class="t">Checked<span class="zh">检查件数</span></div></div>
           <div class="att-tile warn"><div class="n" id="qc-sum-defect">–</div><div class="t">Defects<span class="zh">不合格件数</span></div></div>
-          <div class="att-tile"><div class="n" id="qc-sum-registered">–</div><div class="t">Bundles Done<span class="zh">已登记扎数</span></div></div>
-          <div class="att-tile warn"><div class="n" id="qc-sum-unregistered">–</div><div class="t">Bundles Left<span class="zh">未登记扎数</span></div></div>
+          <div class="att-tile"><div class="n" id="qc-sum-registered">–</div><div class="t">Done Today<span class="zh">今日已登记扎数</span></div></div>
         </div>
         <div class="qc-rate-head">
           <span class="ttl">Pass Rate by Group<span class="zh">各组合格率</span></span>
@@ -2584,7 +2621,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.28.16 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.28.17 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -10461,6 +10498,32 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         if (!isFinite(c) || c <= 0 || !isFinite(d)) return null;
         return (c - d) / c;
       }
+      /* Completion = bundles ever registered / total imported
+         bundles. The backend gives imported_bundles (total) and
+         unregistered_bundles (total - ever registered); today's
+         registered_bundles only counts today, so it must NOT be
+         used here. Exactly 500 total bundles is flagged SAMPLE:
+         a 500-row ticket file may be a sample, not the full file
+         (same rule as the import warning). */
+      function qcCompletion(summary) {
+        var s = summary || {};
+        var today = (s.factory && s.factory.today) || {};
+        var total = Number(s.imported_bundles);
+        var unreg = Number(today.unregistered_bundles);
+        if (!isFinite(total) || total < 0) total = null;
+        if (!isFinite(unreg) || unreg < 0) unreg = null;
+        if (total === null || unreg === null) {
+          return { registered: null, total: total,
+            unregistered: unreg, rate: null,
+            isSample: total === 500 };
+        }
+        unreg = Math.min(unreg, total);
+        var registered = total - unreg;
+        return { registered: registered, total: total,
+          unregistered: unreg,
+          rate: total > 0 ? registered / total : null,
+          isSample: total === 500 };
+      }
       /* 飞票导入字段白名单：只取质检需要的字段。客户名、单价、hwinfo
          等任何其它列一律丢弃，绝不上传。sort_id 原样保留（不是组别，
          不显示）。Whitelist for ticket import: only QC fields leave the
@@ -10775,8 +10838,15 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         $('qc-sum-defect').textContent = qcOr(today.defect_qty, '–');
         $('qc-sum-registered').textContent =
           qcOr(today.registered_bundles, '–');
-        $('qc-sum-unregistered').textContent =
-          qcOr(today.unregistered_bundles, '–');
+        var comp = qcCompletion(s);
+        $('qc-completion-rate').textContent = qcRateText(comp.rate);
+        $('qc-completion-frac').textContent =
+          qcOr(comp.registered, '–') + ' / ' + qcOr(comp.total, '–');
+        $('qc-completion-left').textContent =
+          qcOr(comp.unregistered, '–');
+        $('qc-completion-bar').style.width = comp.rate === null
+          ? '0' : Math.min(100, comp.rate * 100) + '%';
+        $('qc-sample-badge').classList.toggle('hidden', !comp.isSample);
         var groups = Array.isArray(s.groups) ? s.groups : [];
         var byName = {};
         groups.forEach(function (g) { byName[g.group_name || ''] = g; });
@@ -12398,7 +12468,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.28.16';
+  var ZPTB_PAGE_VERSION = '2026.12.28.17';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
