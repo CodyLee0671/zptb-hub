@@ -1038,6 +1038,129 @@
         box-shadow: 0 0 0 3px var(--focus-ring);
       }
 
+
+      /* ---------- TV dashboard control (Settings) ---------- */
+      #admin-tv { padding-bottom: 84px; }
+      .tv-device {
+        border: 1px solid var(--line-soft);
+        background: var(--surface2);
+        border-radius: var(--radius);
+        padding: 20px;
+        margin-bottom: 18px;
+        min-width: 0;
+      }
+      .tv-device:last-child { margin-bottom: 4px; }
+      .tv-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+      .tv-name { font-size: 17px; font-weight: 800; line-height: 1.45; word-break: break-word; min-width: 0; flex: 1 1 160px; }
+      .tv-tags { display: flex; flex-wrap: wrap; gap: 7px; flex: none; }
+      .tag.tv-online { background: var(--green-bg); color: var(--green); }
+      .tag.tv-offline { background: var(--red-bg); color: var(--red); }
+      .tag.tv-hidden-tag { background: #f5b921; color: #22303d; }
+      @media (prefers-color-scheme: dark) {
+        .tag.tv-online { color: #7fd6a4; }
+        .tag.tv-offline { color: #f0a49c; }
+      }
+      .tv-meta {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+        gap: 10px 16px; margin: 14px 0 4px; min-width: 0;
+      }
+      .tv-meta-item { min-width: 0; }
+      .tv-meta-item .k { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink2); line-height: 1.5; }
+      .tv-meta-item .v { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.55; word-break: break-word; }
+      .tv-hide-btn {
+        width: 100%; min-height: 3.6rem; margin-top: 16px;
+        font-size: 17px; font-weight: 800; line-height: 1.4;
+        border-radius: 12px; padding: 12px 16px; white-space: normal; word-break: break-word;
+        background: #f5b921; border: 2px solid #f5b921; color: #22303d; cursor: pointer;
+      }
+      .tv-hide-btn:hover { background: #eda90e; border-color: #eda90e; }
+      .tv-hide-btn.is-show { background: #10304f; border-color: #f5b921; color: #ffffff; }
+      .tv-hide-btn.is-show:hover { background: #0b243c; }
+      .tv-hide-btn:disabled { opacity: .5; cursor: not-allowed; }
+      .tv-actions {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+        gap: 10px; margin-top: 12px;
+      }
+      .tv-actions .btn { min-width: 0; white-space: normal; word-break: break-word; }
+      .tv-section-title { margin: 22px 0 10px; font-size: 15.5px; font-weight: 800; line-height: 1.5; }
+      .tv-section-title .en { font-weight: 600; color: var(--ink2); margin-left: 6px; }
+      .tv-note { font-size: 13px; color: var(--ink2); line-height: 1.65; margin: 6px 0 0; word-break: break-word; }
+      .tv-switch-row {
+        display: flex; align-items: center; gap: 12px; min-height: 3rem;
+        padding: 8px 2px; cursor: pointer; min-width: 0;
+      }
+      .tv-switch-row .tv-switch-text { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.5; word-break: break-word; }
+      .tv-switch-row .tv-switch-text .en { color: var(--ink2); font-weight: 500; margin-left: 6px; }
+      .tv-switch {
+        appearance: none; -webkit-appearance: none; flex: none;
+        width: 52px; height: 30px; border-radius: 999px; margin: 0;
+        background: var(--line); border: 1px solid var(--line);
+        position: relative; cursor: pointer; transition: background .15s;
+      }
+      .tv-switch::after {
+        content: ""; position: absolute; top: 2px; left: 2px;
+        width: 24px; height: 24px; border-radius: 50%;
+        background: #ffffff; box-shadow: 0 1px 4px rgba(0,0,0,.3); transition: left .15s;
+      }
+      .tv-switch:checked { background: #10304f; border-color: #10304f; }
+      .tv-switch:checked::after { left: 24px; background: #f5b921; }
+      .tv-switch:disabled { opacity: .45; cursor: not-allowed; }
+      .tv-check-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+        gap: 6px 14px; min-width: 0;
+      }
+      .tv-check {
+        display: flex; align-items: center; gap: 10px; min-height: 2.9rem;
+        padding: 6px 8px; border: 1px solid var(--line-soft); border-radius: 10px;
+        background: var(--surface); cursor: pointer; min-width: 0;
+        font-size: 14.5px; font-weight: 600; line-height: 1.45;
+      }
+      .tv-check input[type="checkbox"] { width: 21px; height: 21px; flex: none; accent-color: #10304f; margin: 0; }
+      .tv-check span { min-width: 0; word-break: break-word; }
+      .tv-check .en { color: var(--ink2); font-weight: 500; margin-left: 5px; }
+      .tv-grid-3 {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+        gap: 12px 14px; min-width: 0;
+      }
+      .tv-grid-3 .field { margin-bottom: 0; min-width: 0; }
+      .tv-device textarea {
+        width: 100%; min-height: 3.4rem; padding: 10px 14px;
+        font: inherit; font-size: 15px; line-height: 1.6;
+        color: var(--ink); background: var(--surface);
+        border: 1px solid var(--line); border-radius: 9px; resize: vertical;
+        box-sizing: border-box;
+      }
+      .tv-device textarea:focus { outline: none; border-color: #10304f; box-shadow: 0 0 0 3px rgba(245,185,33,.38); }
+      .tv-device input[type="time"] {
+        width: 100%; min-height: 3rem; padding: 10px 14px;
+        font: inherit; font-size: 15px; color: var(--ink);
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 9px; box-sizing: border-box; min-width: 0;
+      }
+      .tv-cmd-list { display: grid; gap: 8px; min-width: 0; }
+      .tv-cmd {
+        border: 1px solid var(--line-soft); background: var(--surface);
+        border-radius: 10px; padding: 10px 14px; min-width: 0;
+        font-size: 14px; line-height: 1.65; word-break: break-word;
+      }
+      .tv-cmd .tv-cmd-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+      .tv-cmd .tv-cmd-type { font-weight: 800; }
+      .tv-cmd .tv-cmd-time { color: var(--ink2); font-size: 13px; }
+      .tv-cmd .tv-cmd-reason { color: var(--red); font-size: 13.5px; }
+      @media (prefers-color-scheme: dark) { .tv-cmd .tv-cmd-reason { color: #f0a49c; } }
+      .tv-cmd .tv-cmd-note { color: var(--ink2); font-size: 13.5px; }
+      .tag.tv-cmd-pending { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-line); }
+      .tag.tv-cmd-done { background: var(--green-bg); color: var(--green); }
+      .tag.tv-cmd-failed { background: var(--red-bg); color: var(--red); }
+      @media (prefers-color-scheme: dark) {
+        .tag.tv-cmd-done { color: #7fd6a4; }
+        .tag.tv-cmd-failed { color: #f0a49c; }
+      }
+      @media (max-width: 560px) {
+        .tv-device { padding: 16px; }
+        .tv-actions { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
+      }
+
       /* ---------- Modal ---------- */
       .modal-overlay {
         position: fixed;
@@ -1798,11 +1921,22 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           </div>
 
           <div class="menu-group">
+            <h3 class="menu-group-title">电视大屏<span class="en">TV Dashboard</span></h3>
+            <div class="admin-menu">
+              <button type="button" class="btn accounts-entry-btn hidden" id="open-tv-btn">
+                <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12.5" rx="2" /><path d="M9 21h6M12 17.5V21" /></svg></span>
+                <span class="entry-text"><span class="entry-name">电视大屏控制<span class="en">TV Dashboard Control</span></span><span class="entry-desc">绑定电视、一键隐藏/显示数据、公告、模块显隐和定时开关机（老板 / 文员A / 管理员）Pair TVs, hide/show data, announcements, modules and schedule</span></span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-group">
             <h3 class="menu-group-title">版本<span class="en">Version</span></h3>
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.28.6 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.28.7 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -2238,6 +2372,40 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
               <button type="button" class="btn" id="cert-verify-btn">查询 Verify</button>
             </div>
             <div id="cert-result" class="cert-result"></div>
+          </div>
+        </div>
+
+        <!-- TV dashboard control sub-page (boss / Clerk A / admin) -->
+        <div id="admin-tv" class="hidden">
+          <div class="accounts-topbar">
+            <button type="button" class="btn ghost back-to-admin">← 返回设置 Back to Settings</button>
+            <span class="who">电视大屏<span class="en">TV Dashboard</span></span>
+          </div>
+          <div id="tv-msg" class="msg hidden" role="alert"></div>
+          <div class="panel">
+            <h2>绑定电视<span class="en">Pair a TV</span></h2>
+            <p class="desc">先在电视上打开大屏 App，把电视上显示的配对码填到这里，再给这台电视起个名字（比如：办公室电视），点「绑定电视」。只有老板、文员A和管理员能控制电视大屏。<br />Open the dashboard app on the TV, enter the pairing code shown on the TV, give the TV a name (e.g. Office TV), then tap “Pair TV”. Only the boss, Clerk A and admins can control the TV dashboard.</p>
+            <form id="tv-pair-form" autocomplete="off">
+              <div class="form-row">
+                <div class="field">
+                  <label for="tv-pair-code">配对码<span class="en">Pairing Code</span></label>
+                  <input type="text" id="tv-pair-code" maxlength="32" autocapitalize="characters" placeholder="电视上显示的配对码 Code shown on the TV" />
+                </div>
+                <div class="field">
+                  <label for="tv-pair-name">电视名字<span class="en">TV Name</span></label>
+                  <input type="text" id="tv-pair-name" maxlength="64" placeholder="如：办公室电视 e.g. Office TV" />
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn" id="tv-pair-btn">绑定电视 Pair TV</button>
+                <button type="button" class="btn ghost" id="tv-refresh-btn">刷新设备列表 Refresh Devices</button>
+              </div>
+            </form>
+          </div>
+          <div class="panel">
+            <h2>电视设备<span class="en">TV Devices</span></h2>
+            <p class="desc">每台电视可以一键隐藏/显示所有数据、立即刷新、发公告、开关模块、设定时开关机。电视离线时命令会先排队（待执行），电视上线后自动执行；点「刷新设备列表」看最近回执。<br />Each TV can hide/show all data in one tap, refresh now, show announcements, toggle modules and follow an on/off schedule. Commands sent while a TV is offline stay queued (pending) and run when it comes back online; tap “Refresh Devices” to see recent receipts.</p>
+            <div id="tv-devices"><p class="empty">正在加载… Loading…</p></div>
           </div>
         </div>
       </section>
@@ -2774,7 +2942,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         el.className = 'msg ' + (ok ? 'ok' : 'err') + (text ? '' : ' hidden');
         /* 管理页的提示在页面顶部，子页面操作时滚出屏幕看不见：出现提示时滚到它。
            The admin message sits at the top; scroll it into view when shown. */
-        if (text && (id === 'admin-msg' || id === 'lowstock-msg' || id === 'bulkconfig-msg' || id === 'learn-msg' || id === 'fsa-msg')) {
+        if (text && (id === 'admin-msg' || id === 'lowstock-msg' || id === 'bulkconfig-msg' || id === 'learn-msg' || id === 'fsa-msg' || id === 'tv-msg')) {
           try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
         }
       }
@@ -2905,6 +3073,15 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         return !!(perms.fsa && (perms.fsa.standards || perms.fsa.manage));
       }
       function hasFsaSettings() { return hasFsaEmployees() || hasFsaStandards(); }
+      /* 电视大屏控制：只有老板、文员A、管理员。文员B和其他职责看不到入口，
+         非管理员（老板 / 文员A）进设置也能看到并使用。
+         TV dashboard control: boss, Clerk A and admins only. Clerk B and
+         other duties never see the entry; non-admin boss / Clerk A do. */
+      function hasTvControl() {
+        if (!me) return false;
+        if (me.role === 'admin') return true;
+        return me.duty === '老板' || me.duty === '文员A';
+      }
       function clearNextParam() {
         try {
           var u = new URL(window.location.href);
@@ -2977,7 +3154,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           if (el) el.classList.toggle('hidden', !hasWarehouse2Approve());
         });
         if (me.role === 'admin') {
-          ['open-accounts-btn', 'open-learn-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-fsa-btn', 'open-log-btn', 'open-loginlog-btn', 'open-backup-btn', 'open-clear-btn'].forEach(function (id) {
+          ['open-accounts-btn', 'open-learn-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-fsa-btn', 'open-log-btn', 'open-loginlog-btn', 'open-backup-btn', 'open-clear-btn', 'open-tv-btn'].forEach(function (id) {
             var el = $(id); if (el) el.classList.remove('hidden');
           });
           var groups = document.querySelectorAll('#admin-main .menu-group');
@@ -2994,6 +3171,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         if (learnBtn) learnBtn.classList.toggle('hidden', !hasLearnManage());
         var fsaBtn = $('open-fsa-btn');
         if (fsaBtn) fsaBtn.classList.toggle('hidden', !hasFsaSettings());
+        var tvBtn = $('open-tv-btn');
+        if (tvBtn) tvBtn.classList.toggle('hidden', !hasTvControl());
         var groups2 = document.querySelectorAll('#admin-main .menu-group');
         for (var j = 0; j < groups2.length; j++) {
           var btns = groups2[j].querySelectorAll('.accounts-entry-btn');
@@ -4297,6 +4476,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       $('notif-device-test').addEventListener('click', function () { apiFetch('/api/push/test', { method: 'POST', body: JSON.stringify({ site: 'hub' }) }).then(function () { showMsg('notif-msg', '测试通知已发，请看手机 Test sent', true); }); });
       $('open-bulkconfig-btn').addEventListener('click', function () { openBulkConfig(); });
       $('open-fsa-btn').addEventListener('click', function () { openFsaSettings(); });
+      $('open-tv-btn').addEventListener('click', function () { openTvSettings(); });
       var backBtns = document.querySelectorAll('.back-to-admin');
       for (var bi = 0; bi < backBtns.length; bi++) {
         backBtns[bi].addEventListener('click', function () { showAdminMain(); showMsg('admin-msg', ''); window.scrollTo(0, 0); });
@@ -4589,7 +4769,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       }
 
       /* ---------- Users admin ---------- */
-      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-learn', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-loginlog', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig', 'admin-fsa', 'admin-bulk-edit', 'admin-bulk-delete', 'admin-payment-delete', 'admin-warehouse-approve', 'admin-warehouse-exception', 'admin-notif'];
+      var ADMIN_SUBPAGES = ['admin-accounts', 'admin-learn', 'admin-edit', 'admin-delete', 'admin-clear', 'admin-log', 'admin-loginlog', 'admin-backup', 'admin-lowstock', 'admin-bulkconfig', 'admin-fsa', 'admin-bulk-edit', 'admin-bulk-delete', 'admin-payment-delete', 'admin-warehouse-approve', 'admin-warehouse-exception', 'admin-notif', 'admin-tv'];
       function showAdminMain() {
         var main = $('admin-main');
         if (main) main.classList.remove('hidden');
@@ -4621,6 +4801,538 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       function openBulkConfig() { openAdminSub('admin-bulkconfig'); loadBulkConfig(); loadFactoryOptions(); }
       function openFsaSettings() { openAdminSub('admin-fsa'); loadFsaSettings(); }
       function openNotifSettings() { openAdminSub('admin-notif'); loadNotifSettings(); }
+
+
+      /* ---------- TV dashboard control (boss / Clerk A / admin) ----------
+         API: GET /api/tv/devices, POST /api/tv/devices/pair {code,name},
+         POST /api/tv/devices/:id/command {type},
+         POST /api/tv/devices/:id/settings {settings},
+         POST /api/tv/devices/:id/unpair.
+         Commands queue server-side while a TV is offline (pending) and
+         run when it reconnects; hide_all/show_data also sync
+         settings.hide_all on the server. */
+      var TV_MODULES = [
+        ['orders', '订单', 'Orders'], ['quality', '质量', 'Quality'],
+        ['team', '团队人员', 'Team'], ['attendance', '考勤', 'Attendance'],
+        ['okr', 'OKR', 'OKR'], ['trend', '趋势', 'Trend'],
+        ['fsa', 'FSA 稽核', 'FSA'], ['nps', '客户满意度', 'NPS'],
+        ['stock', '库存', 'Stock'], ['due_pay', '交期与付款', 'Due & Payments']
+      ];
+      var TV_THRESHOLDS = [
+        ['quality_red', '质量变红阈值', 'Quality Red Threshold'],
+        ['overdue_red', '逾期变红阈值', 'Overdue Red Threshold'],
+        ['low_stock_red', '低库存变红阈值', 'Low Stock Red Threshold']
+      ];
+      var TV_CMD_LABELS = {
+        refresh: '立即刷新 Refresh Now', restart: '重启 App Restart App',
+        clear_cache: '清缓存 Clear Cache', check_update: '检查更新 Check for Updates',
+        hide_all: '隐藏所有数据 Hide All Data', show_data: '显示数据 Show Data'
+      };
+      var tvDevices = [];
+      var tvHideOverride = {};
+
+      function tvErrText(e) {
+        var code = (e && e.code) || '';
+        var detail = (e && e.detail) || '';
+        var status = (e && e.status) || 0;
+        var tail = detail ? ('\n' + detail) : '';
+        if (status === 403 || code === 'forbidden' || code === 'admin_required' || code === 'not_authorized') {
+          return '无权限：只有老板、文员A和管理员可以控制电视大屏，请联系管理员。\nNo permission — only the boss, Clerk A and admins can control the TV dashboard. Please contact the admin.' + tail;
+        }
+        if (code === 'unauthorized' || code === 'session_expired') return ERROR_LABELS.unauthorized;
+        if (code === 'network' || code === 'timeout') return ERROR_LABELS[code];
+        if (code === 'invalid_code' || code === 'pair_code_invalid' || code === 'invalid_pair_code' ||
+            code === 'code_not_found' || code === 'expired_code' || code === 'code_expired') {
+          return '配对码不正确或已过期，请看电视上显示的新配对码再试。\nThe pairing code is wrong or has expired — check the new code on the TV and try again.' + tail;
+        }
+        if (code === 'already_paired') {
+          return '这台电视已经绑定过了，不用重复绑定。\nThis TV is already paired.' + tail;
+        }
+        if (code === 'not_found' || code === 'device_not_found' || status === 404) {
+          return '这台电视在服务器上不存在了（可能已解绑），请点「刷新设备列表」。\nThis TV no longer exists on the server (it may have been unpaired) — tap “Refresh Devices”.' + tail;
+        }
+        if (code === 'invalid_request') {
+          return '填写有问题，请检查后再试。\nSomething is invalid — please check and try again.' + tail;
+        }
+        return '操作失败，请检查网络后再试。' + (code ? '（' + code + '）' : '') +
+          '\nFailed — please check your connection and try again.' + (code ? ' (' + code + ')' : '') + tail;
+      }
+      function tvShowMsg(text, ok) { showMsg('tv-msg', text, ok); }
+      function tvSettingsOf(d) {
+        return (d && d.settings && typeof d.settings === 'object') ? d.settings : {};
+      }
+      function tvHideAll(d) {
+        var id = String(d && d.id);
+        if (Object.prototype.hasOwnProperty.call(tvHideOverride, id)) return !!tvHideOverride[id];
+        return !!tvSettingsOf(d).hide_all;
+      }
+      function tvFmtTime(v, withRel) {
+        if (v === null || v === undefined || v === '') return '从未 Never';
+        var t;
+        if (typeof v === 'number' || /^\d+(\.\d+)?$/.test(String(v).trim())) {
+          t = Number(v);
+          if (t > 0 && t < 1e12) t = t * 1000; /* seconds epoch */
+        } else {
+          t = Date.parse(v);
+        }
+        if (!t || isNaN(t)) return String(v);
+        var text;
+        try { text = new Date(t).toLocaleString('zh-CN', { hour12: false }); }
+        catch (e) { text = String(v); }
+        if (withRel) {
+          var diff = Date.now() - t;
+          var rel = '';
+          if (diff >= 0 && diff < 60000) rel = '刚刚 just now';
+          else if (diff >= 60000 && diff < 3600000) rel = Math.floor(diff / 60000) + ' 分钟前 min ago';
+          else if (diff >= 3600000 && diff < 86400000) rel = Math.floor(diff / 3600000) + ' 小时前 h ago';
+          else if (diff >= 86400000) rel = Math.floor(diff / 86400000) + ' 天前 d ago';
+          if (rel) text += '（' + rel + '）';
+        }
+        return text;
+      }
+      function tvCmdStatusInfo(c) {
+        var st = String((c && c.status) || 'pending').toLowerCase();
+        if (st === 'pending' || st === 'queued' || st === 'waiting') return ['待执行 Pending', 'tv-cmd-pending'];
+        if (st === 'sent' || st === 'delivered') return ['已发送 Sent', 'tv-cmd-pending'];
+        if (st === 'acked' || st === 'acknowledged' || st === 'done' || st === 'completed' ||
+            st === 'success' || st === 'succeeded' || st === 'ok') return ['已完成 Done', 'tv-cmd-done'];
+        if (st === 'failed' || st === 'error') return ['失败 Failed', 'tv-cmd-failed'];
+        if (st === 'expired' || st === 'timeout' || st === 'timed_out') return ['已过期 Expired', 'tv-cmd-failed'];
+        return [st, 'tv-cmd-pending'];
+      }
+      function tvCmdHtml(c) {
+        c = c || {};
+        var type = c.type || c.command || c.action || '';
+        var label = TV_CMD_LABELS[type] || String(type || '命令 Command');
+        var info = tvCmdStatusInfo(c);
+        var st = String(c.status || 'pending').toLowerCase();
+        var when = c.created_at || c.createdAt || c.issued_at || c.time || c.ts;
+        var doneAt = c.completed_at || c.acked_at || c.finished_at || c.updated_at;
+        var reason = c.error || c.reason || c.fail_reason || c.failure_reason || c.message || c.detail || '';
+        var expires = c.expires_at || c.expire_at;
+        var html = '<div class="tv-cmd"><div class="tv-cmd-top">' +
+          '<span class="tv-cmd-type">' + esc(label) + '</span>' +
+          '<span class="tag ' + info[1] + '">' + esc(info[0]) + '</span>' +
+          (when ? '<span class="tv-cmd-time">' + esc(tvFmtTime(when)) + '</span>' : '') +
+          '</div>';
+        if (st === 'failed' || st === 'error' || st === 'expired' || st === 'timeout' || st === 'timed_out') {
+          html += '<div class="tv-cmd-reason">原因 Reason：' +
+            esc(reason || '服务器未提供原因 No reason provided') + '</div>';
+        } else if (reason) {
+          html += '<div class="tv-cmd-note">说明 Note：' + esc(reason) + '</div>';
+        }
+        if (doneAt && doneAt !== when) {
+          html += '<div class="tv-cmd-note">回执时间 Receipt：' + esc(tvFmtTime(doneAt)) + '</div>';
+        }
+        if (expires && (st === 'pending' || st === 'queued' || st === 'waiting' || st === 'sent')) {
+          html += '<div class="tv-cmd-note">过期时间 Expires：' + esc(tvFmtTime(expires)) + '</div>';
+        }
+        return html + '</div>';
+      }
+      function tvCmdListHtml(list, emptyText) {
+        if (typeof list === 'number') {
+          return list > 0
+            ? '<div class="tv-cmd">' + list + ' 条待执行命令 pending command(s)</div>'
+            : '<p class="empty">' + emptyText + '</p>';
+        }
+        if (!Array.isArray(list) || !list.length) return '<p class="empty">' + emptyText + '</p>';
+        return list.map(tvCmdHtml).join('');
+      }
+      function tvDeviceHtml(d, idx) {
+        var s = tvSettingsOf(d);
+        var mods = (s.modules && typeof s.modules === 'object') ? s.modules : {};
+        var th = (s.thresholds && typeof s.thresholds === 'object') ? s.thresholds : {};
+        var sch = (s.schedule && typeof s.schedule === 'object') ? s.schedule : {};
+        var paired = d.paired !== false;
+        var online = !!d.online;
+        var hideAll = tvHideAll(d);
+        var dis = paired ? '' : ' disabled';
+        var uid = 'tv' + idx;
+        var html = '<div class="tv-device" data-id="' + esc(d.id) + '">';
+        html += '<div class="tv-head"><span class="tv-name">' +
+          esc(d.name || '未命名电视 Unnamed TV') + '</span><span class="tv-tags">' +
+          (online
+            ? '<span class="tag tv-online">在线 Online</span>'
+            : '<span class="tag tv-offline">离线 Offline</span>') +
+          (paired ? '' : '<span class="tag tv-offline">未绑定 Not Paired</span>') +
+          (hideAll ? '<span class="tag tv-hidden-tag">数据已隐藏 Data Hidden</span>' : '') +
+          '</span></div>';
+        html += '<div class="tv-meta">' +
+          '<div class="tv-meta-item"><span class="k">最后心跳 Last Heartbeat</span><span class="v">' +
+            esc(tvFmtTime(d.last_seen_at, true)) + '</span></div>' +
+          '<div class="tv-meta-item"><span class="k">最后数据更新 Last Data Update</span><span class="v">' +
+            esc(tvFmtTime(d.last_data_updated_at, true)) + '</span></div>' +
+          '<div class="tv-meta-item"><span class="k">App 版本 App Version</span><span class="v">' +
+            esc(d.app_version || '未知 Unknown') + '</span></div>' +
+          '<div class="tv-meta-item"><span class="k">设备编号 Device ID</span><span class="v">' +
+            esc(d.id) + '</span></div>' +
+          '</div>';
+        if (!paired) {
+          html += '<p class="tv-note">这台电视还没绑定，不能控制；请用上面的配对码绑定，或解绑删掉这条记录。<br />This TV is not paired yet and cannot be controlled — pair it with the code above, or unpair to remove this record.</p>';
+        }
+        /* Prominent hide / show all data */
+        html += '<button type="button" class="tv-hide-btn' + (hideAll ? ' is-show' : '') +
+          '" data-tv-action="' + (hideAll ? 'show_data' : 'hide_all') + '"' + dis +
+          ' aria-pressed="' + (hideAll ? 'true' : 'false') + '">' +
+          (hideAll ? '显示数据 Show Data' : '一键隐藏所有数据 Hide All Data') + '</button>';
+        if (!online && paired) {
+          html += '<p class="tv-note">电视现在离线：点上面的按钮和下面的命令都会先排队待执行，电视上线后自动执行。<br />This TV is offline: the button above and the commands below will queue as pending and run automatically when it reconnects.</p>';
+        }
+        html += '<div class="tv-actions">' +
+          '<button type="button" class="btn ghost small" data-tv-action="refresh"' + dis + '>立即刷新 Refresh Now</button>' +
+          '<button type="button" class="btn ghost small" data-tv-action="restart"' + dis + '>重启 App Restart App</button>' +
+          '<button type="button" class="btn ghost small" data-tv-action="clear_cache"' + dis + '>清缓存 Clear Cache</button>' +
+          '<button type="button" class="btn ghost small" data-tv-action="check_update"' + dis + '>检查更新 Check for Updates</button>' +
+          '<button type="button" class="btn danger small" data-tv-action="unpair">解绑 Unpair</button>' +
+          '</div>';
+        /* Announcement */
+        html += '<h4 class="tv-section-title">公告<span class="en">Announcement</span></h4>' +
+          '<textarea data-tv-field="announcement" maxlength="500" placeholder="要显示在电视上的公告 Announcement to show on the TV"' + dis + '>' +
+          esc(s.announcement || '') + '</textarea>' +
+          '<div class="tv-actions">' +
+          '<button type="button" class="btn small" data-tv-action="announce-send"' + dis + '>发送公告 Send Announcement</button>' +
+          '<button type="button" class="btn ghost small" data-tv-action="announce-clear"' + dis + '>清除公告 Clear Announcement</button>' +
+          '</div>';
+        /* Auto refresh */
+        html += '<h4 class="tv-section-title">自动刷新<span class="en">Auto Refresh</span></h4>' +
+          '<label class="tv-switch-row"><span class="tv-switch-text">自动更新数据<span class="en">Auto-refresh data</span></span>' +
+          '<input type="checkbox" class="tv-switch" data-tv-field="auto_refresh"' +
+          (s.auto_refresh === false ? '' : ' checked') + dis + ' /></label>';
+        /* Modules */
+        html += '<h4 class="tv-section-title">显示模块<span class="en">Modules</span></h4><div class="tv-check-grid">';
+        TV_MODULES.forEach(function (m) {
+          html += '<label class="tv-check"><input type="checkbox" data-tv-module="' + m[0] + '"' +
+            (mods[m[0]] === false ? '' : ' checked') + dis + ' /><span>' +
+            esc(m[1]) + '<span class="en">' + esc(m[2]) + '</span></span></label>';
+        });
+        html += '</div>';
+        /* Thresholds */
+        html += '<h4 class="tv-section-title">变红阈值<span class="en">Red Thresholds</span></h4><div class="tv-grid-3">';
+        TV_THRESHOLDS.forEach(function (t) {
+          var v = (th[t[0]] === null || th[t[0]] === undefined) ? '' : th[t[0]];
+          html += '<div class="field"><label for="' + uid + '-' + t[0] + '">' +
+            esc(t[1]) + '<span class="en">' + esc(t[2]) + '</span></label>' +
+            '<input type="number" id="' + uid + '-' + t[0] + '" data-tv-threshold="' + t[0] +
+            '" min="0" step="any" inputmode="decimal" value="' + esc(v) + '"' + dis + ' /></div>';
+        });
+        html += '</div>';
+        /* Schedule */
+        html += '<h4 class="tv-section-title">定时开关机<span class="en">On/Off Schedule</span></h4>' +
+          '<label class="tv-switch-row"><span class="tv-switch-text">启用定时开关机<span class="en">Enable schedule</span></span>' +
+          '<input type="checkbox" class="tv-switch" data-tv-schedule="enabled"' +
+          (sch.enabled ? ' checked' : '') + dis + ' /></label>' +
+          '<div class="tv-grid-3">' +
+          '<div class="field"><label for="' + uid + '-on">开机时间<span class="en">On Time</span></label>' +
+          '<input type="time" id="' + uid + '-on" data-tv-schedule="on_time" value="' +
+          esc(sch.on_time || '') + '"' + dis + ' /></div>' +
+          '<div class="field"><label for="' + uid + '-off">关机时间<span class="en">Off Time</span></label>' +
+          '<input type="time" id="' + uid + '-off" data-tv-schedule="off_time" value="' +
+          esc(sch.off_time || '') + '"' + dis + ' /></div>' +
+          '</div>';
+        html += '<p class="tv-note">自动刷新、模块、阈值和定时开关机改完要点下面「保存设置」才生效；公告用上面的发送/清除。<br />Auto-refresh, modules, thresholds and schedule take effect after “Save Settings” below; use Send/Clear above for the announcement.</p>' +
+          '<div class="btn-row"><button type="button" class="btn" data-tv-action="save"' + dis +
+          '>保存设置 Save Settings</button></div>';
+        /* Commands */
+        html += '<h4 class="tv-section-title">待执行命令<span class="en">Pending Commands</span></h4>' +
+          '<div class="tv-cmd-list" data-tv-pending>' +
+          tvCmdListHtml(d.pending_commands, '无待执行命令 No pending commands') + '</div>' +
+          '<h4 class="tv-section-title">最近回执<span class="en">Recent Receipts</span></h4>' +
+          '<div class="tv-cmd-list">' +
+          tvCmdListHtml(d.recent_commands, '暂无最近回执 No recent receipts') + '</div>';
+        return html + '</div>';
+      }
+      function renderTvDevices() {
+        var box = $('tv-devices');
+        if (!box) return;
+        if (!tvDevices.length) {
+          box.innerHTML = '<p class="empty">还没有绑定电视。先在电视上打开大屏 App，用上面显示的配对码绑定。<br />No TV paired yet. Open the dashboard app on the TV and pair it with the code shown above.</p>';
+          return;
+        }
+        box.innerHTML = tvDevices.map(tvDeviceHtml).join('');
+      }
+      function loadTvDevices(opts) {
+        opts = opts || {};
+        var box = $('tv-devices');
+        if (box && !opts.keepList) box.innerHTML = '<p class="empty">正在加载… Loading…</p>';
+        return apiFetch('/api/tv/devices').then(function (data) {
+          var list = (data && data.devices) || (Array.isArray(data) ? data : []);
+          tvDevices = Array.isArray(list) ? list : [];
+          tvDevices.forEach(function (d) {
+            var id = String(d.id);
+            if (Object.prototype.hasOwnProperty.call(tvHideOverride, id) &&
+                !!tvSettingsOf(d).hide_all === !!tvHideOverride[id]) {
+              delete tvHideOverride[id];
+            }
+          });
+          renderTvDevices();
+          if (opts.successMsg) tvShowMsg(opts.successMsg, true);
+          else if (!opts.keepMsg) tvShowMsg('');
+          return tvDevices;
+        }).catch(function (e) {
+          if (box && !opts.keepList) {
+            box.innerHTML = '<p class="empty">设备列表加载失败，请检查网络后重试。<br />Failed to load the device list — check your connection and retry.</p>' +
+              '<div class="btn-row"><button type="button" class="btn ghost" data-tv-action="reload">重试 Retry</button></div>';
+          }
+          tvShowMsg((opts.successMsg ? opts.successMsg + '\n' : '') + tvErrText(e));
+          return null;
+        });
+      }
+      function openTvSettings() {
+        if (!hasTvControl()) {
+          showMsg('admin-msg', '无权限：只有老板、文员A和管理员可以控制电视大屏。\nNo permission — only the boss, Clerk A and admins can control the TV dashboard.');
+          return;
+        }
+        openAdminSub('admin-tv');
+        tvShowMsg('');
+        loadTvDevices();
+      }
+      function tvFindDevice(id) {
+        for (var i = 0; i < tvDevices.length; i++) {
+          if (String(tvDevices[i].id) === String(id)) return tvDevices[i];
+        }
+        return null;
+      }
+      function tvAppendPendingDom(card, cmd) {
+        var list = card ? card.querySelector('[data-tv-pending]') : null;
+        if (!list) return;
+        var empty = list.querySelector('.empty');
+        if (empty) empty.remove();
+        var wrap = document.createElement('div');
+        wrap.innerHTML = tvCmdHtml(cmd);
+        if (wrap.firstChild) list.insertBefore(wrap.firstChild, list.firstChild);
+      }
+      function tvSendCommand(d, card, btn, type) {
+        if (btn) btn.disabled = true;
+        tvShowMsg('');
+        return apiFetch('/api/tv/devices/' + encodeURIComponent(d.id) + '/command', {
+          method: 'POST', body: { type: type }
+        }).then(function (data) {
+          var cmd = (data && data.command && typeof data.command === 'object')
+            ? data.command
+            : { type: type, status: 'pending', created_at: Date.now() };
+          if (!cmd.type) cmd.type = type;
+          if (!Array.isArray(d.pending_commands)) d.pending_commands = [];
+          d.pending_commands.unshift(cmd);
+          tvAppendPendingDom(card, cmd);
+          var label = TV_CMD_LABELS[type] || type;
+          if (type === 'hide_all' || type === 'show_data') {
+            var nowHidden = type === 'hide_all';
+            tvHideOverride[String(d.id)] = nowHidden;
+            if (!d.settings || typeof d.settings !== 'object') d.settings = {};
+            d.settings.hide_all = nowHidden;
+            if (btn) {
+              btn.disabled = false;
+              btn.classList.toggle('is-show', nowHidden);
+              btn.setAttribute('data-tv-action', nowHidden ? 'show_data' : 'hide_all');
+              btn.setAttribute('aria-pressed', nowHidden ? 'true' : 'false');
+              btn.textContent = nowHidden ? '显示数据 Show Data' : '一键隐藏所有数据 Hide All Data';
+            }
+            var tags = card ? card.querySelector('.tv-tags') : null;
+            if (tags) {
+              var oldTag = tags.querySelector('.tv-hidden-tag');
+              if (nowHidden && !oldTag) {
+                var tag = document.createElement('span');
+                tag.className = 'tag tv-hidden-tag';
+                tag.textContent = '数据已隐藏 Data Hidden';
+                tags.appendChild(tag);
+              } else if (!nowHidden && oldTag) {
+                oldTag.remove();
+              }
+            }
+            tvShowMsg(nowHidden
+              ? (d.online
+                  ? '已发送隐藏命令，电视数据正在隐藏；按钮已切换为「显示数据」。\nHide command sent — the TV data is being hidden; the button now shows “Show Data”.'
+                  : '电视离线：隐藏命令已排队待执行，电视上线后自动隐藏所有数据；按钮已切换为「显示数据」。\nTV offline: the hide command is queued (pending) and will hide all data when the TV reconnects; the button now shows “Show Data”.')
+              : (d.online
+                  ? '已发送显示命令，电视数据正在恢复显示；按钮已切换为「一键隐藏所有数据」。\nShow command sent — the TV data is coming back; the button now shows “Hide All Data”.'
+                  : '电视离线：显示命令已排队待执行，电视上线后自动恢复显示；按钮已切换为「一键隐藏所有数据」。\nTV offline: the show command is queued (pending) and will restore the data when the TV reconnects; the button now shows “Hide All Data”.'),
+              true);
+          } else {
+            if (btn) btn.disabled = false;
+            tvShowMsg(d.online
+              ? ('「' + label + '」命令已发送，点「刷新设备列表」看回执。\n“' + label + '” command sent — tap “Refresh Devices” for the receipt.')
+              : ('电视离线：「' + label + '」已排队待执行，电视上线后自动执行。\nTV offline: “' + label + '” is queued (pending) and will run when the TV reconnects.'),
+              true);
+          }
+        }).catch(function (e) {
+          if (btn) btn.disabled = false;
+          tvShowMsg(tvErrText(e));
+        });
+      }
+      function tvGatherSettings(card, d) {
+        var orig = tvSettingsOf(d);
+        var s = {};
+        Object.keys(orig).forEach(function (k) { s[k] = orig[k]; });
+        var autoEl = card.querySelector('[data-tv-field="auto_refresh"]');
+        s.auto_refresh = autoEl ? !!autoEl.checked : orig.auto_refresh !== false;
+        var annEl = card.querySelector('[data-tv-field="announcement"]');
+        s.announcement = annEl ? annEl.value.trim() : (orig.announcement || '');
+        s.hide_all = tvHideAll(d);
+        var mods = {};
+        TV_MODULES.forEach(function (m) {
+          var el = card.querySelector('[data-tv-module="' + m[0] + '"]');
+          mods[m[0]] = el ? !!el.checked : true;
+        });
+        s.modules = mods;
+        var origTh = (orig.thresholds && typeof orig.thresholds === 'object') ? orig.thresholds : {};
+        var th = {};
+        var thError = '';
+        TV_THRESHOLDS.forEach(function (t) {
+          var el = card.querySelector('[data-tv-threshold="' + t[0] + '"]');
+          var raw = el ? String(el.value).trim() : '';
+          if (raw === '') {
+            th[t[0]] = (typeof origTh[t[0]] === 'number') ? origTh[t[0]] : 0;
+          } else {
+            var n = Number(raw);
+            if (isNaN(n) || n < 0) thError = t[1] + ' ' + t[2];
+            else th[t[0]] = n;
+          }
+        });
+        if (thError) return { error: '「' + thError + '」要填 0 或更大的数字。\n“' + thError + '” must be a number of 0 or more.' };
+        s.thresholds = th;
+        var schEnabled = card.querySelector('[data-tv-schedule="enabled"]');
+        var schOn = card.querySelector('[data-tv-schedule="on_time"]');
+        var schOff = card.querySelector('[data-tv-schedule="off_time"]');
+        s.schedule = {
+          enabled: schEnabled ? !!schEnabled.checked : false,
+          on_time: schOn ? schOn.value : '',
+          off_time: schOff ? schOff.value : ''
+        };
+        if (s.schedule.enabled && (!s.schedule.on_time || !s.schedule.off_time)) {
+          return { error: '启用定时开关机时，开机时间和关机时间都要填。\nWhen the schedule is enabled, both the on time and off time are required.' };
+        }
+        return { settings: s };
+      }
+      function tvSaveSettings(d, card, btn, settings, successMsg, after) {
+        if (btn) btn.disabled = true;
+        tvShowMsg('');
+        return apiFetch('/api/tv/devices/' + encodeURIComponent(d.id) + '/settings', {
+          method: 'POST', body: { settings: settings }
+        }).then(function (data) {
+          if (btn) btn.disabled = false;
+          if (data && data.device && typeof data.device === 'object') {
+            Object.keys(data.device).forEach(function (k) { d[k] = data.device[k]; });
+          }
+          if (data && data.settings && typeof data.settings === 'object') d.settings = data.settings;
+          else d.settings = settings;
+          if (after) after();
+          tvShowMsg(successMsg, true);
+        }).catch(function (e) {
+          if (btn) btn.disabled = false;
+          tvShowMsg(tvErrText(e));
+        });
+      }
+
+      $('tv-pair-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var code = $('tv-pair-code').value.trim();
+        var name = $('tv-pair-name').value.trim();
+        if (!code || !name) {
+          tvShowMsg('配对码和电视名字都要填。\nBoth the pairing code and the TV name are required.');
+          return;
+        }
+        var btn = $('tv-pair-btn');
+        btn.disabled = true;
+        tvShowMsg('');
+        apiFetch('/api/tv/devices/pair', { method: 'POST', body: { code: code, name: name } })
+          .then(function () {
+            btn.disabled = false;
+            $('tv-pair-code').value = '';
+            $('tv-pair-name').value = '';
+            loadTvDevices({
+              successMsg: '电视「' + name + '」绑定成功。\nTV “' + name + '” paired successfully.'
+            });
+          })
+          .catch(function (e) {
+            btn.disabled = false;
+            tvShowMsg(tvErrText(e));
+          });
+      });
+      $('tv-refresh-btn').addEventListener('click', function () {
+        tvShowMsg('');
+        loadTvDevices();
+      });
+      $('tv-devices').addEventListener('click', function (ev) {
+        var btn = ev.target;
+        while (btn && btn !== this && !(btn.getAttribute && btn.getAttribute('data-tv-action'))) {
+          btn = btn.parentNode;
+        }
+        if (!btn || btn === this || btn.disabled) return;
+        var action = btn.getAttribute('data-tv-action');
+        if (action === 'reload') { tvShowMsg(''); loadTvDevices(); return; }
+        var card = btn;
+        while (card && !(card.classList && card.classList.contains('tv-device'))) card = card.parentNode;
+        if (!card) return;
+        var d = tvFindDevice(card.getAttribute('data-id'));
+        if (!d) {
+          tvShowMsg('这台电视不在列表里了，请点「刷新设备列表」。\nThis TV is no longer in the list — tap “Refresh Devices”.');
+          return;
+        }
+        var name = d.name || '这台电视 this TV';
+        if (action === 'hide_all' || action === 'show_data' || action === 'refresh' ||
+            action === 'check_update') {
+          tvSendCommand(d, card, btn, action);
+        } else if (action === 'restart' || action === 'clear_cache') {
+          openModal(
+            action === 'restart' ? '确认重启 Confirm Restart' : '确认清缓存 Confirm Clear Cache',
+            (action === 'restart'
+              ? '要重启「' + esc(name) + '」的大屏 App 吗？重启时电视会短暂黑屏。'
+              : '要清掉「' + esc(name) + '」大屏 App 的缓存吗？清完电视会重新拉数据。') +
+            '<span class="en-line">' +
+            (action === 'restart'
+              ? 'Restart the dashboard app on this TV? The screen will go blank briefly.'
+              : 'Clear the dashboard app cache on this TV? It will reload its data afterwards.') +
+            '</span>',
+            action === 'restart' ? '重启 Restart' : '清缓存 Clear Cache',
+            function () { tvSendCommand(d, card, btn, action); }
+          );
+        } else if (action === 'unpair') {
+          openModal(
+            '确认解绑 Confirm Unpair',
+            '要解绑「' + esc(name) + '」吗？解绑后这台电视不能再被这里控制，要重新配对才能再用。' +
+            '<span class="en-line">Unpair this TV? It can no longer be controlled from here until it is paired again.</span>',
+            '解绑 Unpair',
+            function () {
+              btn.disabled = true;
+              tvShowMsg('');
+              apiFetch('/api/tv/devices/' + encodeURIComponent(d.id) + '/unpair', {
+                method: 'POST', body: {}
+              }).then(function () {
+                tvDevices = tvDevices.filter(function (x) { return String(x.id) !== String(d.id); });
+                delete tvHideOverride[String(d.id)];
+                renderTvDevices();
+                tvShowMsg('电视「' + name + '」已解绑。\nTV “' + name + '” unpaired.', true);
+              }).catch(function (e) {
+                btn.disabled = false;
+                tvShowMsg(tvErrText(e));
+              });
+            }
+          );
+        } else if (action === 'save') {
+          var gathered = tvGatherSettings(card, d);
+          if (gathered.error) { tvShowMsg(gathered.error); return; }
+          tvSaveSettings(d, card, btn, gathered.settings,
+            '「' + name + '」的设置已保存。\nSettings saved for “' + name + '”.',
+            function () { renderTvDevices(); });
+        } else if (action === 'announce-send' || action === 'announce-clear') {
+          var annEl = card.querySelector('[data-tv-field="announcement"]');
+          var text = action === 'announce-clear' ? '' : (annEl ? annEl.value.trim() : '');
+          if (action === 'announce-send' && !text) {
+            tvShowMsg('请先填写公告内容再发送。\nPlease type the announcement before sending.');
+            return;
+          }
+          var orig = tvSettingsOf(d);
+          var settings = {};
+          Object.keys(orig).forEach(function (k) { settings[k] = orig[k]; });
+          settings.announcement = text;
+          settings.hide_all = tvHideAll(d);
+          tvSaveSettings(d, card, btn, settings,
+            action === 'announce-clear'
+              ? '「' + name + '」的公告已清除。\nAnnouncement cleared on “' + name + '”.'
+              : '公告已发送到「' + name + '」。\nAnnouncement sent to “' + name + '”.',
+            function () { if (annEl) annEl.value = text; });
+        }
+      });
 
       var NOTIF_CATS = [
         ['approval', '审批提醒', 'Approvals', '有人提交审批、审批通过/被驳回 Approval requests and decisions'],
@@ -7979,7 +8691,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.28.6';
+  var ZPTB_PAGE_VERSION = '2026.12.28.7';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
