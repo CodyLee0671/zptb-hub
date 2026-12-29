@@ -600,7 +600,6 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       </div>
       <div class="notif-list" id="notif-list"></div>
     </div>
-    </div>
 
     <div id="auth-gate">
       <div class="auth-gate-in" id="auth-gate-text">正在确认登录…<br /><span class="en">Checking sign-in…</span></div>
@@ -632,6 +631,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         <span>数据先存在本机；填完后点「一键上传服务器」，别人才能看到。<br />
         <span>Data is saved on this device first. After entering data, tap “Upload to Server” so others can see it.</span></span>
       </div>
+        </div>
         <div class="home-actions">
           <button class="big-new zptb-entry-card" id="btn-new"><span class="zptb-entry-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h7l5 5v13H6z"/><path d="M13 3v5h5"/><path d="M12 11v6M9 14h6"/></svg></span><span class="zptb-entry-title-en">New Purchase Order</span><span class="zptb-entry-title-zh">新建采购单</span><span class="zptb-entry-desc"><span class="zptb-entry-desc-zh">新建一张采购单并填写</span><span class="zptb-entry-desc-en">Create and fill in a new purchase order</span></span><span class="zptb-entry-go">进入 / Open →</span></button>
           <button class="big-import zptb-entry-card" id="btn-import"><span class="zptb-entry-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><span class="zptb-entry-title-en">Import Purchase Order</span><span class="zptb-entry-title-zh">导入采购单</span><span class="zptb-entry-desc"><span class="zptb-entry-desc-zh">从 Excel 文件导入采购单</span><span class="zptb-entry-desc-en">Import purchase orders from Excel files</span></span><span class="zptb-entry-go">进入 / Open →</span></button>
@@ -3460,7 +3460,7 @@ function initCloud(){
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.29.1';
+  var ZPTB_PAGE_VERSION = '2026.12.29.2';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
