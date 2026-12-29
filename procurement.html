@@ -2439,9 +2439,9 @@ function postNotificationsRead(payload){
    ZPTB sites do: approval / request items are handled in the Workbench,
    site keys go to that site, and 'procurement' means stay here. */
 var NOTIF_SITE_URLS = {
-  warehouse: "warehouse.html",
-  suit: "suit.html",
-  bulk: "orders.html"
+  warehouse: "warehouse",
+  suit: "suit",
+  bulk: "orders"
 };
 function notifTargetUrl(n){
   var link = String((n && n.link) || "").trim();
