@@ -2030,6 +2030,10 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           <div class="att-tile warn"><div class="n" id="att-sum-absent">–</div><div class="t">Absent<span class="zh">旷工</span></div></div>
         </div>
         <p class="desc" id="att-sum-note" style="margin:-6px 0 14px;font-size:13.5px;color:var(--ink2);line-height:1.65"></p>
+        <div id="att-none-wrap" class="panel" style="padding:14px 16px;margin:0 0 14px">
+          <button type="button" class="btn" id="att-none-btn" style="width:100%;font-size:16px;font-weight:800;line-height:1.35">No Exceptions Today<span class="zh" style="display:block;font-size:12.5px;font-weight:600;opacity:.8">确认今日无异常（无迟到 / 请假 / 旷工 / 早退）</span></button>
+          <p class="desc" id="att-none-status" style="margin:10px 0 0;font-size:14px;line-height:1.6"></p>
+        </div>
 
         <div class="att-tabs" role="tablist">
           <button type="button" class="btn" id="att-tab-register">Register<span class="zh">考勤登记</span></button>
@@ -2048,7 +2052,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         <!-- 考勤登记 Register -->
         <div id="att-panel-register" class="panel">
           <h2>Attendance Register<span class="zh">考勤登记</span></h2>
-          <p class="desc">Only late, leave, absent and early departures are registered — normal attendance needs no confirmation. Clerks register today (leave may be entered in advance); after submitting, changes go through Clerk A or the boss.<br />只登记迟到、请假、旷工、早退，正常上班不用逐个确认。文员登记今日（请假可以提前登记），提交后修改要找文员A或老板。</p>
+          <p class="desc">Only late, leave, absent and early departures are registered — normal attendance needs no person-by-person confirmation. If today has no exceptions at all, tap No Exceptions Today above instead. Clerks register today (leave may be entered in advance); after submitting, changes go through Clerk A or the boss.<br />只登记迟到、请假、旷工、早退，正常上班不用逐个确认。今天完全没有异常时，点上面的「确认今日无异常」。文员登记今日（请假可以提前登记），提交后修改要找文员A或老板。</p>
           <form id="att-form" autocomplete="off">
             <div class="field">
               <label for="att-emp-search">Search Name or Employee No.<span class="zh">搜姓名或工号</span></label>
@@ -2630,7 +2634,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.29.2 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.29.3 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -9677,6 +9681,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         $('att-tab-settings').classList.toggle('hidden', !mgr);
         document.querySelector('.att-summary').classList.toggle('hidden', !p.view);
         $('att-sum-note').classList.toggle('hidden', !p.view);
+        $('att-none-wrap').classList.toggle('hidden', !(p.view || p.edit));
+        $('att-none-btn').classList.toggle('hidden', !p.edit);
       }
       function attSwitchTab(name) {
         var p = attMyPerms();
@@ -9693,6 +9699,50 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         if (name === 'records') attLoadRecords();
         if (name === 'settings') attFillSettings();
         window.scrollTo(0, 0);
+      }
+      function attFmtEpoch(ms) {
+        if (!ms) return '';
+        try {
+          return new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Africa/Lusaka', hour: 'numeric', minute: '2-digit',
+            hour12: true
+          }).format(new Date(ms));
+        } catch (e) { return ''; }
+      }
+      function attNonePending() {
+        return attLoadQueue().filter(function (i) {
+          return i.kind === 'confirm_none' && i.payload &&
+            i.payload.date === attState.today;
+        })[0] || null;
+      }
+      function attRenderNone() {
+        var btn = $('att-none-btn'), st = $('att-none-status');
+        if (!btn || !st) return;
+        var s = attState.summary;
+        var ne = (s && s.no_exceptions) || null;
+        var pending = attNonePending();
+        var exc = s && typeof s.exception_count === 'number'
+          ? s.exception_count : null;
+        if (ne && ne.confirmed) {
+          btn.disabled = true;
+          btn.innerHTML = 'Confirmed — No Exceptions Today<span class="zh" style="display:block;font-size:12.5px;font-weight:600;opacity:.8">已确认今日无异常</span>';
+          st.textContent = 'Confirmed by ' + (ne.by_name || '') +
+            (ne.at ? ' at ' + attFmtEpoch(ne.at) : '') +
+            '. 已确认：' + (ne.by_name || '') +
+            (ne.at ? '，' + attFmtEpoch(ne.at) : '') + '。';
+        } else if (pending) {
+          btn.disabled = true;
+          btn.innerHTML = 'Saved on Phone — Tap Upload<span class="zh" style="display:block;font-size:12.5px;font-weight:600;opacity:.8">已存本机，点上面一键上传</span>';
+          st.textContent = 'No-exceptions confirmation is saved on this phone. Tap Upload above so the top figures and the TV show it. 今日无异常确认已存本机，点上面一键上传后顶部和电视才会显示已确认。';
+        } else if (exc !== null && exc > 0) {
+          btn.disabled = true;
+          btn.innerHTML = 'No Exceptions Today<span class="zh" style="display:block;font-size:12.5px;font-weight:600;opacity:.8">确认今日无异常</span>';
+          st.textContent = 'Today already has ' + exc + ' exception record(s), so no-exceptions cannot be confirmed. 今日已有 ' + exc + ' 条异常记录，不能确认无异常。';
+        } else {
+          btn.disabled = false;
+          btn.innerHTML = 'No Exceptions Today<span class="zh" style="display:block;font-size:12.5px;font-weight:600;opacity:.8">确认今日无异常（无迟到 / 请假 / 旷工 / 早退）</span>';
+          st.textContent = 'If nobody is late, on leave, absent or leaving early today, tap the button, then tap Upload above. 今天没有迟到、请假、旷工、早退时点这个按钮，再点上面一键上传。';
+        }
       }
       function attRenderSummary() {
         var s = attState.summary;
@@ -9716,8 +9766,13 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
               (s.incomplete ? ' Incomplete punches waiting for clerk confirmation: ' + s.incomplete + '.' : '') +
               ' 今日 ' + s.date + '，按文员确认的结果。正常上班不用逐个确认。' +
               (s.incomplete ? '打卡不完整待文员确认：' + s.incomplete + ' 人。' : ''));
+        attRenderNone();
       }
       function attQueueLabel(item) {
+        if (item.kind === 'confirm_none') {
+          return 'No Exceptions Today 确认今日无异常: ' +
+            esc(item.payload.date || '');
+        }
         if (item.kind === 'import') {
           return 'Import Clock 导入考勤机: ' + esc(item.payload.filename || '') +
             ' (' + item.payload.rows.length + ' rows 行）';
@@ -9742,6 +9797,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           (q.length ? '（' + q.length + '）' : '') +
           '</span><span class="sync-btn-en">Upload' +
           (q.length ? ' (' + q.length + ')' : '') + '</span>';
+        attRenderNone();
         $('att-queue-list').innerHTML = q.map(function (item, i) {
           return '<div class="att-queue-item">' + attQueueLabel(item) +
             (item.error ? '<div class="err">' + esc(item.error) + '</div>' : '') +
@@ -10090,7 +10146,10 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           }
           var item = q[0];
           var path, body;
-          if (item.kind === 'import') {
+          if (item.kind === 'confirm_none') {
+            path = '/api/attendance/confirm-none';
+            body = item.payload;
+          } else if (item.kind === 'import') {
             path = '/api/attendance/import';
             body = item.payload;
           } else if (item.kind === 'update') {
@@ -10496,6 +10555,19 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         }).catch(function (e) { attShowMsg(errText(e)); });
       });
       $('att-upload-btn').addEventListener('click', attUploadQueue);
+      $('att-none-btn').addEventListener('click', function () {
+        if (!attState.today) {
+          attShowMsg('Please tap Refresh / Pull first. 请先点刷新拉取。');
+          return;
+        }
+        if (attNonePending()) return;
+        var q = attLoadQueue();
+        q.push({ kind: 'confirm_none', payload: {
+          date: attState.today, client_id: attClientId('attnone')
+        } });
+        attSaveQueue(q);
+        attShowMsg('Saved on phone. Tap Upload above to confirm today has no exceptions. 已存本机，点上面一键上传确认今日无异常。', true);
+      });
       ['register', 'import', 'records', 'export', 'settings'].forEach(function (t) {
         $('att-tab-' + t).addEventListener('click', function () { attSwitchTab(t); });
       });
@@ -13026,7 +13098,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.29.2';
+  var ZPTB_PAGE_VERSION = '2026.12.29.3';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
