@@ -2334,7 +2334,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         <!-- Type in 输入登记 -->
         <div id="qc-panel-input" class="panel hidden">
           <h2>Type to Register<span class="zh">输入登记</span></h2>
-          <p class="desc">From the QC paper form: type Style ID + Bundle No. + Part Code together to go straight to that bundle.<br />照QC纸质表填：款式ID + 扎号 + 裁片代码三个一起输入，直接定位这一扎。</p>
+          <p class="desc">From the QC paper form: type Style ID + Bundle No. + Part Code — matching bundles show as you type; fill more boxes to narrow down to one, then tap it.<br />照QC纸质表填：款式ID + 扎号 + 裁片代码边输边显示候选，填得越多候选越少，缩小到一扎点选即可。</p>
           <div class="qc-combo-row">
             <div class="field">
               <label for="qc-combo-goods">Style ID<span class="zh">款式ID</span></label>
@@ -2630,7 +2630,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.28.20 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.28.21 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -11064,9 +11064,11 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         return qcOr(b.bundling, qcOr(b.bed_no, '—'));
       }
       function qcBundleLabel(b) {
-        return 'Style No. ' + (b.goods_no || '—') +
+        return 'Style ID ' + qcOr(b.goods_id, '—') +
+          ' · Style No. ' + (b.goods_no || '—') +
           ' · Bundle No. ' + qcBundleNo(b) +
           ' · ' + (b.part || b.part_code || '—') +
+          (b.part && b.part_code ? ' (' + b.part_code + ')' : '') +
           (b.color ? ' · ' + b.color : '') +
           (b.size ? ' · ' + b.size : '') +
           ' · Qty/Bundle ' + qcOr(b.quantity, '—') +
@@ -11442,6 +11444,14 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
               box.innerHTML = '<p class="empty">Nothing found — check Style ID, Bundle No. and Part Code, or import tickets first. 没找到。核对款式ID、扎号、裁片代码，或先导入飞票。</p>';
               return;
             }
+            var exact = list.filter(function (raw) {
+              var b = qcBundleNorm(raw);
+              return String(b.goods_id) === goods &&
+                String(qcBundleNo(b)) === bundle &&
+                String(b.part_code || '').toUpperCase() ===
+                  part.toUpperCase();
+            });
+            if (exact.length === 1) list = exact;
             if (list.length === 1) {
               box.innerHTML = '';
               var b = qcBundleNorm(list[0]);
@@ -12088,9 +12098,46 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         }
       });
       $('qc-combo-btn').addEventListener('click', qcComboSearch);
+      var qcComboTimer = null;
+      var qcComboSeq = 0;
+      function qcComboLive() {
+        var goods = $('qc-combo-goods').value.trim();
+        var bundle = $('qc-combo-bundle').value.trim();
+        var part = $('qc-combo-part').value.trim();
+        var box = $('qc-search-results');
+        if (!goods && !bundle && !part) { box.innerHTML = ''; return; }
+        var seq = ++qcComboSeq;
+        var params = [];
+        if (goods) params.push('goods_id=' + encodeURIComponent(goods));
+        if (bundle) params.push('bundling=' + encodeURIComponent(bundle));
+        if (part) params.push('part_code=' + encodeURIComponent(part));
+        apiFetch('/api/qc/search?' + params.join('&'))
+          .then(function (data) {
+            if (seq !== qcComboSeq) return;
+            var list = Array.isArray(data) ? data
+              : (data.results || data.items || data.bundles || []);
+            if (!list.length) {
+              box.innerHTML = '<p class="empty">No matching bundle yet — keep typing or check the numbers. 还没有匹配的扎，继续输入或核对一下。</p>';
+              box._qcResults = [];
+              return;
+            }
+            box.innerHTML = list.map(function (raw, i) {
+              var b = qcBundleNorm(raw);
+              return '<button type="button" data-qc-result="' + i + '">' +
+                '<span>' + esc(qcBundleLabel(b)) +
+                (b.registered ? ' · Registered (re-check) 已登记（返工复查）' : '') +
+                '</span></button>';
+            }).join('');
+            box._qcResults = list;
+          }).catch(function () { /* keep typing; button reports errors */ });
+      }
       ['qc-combo-goods', 'qc-combo-bundle', 'qc-combo-part'].forEach(function (id) {
         $(id).addEventListener('keydown', function (ev) {
           if (ev.key === 'Enter') { ev.preventDefault(); qcComboSearch(); }
+        });
+        $(id).addEventListener('input', function () {
+          clearTimeout(qcComboTimer);
+          qcComboTimer = setTimeout(qcComboLive, 300);
         });
       });
       $('qc-search-btn').addEventListener('click', qcSearch);
@@ -12950,7 +12997,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.28.20';
+  var ZPTB_PAGE_VERSION = '2026.12.28.21';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
