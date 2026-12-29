@@ -789,10 +789,10 @@ dialog::backdrop{background:rgba(11,36,60,.55)}
        账号显示与退出登录只在工作台出现；本站页眉只有系统名称、铃铛和工作台入口。
        renderWho 现在只负责铃铛的显隐与未读角标（旧调用点不变）。 */
     var SITE_URLS = {
-      bulk: 'orders.html',
-      warehouse: 'warehouse.html',
-      suit: 'suit.html',
-      procurement: 'procurement.html',
+      bulk: 'orders',
+      warehouse: 'warehouse',
+      suit: 'suit',
+      procurement: 'procurement',
       hub: HUB
     };
     var notifState = { list: [], unread: 0, loaded: false, open: false };
@@ -6520,7 +6520,7 @@ function postGarmentHome(){
         '<span class="zptb-entry-desc"><span class="zptb-entry-desc-zh">西装量体下单、查西装订单</span>' +
         '<span class="zptb-entry-desc-en">Suit measurements, orders &amp; search</span></span>' +
         '<span class="zptb-entry-go">进入 / Open →</span>';
-      btn.onclick = function(){ location.href = 'suit.html'; };
+      btn.onclick = function(){ location.href = 'suit'; };
       entries.appendChild(btn);
     }
   }
@@ -8313,7 +8313,7 @@ function bindCrmCustomer(param){
     b.onclick = function(){ go('factoryOrderDetail', { factory:b.getAttribute('data-cc-ffact'), orderId:b.getAttribute('data-cc-ford') }); };
   });
   qsa('[data-cc-suit]').forEach(function(b){
-    b.onclick = function(){ location.href = 'suit.html'; };
+    b.onclick = function(){ location.href = 'suit'; };
   });
   qsa('[data-cc-survey]').forEach(function(b){
     b.onclick = function(){
