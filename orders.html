@@ -4938,7 +4938,7 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
       var o = findOrder(id); if (!o) return;
       document.getElementById('dlSheet').onclick = function(){
         var doc = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>排产单 ' + esc(o.order_no) + '</title><style>body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#111;padding:24px}h1{font-size:21px;text-align:center;margin:0 0 2px;color:#10304f}.sub{text-align:center;color:#5c7189;font-size:12.5px;margin-bottom:14px;border-bottom:3px double #10304f;padding-bottom:12px}table{border-collapse:collapse;width:100%;margin:8px 0 16px}th,td{border:1px solid #b9c8d8;padding:8px 10px;font-size:13.5px;text-align:left}th{background:#eef3f8;color:#10304f}td.c,th.c{text-align:center}.meta{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:14px;margin-bottom:6px}.sheet-logo{text-align:center;margin-bottom:8px}.sheet-logo img{height:52px;width:auto}@media print{body{padding:0}}</style></head><body>' + sheetHTML(o) + '
-<script>/* ZPTB realtime notifications 2026.12.30.4: poll bell every 5s, toast new, live read counts. */
+<script>/* ZPTB realtime notifications 2026.12.30.6: poll bell every 5s, toast new, live read counts. */
 (function(){if(window.__zptbRt)return;window.__zptbRt=1;var API='https://zptb-api.1316668677.workers.dev';var seen=null;
 function tok(){try{var ks=['zptb_hub_token','zptb_token','zptb_fsa_session','zptb_bulk_session','zptb_learn_token'];for(var i=0;i<ks.length;i++){var v=localStorage.getItem(ks[i]);if(v)return v}for(var j=0;j<localStorage.length;j++){var k=localStorage.key(j);if(/token|session/.test(k)){var v2=localStorage.getItem(k);if(v2&&v2.length>20)return v2}}}catch(e){}return ''}
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -5003,8 +5003,7 @@ setInterval(poll,5000);document.addEventListener('visibilitychange',function(){i
     html.pwa-standalone #zptbAiPanel{ height:calc(100dvh - 24px - max(env(safe-area-inset-top, 0px), 50px) - env(safe-area-inset-bottom, 0px)); }
     html.pwa-standalone #zptbAiHead{ padding-top:calc(14px + max(env(safe-area-inset-top, 0px), 50px)); }
   }
-  @media (prefers-color-scheme: dark){#zptbAiPanel{background:#16283c;color:#eef4fa;border-color:#2a415c}#zptbAiMsgs{background:#101f30}#zptbAiQuick{background:#101f30}#zptbAiQuickToggle{color:#f5b921}.zptb-ai-bot{background:#1d334d;color:#eef4fa}}
-  #zptbAiHead{ background:#10304f; color:#fff; padding:14px 16px; display:flex;
+    #zptbAiHead{ background:#10304f; color:#fff; padding:14px 16px; display:flex;
     align-items:center; gap:10px; flex:0 0 auto; }
   #zptbAiHead .t{ font-size:16px; font-weight:700; }
   #zptbAiHead .s{ font-size:12px; opacity:.75; }
@@ -5015,7 +5014,7 @@ setInterval(poll,5000);document.addEventListener('visibilitychange',function(){i
   .zptb-ai-msg{ max-width:86%; padding:10px 13px; border-radius:14px; font-size:14.5px;
     line-height:1.55; white-space:pre-wrap; word-break:break-word; }
   .zptb-ai-user{ align-self:flex-end; background:#1280cf; color:#fff; border-bottom-right-radius:4px; }
-  .zptb-ai-bot{ align-self:flex-start; background:#fff; border:1px solid #dfe8f1; border-bottom-left-radius:4px; }
+  .zptb-ai-bot{ align-self:flex-start; background:#fff; color:#17293c; border:1px solid #dfe8f1; border-bottom-left-radius:4px; }
   .zptb-ai-err{ align-self:flex-start; background:#fdf0ef; border:1px solid #f2c4c0; color:#8f2b23; }
   #zptbAiQuick{ flex:0 0 auto; background:#f2f6fa; border-top:1px solid #e3ebf3; }
   #zptbAiQuickToggle{ display:flex; align-items:center; gap:6px; width:100%; border:none;
@@ -5031,11 +5030,25 @@ setInterval(poll,5000);document.addEventListener('visibilitychange',function(){i
     padding:6px 12px; font-size:13px; cursor:pointer; }
   #zptbAiForm{ flex:0 0 auto; display:flex; gap:8px; padding:12px; background:#fff;
     border-top:1px solid #e3ebf3; padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px)); }
-  #zptbAiInput{ flex:1 1 auto; border:1px solid #c9d8e6; border-radius:12px; padding:11px 12px;
+  #zptbAiInput{ flex:1 1 auto; background:#fff; color:#17293c; border:1px solid #c9d8e6; border-radius:12px; padding:11px 12px;
     font-size:15px; outline:none; min-width:0; }
   #zptbAiSend{ flex:0 0 auto; border:none; border-radius:12px; background:#10304f; color:#fff;
     padding:0 18px; font-size:15px; font-weight:600; cursor:pointer; }
   #zptbAiSend:disabled{ opacity:.5; }
+  @media (prefers-color-scheme: dark){
+    #zptbAiPanel{ background:#16283c; color:#eef4fa; border-color:#2a415c; }
+    #zptbAiHead{ background:#0b243c; color:#fff; }
+    #zptbAiMsgs{ background:#101f30; color:#eef4fa; }
+    .zptb-ai-bot{ background:#1d334d; color:#eef4fa; border-color:#2a415c; }
+    .zptb-ai-err{ background:#3a1f1d; color:#ffd7d2; border-color:#6b3733; }
+    #zptbAiQuick{ background:#101f30; border-top-color:#2a415c; }
+    #zptbAiQuickToggle{ color:#f5b921; }
+    .zptb-ai-chip{ background:#1d334d; color:#eef4fa; border-color:#35506e; }
+    #zptbAiForm{ background:#16283c; border-top-color:#2a415c; }
+    #zptbAiInput{ background:#0f1f31; color:#eef4fa; border-color:#35506e; }
+    #zptbAiInput::placeholder{ color:#9fb3c8; opacity:1; }
+    #zptbAiSend{ background:#f5b921; color:#17293c; }
+  }
 </style>
 <button id="zptbAiBtn" type="button" aria-label="AI助手 AI Assistant"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2z" fill="#fff"/><path d="M19 14l.9 2.6L22.5 17.5l-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14z" fill="#f5b921"/><circle cx="5.5" cy="17.5" r="1.6" fill="#7fc4f0"/></svg></button>
 <div id="zptbAiPanel" role="dialog" aria-label="AI助手 AI Assistant">
@@ -8820,7 +8833,7 @@ loadBootstrap(false);
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.30.4';
+  var ZPTB_PAGE_VERSION = '2026.12.30.6';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
