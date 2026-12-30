@@ -1979,6 +1979,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <span class="go zptb-entry-go">进入 / Open <span class="arrow" aria-hidden="true">→</span></span>
           </button>
 
+          <button type="button" class="card zptb-entry-card hidden" id="card-notify"><span class="icon zptb-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 1 2 5h2l-2-5 9 4V5L7 10H3z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></span><h2 class="zptb-entry-title"><span class="zptb-entry-title-en">Notification Center</span><span class="zptb-entry-title-zh">通知中心</span></h2><p class="zptb-entry-desc">工厂电视广播、通知文员。<span class="en-line zptb-entry-desc-en">Factory TV broadcast and clerk notices.</span></p><span class="go zptb-entry-go">进入 / Open <span class="arrow" aria-hidden="true">→</span></span></button>
           <button type="button" class="card zptb-entry-card hidden" id="card-admin">
             <span class="icon zptb-entry-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/></svg>
@@ -2003,6 +2004,42 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         </div>
       </section>
 
+      <section id="view-notify" class="mid hidden"><div class="panel" style="max-width:980px;margin:18px auto;padding:22px">
+<button class="btn ghost" id="notify-back">← 返回工作台 Back</button>
+<h2 style="margin:14px 0 4px">Notification Center <span class="zh">通知中心</span></h2>
+<p class="desc">Factory broadcast shows full screen on the FSA TV for 1 minute and speaks English. 工厂广播在FSA电视全屏1分钟并播报英文。</p>
+<div class="btn-row"><button class="btn" id="notify-tab-broadcast">工厂广播 Factory Broadcast</button><button class="btn ghost" id="notify-tab-clerk">通知文员 Notify Clerks</button><button class="btn ghost" id="notify-refresh">刷新 Refresh</button></div>
+<div id="notify-msg" class="msg hidden"></div>
+<div id="notify-broadcast-pane">
+<h3>1 选员工 Pick Employees</h3>
+<label>选择组别 Group<select id="notify-group"><option value="">不选组别 No group</option></select></label>
+<input id="notify-emp-search" placeholder="搜工号或名字 Search employee no. or name" style="width:100%;padding:12px;margin:10px 0">
+<div id="notify-emp-list" style="max-height:240px;overflow:auto"></div><p id="notify-emp-selected" class="desc"></p>
+<h3>2 广播内容 Broadcast</h3>
+<label>选择模板 Template<select id="notify-template"><option value="">自定义 Custom</option></select></label>
+<textarea id="notify-zh" rows="3" placeholder="输入中文，例如：请到老板办公室" style="width:100%;padding:12px;margin:10px 0"></textarea>
+<button class="btn ghost" id="notify-translate">自动翻译英文 Translate</button>
+<div class="panel" style="margin:12px 0;padding:16px"><div class="desc">广播预览 Preview</div><div id="notify-en-preview" style="font-size:24px;font-weight:800">—</div><div id="notify-zh-preview" class="desc"></div></div>
+<button class="btn" id="notify-send-broadcast">确认发送广播 Send Broadcast</button>
+</div>
+<div id="notify-clerk-pane" class="hidden">
+<h3>1 选文员 Pick Clerks</h3><button class="btn ghost" id="notify-all-clerks">通知全部文员 Notify All Clerks</button>
+<input id="notify-user-search" placeholder="搜名字 Search name" style="width:100%;padding:12px;margin:10px 0">
+<div id="notify-user-list" style="max-height:240px;overflow:auto"></div><p id="notify-user-selected" class="desc"></p>
+<h3>2 通知内容 Message</h3>
+<label>选择模板 Template<select id="notify-clerk-template"><option value="">自定义 Custom</option></select></label>
+<textarea id="notify-clerk-zh" rows="3" placeholder="输入中文通知" style="width:100%;padding:12px;margin:10px 0"></textarea>
+<button class="btn ghost" id="notify-clerk-translate">自动翻译英文 Translate</button>
+<div class="panel" style="margin:12px 0;padding:16px"><div class="desc">信息预览 Preview</div><div id="notify-clerk-en-preview" style="font-size:22px;font-weight:800">—</div><div id="notify-clerk-zh-preview" class="desc"></div></div>
+<button class="btn" id="notify-send-clerk">确认发送通知 Send Notice</button>
+</div>
+<h3 style="margin-top:24px">最近记录 Recent</h3><div id="notify-recent"></div>
+<details style="margin-top:18px"><summary>设置：模板和组别 Settings: Templates & Groups</summary>
+<p class="desc">固定模板和组别在这里添加。组别成员填工号，逗号分开，例如全部组长、全部QC。</p>
+<input id="notify-new-template-zh" placeholder="新模板中文" style="width:100%;padding:10px;margin:6px 0"><input id="notify-new-template-en" placeholder="New template English" style="width:100%;padding:10px;margin:6px 0"><button class="btn ghost" id="notify-add-template">添加模板 Add Template</button>
+<input id="notify-new-group-name" placeholder="组别名，例如全部组长" style="width:100%;padding:10px;margin:12px 0 6px"><input id="notify-new-group-emp" placeholder="工号，逗号分开 Employee nos." style="width:100%;padding:10px;margin:6px 0"><button class="btn ghost" id="notify-add-group">添加组别 Add Group</button>
+<div id="notify-settings-list"></div></details>
+</div></section>
       <!-- Attendance 考勤 (v44): exception-only, inside the hub.
            Clerks import clock punches, register today's exceptions and
            view past days read-only; settings / audit / month export /
@@ -2634,7 +2671,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.29.3 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.30.1 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -3250,6 +3287,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         { key: 'data_import', zh: 'Data Import', en: '数据导入', note: 'IT imports whole-table Excel exports in Settings -> Data Import (goods / cutparts / processes / cooperate / size / check log / Deli attendance). Clerks default off; the programmer (IT), boss, Clerk A and admins default on. The server enforces this switch. IT 在设置→数据导入整表导入。文员默认关；程序员（IT）、老板、文员A、管理员默认开。服务器强制这个开关。', perms: [
           ['import', 'Data Import 数据导入']
         ]},
+        { key: 'notify_center', zh: '通知中心', en: 'Notification Center', note: '老板、文员A、管理员默认全开，其他人逐人开。工厂广播发电视，通知文员发电脑看板和手机。Boss, Clerk A and admins default all on; others per person.', perms: [['view','查看通知中心 View'],['broadcast','工厂广播 Factory Broadcast'],['clerk','通知文员 Notify Clerks'],['manage','管理模板组别 Manage Templates & Groups']]},
         { key: 'learn', zh: '学习网站', en: 'Learning Site', perms: [
           ['access', '登录学习网站 Learn Login'],
           ['manage', '课程设置 Course Settings']
@@ -3695,6 +3733,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         $('view-admin').classList.toggle('hidden', name !== 'admin');
         $('view-attendance').classList.toggle('hidden', name !== 'attendance');
         $('view-qc').classList.toggle('hidden', name !== 'qc');
+        $('view-notify').classList.toggle('hidden', name !== 'notify');
         /* 登录页不显示顶部页眉条：页面只剩居中大 logo、标题和登录表单；
            登录后（hub / admin）页眉照常显示，铃铛 / 账号 / 退出不受影响。
            The top bar is hidden on the login view only; it returns as
@@ -4014,6 +4053,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         $('card-fsa').classList.toggle('hidden', !f);
         $('card-attendance').classList.toggle('hidden', !att);
         $('card-qc').classList.toggle('hidden', !qc);
+        var ntf = isAdmin || !!(perms.notify_center && perms.notify_center.view) || me.duty==='老板' || me.duty==='文员A'; $('card-notify').classList.toggle('hidden', !ntf);
         $('card-admin').classList.toggle('hidden', !canSettings);
         $('learn-only').classList.toggle('hidden', !learnOnly);
         $('no-sites').classList.toggle('hidden', !!(b || crm || pk || w || p || f || att || qc || canSettings || learnOnly));
@@ -12158,6 +12198,45 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         startStream();
       }
 
+      
+      var notifyData=null, notifyEmps={}, notifyUsers={}, notifyAll=false;
+      function notifyEsc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+      function notifyMsg(t,ok){showMsg('notify-msg',t,ok)}
+      function renderNotify(){
+        if(!notifyData)return;
+        $('notify-group').innerHTML='<option value="">不选组别 No group</option>'+notifyData.groups.map(function(g){return '<option value="'+g.id+'">'+notifyEsc(g.name_zh)+' '+notifyEsc(g.name_en)+'</option>'}).join('');
+        var tpl='<option value="">自定义 Custom</option>'+notifyData.templates.map(function(t,i){return '<option value="'+i+'">'+notifyEsc(t.zh)+'</option>'}).join('');
+        $('notify-template').innerHTML=tpl;$('notify-clerk-template').innerHTML=tpl;
+        renderNotifyEmps();renderNotifyUsers();
+        $('notify-recent').innerHTML=(notifyData.broadcasts.map(function(b){return '<p>📺 '+notifyEsc(b.group_name||b.recipients.map(function(r){return r.emp_no+' '+r.name}).join(', '))+' — '+notifyEsc(b.en)+'</p>'}).join('')+notifyData.messages.map(function(m){return '<p>✉️ '+notifyEsc(m.en||m.zh)+' · 已读 '+(m.read_count||0)+'/'+(m.total||0)+'</p>'}).join(''))||'<p class="desc">暂无记录</p>';
+        $('notify-settings-list').innerHTML=notifyData.templates.map(function(t){return '<p>模板：'+notifyEsc(t.zh)+' / '+notifyEsc(t.en)+'</p>'}).join('')+notifyData.groups.map(function(g){return '<p>组别：'+notifyEsc(g.name_zh)+'（'+(g.emp_nos||[]).length+'人）</p>'}).join('');
+      }
+      function renderNotifyEmps(){var q=($('notify-emp-search').value||'').toLowerCase();var list=notifyData.employees.filter(function(e){return !q||String(e.emp_no).toLowerCase().includes(q)||String(e.name).toLowerCase().includes(q)}).slice(0,80);
+        $('notify-emp-list').innerHTML=list.map(function(e){var k=e.emp_no;return '<label style="display:block;padding:8px"><input type="checkbox" data-emp="'+notifyEsc(k)+'" '+(notifyEmps[k]?'checked':'')+'> '+notifyEsc(e.emp_no)+' '+notifyEsc(e.name)+' '+notifyEsc(e.team||'')+'</label>'}).join('')||'<p class="desc">没找到</p>';
+        $('notify-emp-list').querySelectorAll('[data-emp]').forEach(function(cb){cb.onchange=function(){var e=notifyData.employees.find(function(x){return String(x.emp_no)===cb.dataset.emp});if(cb.checked)notifyEmps[cb.dataset.emp]=e;else delete notifyEmps[cb.dataset.emp];$('notify-emp-selected').textContent='已选 '+Object.keys(notifyEmps).length+' 人';}});
+        $('notify-emp-selected').textContent='已选 '+Object.keys(notifyEmps).length+' 人';}
+      function renderNotifyUsers(){var q=($('notify-user-search').value||'').toLowerCase();var list=notifyData.users.filter(function(u){return !q||u.username.toLowerCase().includes(q)});
+        $('notify-user-list').innerHTML=list.map(function(u){return '<label style="display:block;padding:8px"><input type="checkbox" data-user="'+u.id+'" '+(notifyUsers[u.id]?'checked':'')+'> '+notifyEsc(u.username)+' '+notifyEsc(u.duty||'')+'</label>'}).join('');
+        $('notify-user-list').querySelectorAll('[data-user]').forEach(function(cb){cb.onchange=function(){notifyAll=false;if(cb.checked)notifyUsers[cb.dataset.user]=1;else delete notifyUsers[cb.dataset.user];$('notify-user-selected').textContent='已选 '+Object.keys(notifyUsers).length+' 人';}});}
+      function openNotify(){showView('notify');apiFetch('/api/notify/bootstrap').then(function(d){notifyData=d;renderNotify()}).catch(function(e){notifyMsg(e.detail||e.message||'加载失败')})}
+      function notifyTranslate(zhId,enId,zhPrev){var zh=$(zhId).value.trim();if(!zh)return;apiFetch('/api/notify/translate',{method:'POST',body:{text:zh}}).then(function(d){$(enId).textContent=d.en;$(zhPrev).textContent=zh}).catch(function(e){notifyMsg(e.detail||'翻译失败，请手动检查')})}
+      $('card-notify').addEventListener('click',openNotify);
+      $('notify-back').onclick=function(){showView('hub')};$('notify-refresh').onclick=openNotify;
+      $('notify-tab-broadcast').onclick=function(){$('notify-broadcast-pane').classList.remove('hidden');$('notify-clerk-pane').classList.add('hidden')};
+      $('notify-tab-clerk').onclick=function(){$('notify-clerk-pane').classList.remove('hidden');$('notify-broadcast-pane').classList.add('hidden')};
+      $('notify-emp-search').oninput=renderNotifyEmps;$('notify-user-search').oninput=renderNotifyUsers;
+      $('notify-template').onchange=function(){var t=notifyData.templates[this.value];if(t){$('notify-zh').value=t.zh;$('notify-en-preview').textContent=t.en;$('notify-zh-preview').textContent=t.zh}};
+      $('notify-clerk-template').onchange=function(){var t=notifyData.templates[this.value];if(t){$('notify-clerk-zh').value=t.zh;$('notify-clerk-en-preview').textContent=t.en;$('notify-clerk-zh-preview').textContent=t.zh}};
+      $('notify-translate').onclick=function(){notifyTranslate('notify-zh','notify-en-preview','notify-zh-preview')};
+      $('notify-clerk-translate').onclick=function(){notifyTranslate('notify-clerk-zh','notify-clerk-en-preview','notify-clerk-zh-preview')};
+      $('notify-all-clerks').onclick=function(){notifyAll=true;$('notify-user-selected').textContent='通知全部文员 All clerks'};
+      $('notify-send-broadcast').onclick=function(){var en=$('notify-en-preview').textContent.trim();if(!en||en==='—'){notifyMsg('先翻译确认英文预览');return}
+        apiFetch('/api/notify/broadcast',{method:'POST',body:{recipients:Object.values(notifyEmps),group_id:$('notify-group').value||null,zh:$('notify-zh').value,en:en}}).then(function(){notifyMsg('广播已发送，电视全屏1分钟',true);openNotify()}).catch(function(e){notifyMsg(e.detail||e.message)})};
+      $('notify-send-clerk').onclick=function(){var en=$('notify-clerk-en-preview').textContent.trim();if(!en||en==='—'){notifyMsg('先翻译确认英文预览');return}
+        apiFetch('/api/notify/clerks',{method:'POST',body:{user_ids:Object.keys(notifyUsers),all_clerks:notifyAll,zh:$('notify-clerk-zh').value,en:en}}).then(function(d){notifyMsg('已发送给 '+d.recipients+' 人',true);openNotify()}).catch(function(e){notifyMsg(e.detail||e.message)})};
+      $('notify-add-template').onclick=function(){apiFetch('/api/notify/settings',{method:'POST',body:{template:{zh:$('notify-new-template-zh').value,en:$('notify-new-template-en').value}}}).then(openNotify)};
+      $('notify-add-group').onclick=function(){apiFetch('/api/notify/settings',{method:'POST',body:{group:{name_zh:$('notify-new-group-name').value,name_en:$('notify-new-group-name').value,emp_nos:$('notify-new-group-emp').value.split(/[,，\s]+/).filter(Boolean)}}}).then(openNotify)};
+
       $('card-qc').addEventListener('click', openQc);
       $('qc-back-btn').addEventListener('click', function () {
         qcCloseCamera();
@@ -13098,7 +13177,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.29.3';
+  var ZPTB_PAGE_VERSION = '2026.12.30.1';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
