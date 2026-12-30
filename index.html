@@ -1622,10 +1622,10 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
   </style>
   <style id="zptb-qc-v45">
     /* Quality Check （质检登记）: same cards/panels/buttons as attendance;
-       only layout helpers for the 5 summary tiles, group rows, group
+       only layout helpers for the 6 summary tiles, group rows, group
        picker buttons, bundle info and the camera overlay (copied from
        the warehouse pickup camera scan). */
-    .qc-summary{grid-template-columns:repeat(5,1fr)}
+    .qc-summary{grid-template-columns:repeat(6,1fr)}
     .qc-summary .att-tile .n{font-size:25px}
     .qc-rate-head{display:flex;align-items:center;justify-content:space-between;
       gap:10px;margin:0 0 8px}
@@ -1703,7 +1703,6 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
     .qc-group-btns button .zh{display:block;font-size:12px;font-weight:600;opacity:.75}
     @media (max-width:640px){
       .qc-summary{grid-template-columns:repeat(2,1fr)}
-      .qc-summary .att-tile:last-child{grid-column:span 2}
       .qc-summary .att-tile .n{font-size:22px}
       .qc-group-btns button{flex:1 1 21%}
     }
@@ -2330,6 +2329,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           <div class="att-tile"><div class="n" id="qc-sum-checked">–</div><div class="t">Checked<span class="zh">检查件数</span></div></div>
           <div class="att-tile warn"><div class="n" id="qc-sum-defect">–</div><div class="t">Defects<span class="zh">不合格件数</span></div></div>
           <div class="att-tile"><div class="n" id="qc-sum-registered">–</div><div class="t">Done Today<span class="zh">今日已登记扎数</span></div></div>
+          <div class="att-tile"><div class="n" id="qc-sum-completed">–</div><div class="t">Completed Bundles<span class="zh">已完成扎数（算已检查）</span></div></div>
           <div class="att-tile warn"><div class="n" id="qc-sum-unregistered">–</div><div class="t">Bundles Left<span class="zh">未登记扎数</span></div></div>
         </div>
         <div class="qc-rate-head">
@@ -2673,7 +2673,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.30.7 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.30.8 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -11330,6 +11330,12 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         $('qc-sum-defect').textContent = qcOr(today.defect_qty, '–');
         $('qc-sum-registered').textContent =
           qcOr(today.registered_bundles, '–');
+        $('qc-sum-completed').textContent =
+          (today.completed_bundles === null ||
+           today.completed_bundles === undefined)
+            ? '–'
+            : today.completed_bundles + '/' +
+              qcOr(today.total_bundles, '–');
         $('qc-sum-unregistered').textContent =
           qcOr(today.unregistered_bundles, '–');
         var groups = Array.isArray(s.groups) ? s.groups : [];
@@ -13314,7 +13320,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.30.7';
+  var ZPTB_PAGE_VERSION = '2026.12.30.8';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
