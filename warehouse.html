@@ -1023,7 +1023,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         <div class="pda-version-wrap">
           <button type="button" class="pda-version-btn" id="zptbVerBtn">
             <span class="pv-t">版本检查 Version Check</span>
-            <span class="pv-v" id="zptbVerDesc">当前版本 Current: <span id="pdaVersionNum">2026.12.30.3</span></span>
+            <span class="pv-v" id="zptbVerDesc">当前版本 Current: <span id="pdaVersionNum">2026.12.30.4</span></span>
           </button>
         </div>
       </div>
@@ -9512,7 +9512,7 @@ function pdaPrintWindow(title, bodyHtml, extraCss){
     + "@media print{button{display:none;}}"
     + "</style></head><body><button onclick=\"window.print()\" style=\"font-size:16px;padding:10px 22px;margin-bottom:14px;\">打印 Print</button>"
     + bodyHtml + "
-<script>/* ZPTB realtime notifications 2026.12.30.3: poll bell every 5s, toast new, live read counts. */
+<script>/* ZPTB realtime notifications 2026.12.30.4: poll bell every 5s, toast new, live read counts. */
 (function(){if(window.__zptbRt)return;window.__zptbRt=1;var API='https://zptb-api.1316668677.workers.dev';var seen=null;
 function tok(){try{var ks=['zptb_hub_token','zptb_token','zptb_fsa_session','zptb_bulk_session','zptb_learn_token'];for(var i=0;i<ks.length;i++){var v=localStorage.getItem(ks[i]);if(v)return v}for(var j=0;j<localStorage.length;j++){var k=localStorage.key(j);if(/token|session/.test(k)){var v2=localStorage.getItem(k);if(v2&&v2.length>20)return v2}}}catch(e){}return ''}
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -10785,7 +10785,7 @@ window.__authReady.then(function(){
 (function(){
 "use strict";
 var LS = "zptb_wh2_state_v1";
-var VERSION = "2026.12.30.3";
+var VERSION = "2026.12.30.4";
 function $(id){ return document.getElementById(id); }
 function E(s){ return (typeof esc === "function") ? esc(s) : String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function isArr(v){ return Object.prototype.toString.call(v) === "[object Array]"; }
@@ -15657,7 +15657,7 @@ window.__wh2 = { S: S, U: U, render: render, handleScan: handleScan, goTask: goT
      has a small centered version box at the bottom (id zptbVerBtn, PDA mode only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.30.3';
+  var ZPTB_PAGE_VERSION = '2026.12.30.4';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
