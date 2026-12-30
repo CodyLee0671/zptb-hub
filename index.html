@@ -2489,7 +2489,9 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           <p class="desc">Maintain the group list (one group per line — rename, add or remove) and each QC’s group. The group picked at registration is the group the pass rate counts under. The sort_id in the ticket file is not a group — never group by it.<br />维护组别名单（一行一个组，可以改名、增删）和 QC 所属组。登记时文员选的组别就是合格率统计的组别。飞票里的 sort_id 不是组别，不要按 sort_id 分组。</p>
           <div class="field">
             <label for="qc-set-groups">Groups (one per line)<span class="zh">组别名单（每行一个）</span></label>
-            <textarea id="qc-set-groups" rows="8"></textarea>
+            <textarea id="qc-set-groups" rows="8" placeholder="一组&#10;九组&#10;夜班组"></textarea>
+            <p class="desc">Type a Chinese group name and the English shows automatically — 一组 = Group 1, 九组 = Group 9, 十一组 = Group 11, 夜班组 = Night Shift Group. Other Chinese names are translated to English automatically when you save.<br />输入中文组名，英文会自动显示：一组 = Group 1，九组 = Group 9，十一组 = Group 11，夜班组 = Night Shift Group。其他中文组名保存时也会自动翻译成英文。</p>
+            <div id="qc-set-groups-en" class="desc" aria-live="polite"></div>
           </div>
           <div class="field">
             <label>QCs and Their Groups<span class="zh">QC 名单和所属组</span></label>
@@ -2671,7 +2673,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.30.6 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 2026.12.30.7 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -11018,12 +11020,69 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
          configured group name. */
       var QC_GROUP_EN = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5,
         '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 };
+      /* Chinese numerals 1-99: 十一=11, 二十=20, 二十一=21. */
+      function qcCnNumber(t) {
+        t = String(t || '').trim();
+        if (!t) return null;
+        if (t === '十') return 10;
+        var m = /^([一二三四五六七八九])?十([一二三四五六七八九])?$/.exec(t);
+        if (m) return (m[1] ? QC_GROUP_EN[m[1]] : 1) * 10 +
+          (m[2] ? QC_GROUP_EN[m[2]] : 0);
+        return QC_GROUP_EN[t] || null;
+      }
+      /* Common factory group words, auto English like Group 1.
+         Unknown Chinese names are translated by the server on save
+         and stored as name_en (see qcGroupEn lookup below). */
+      var QC_GROUP_WORDS = {
+        '夜班': 'Night Shift', '白班': 'Day Shift', '早班': 'Morning Shift',
+        '中班': 'Afternoon Shift', '晚班': 'Evening Shift',
+        '裁剪': 'Cutting', '裁床': 'Cutting', '缝制': 'Sewing',
+        '车缝': 'Sewing', '整烫': 'Ironing', '包装': 'Packing',
+        '质检': 'QC', '尾查': 'Final Inspection',
+        '中查': 'Inline Inspection', '验货': 'Inspection',
+        '仓库': 'Warehouse', '辅料': 'Accessories', '面料': 'Fabric',
+        '校服': 'Uniform', '西装': 'Suit', '新人': 'New Staff',
+        '培训': 'Training', '临时': 'Temporary', '甲': 'A', '乙': 'B',
+        '丙': 'C', '丁': 'D'
+      };
       function qcGroupEn(name) {
         var n = String(name || '').trim();
-        var m = /^([一二三四五六七八九十])组$/.exec(n);
-        if (m) return 'Group ' + QC_GROUP_EN[m[1]];
-        m = /^(?:group\s*)?(\d{1,2})\s*组?$/i.exec(n);
-        if (m) return 'Group ' + Number(m[1]);
+        if (!n) return n;
+        /* Saved English name from the server wins (auto-translated
+           on save for names the rules below cannot handle). */
+        try {
+          var gs = (typeof qcState !== 'undefined' && qcState.settings &&
+            qcState.settings.groups) || [];
+          for (var i = 0; i < gs.length; i++) {
+            if (gs[i] && gs[i].name === n && gs[i].name_en) return gs[i].name_en;
+          }
+        } catch (e) {}
+        var m = /^第?([一二三四五六七八九十]+)(?:小)?组\s*([A-Za-z])?$/.exec(n);
+        if (m && qcCnNumber(m[1])) {
+          return 'Group ' + qcCnNumber(m[1]) +
+            (m[2] ? m[2].toUpperCase() : '');
+        }
+        m = /^(?:group\s*)?第?(\d{1,3})\s*(?:小)?组?\s*([A-Za-z])?$/i.exec(n);
+        if (m && (/组/.test(n) || /^group/i.test(n) || /^\d+$/.test(n))) {
+          return 'Group ' + Number(m[1]) +
+            (m[2] ? m[2].toUpperCase() : '');
+        }
+        m = /^([A-Za-z])\s*组$/.exec(n);
+        if (m) return 'Group ' + m[1].toUpperCase();
+        m = /^(.+?)(?:小)?组$/.exec(n);
+        if (m && QC_GROUP_WORDS[m[1]]) {
+          return QC_GROUP_WORDS[m[1]] + ' Group';
+        }
+        if (QC_GROUP_WORDS[n]) return QC_GROUP_WORDS[n];
+        /* Number + word, e.g. 一组夜班 / 夜班一组. */
+        m = /^第?([一二三四五六七八九十]+)组(.+)$/.exec(n);
+        if (m && qcCnNumber(m[1]) && QC_GROUP_WORDS[m[2]]) {
+          return 'Group ' + qcCnNumber(m[1]) + ' ' + QC_GROUP_WORDS[m[2]];
+        }
+        m = /^(.+?)第?([一二三四五六七八九十]+)组$/.exec(n);
+        if (m && QC_GROUP_WORDS[m[1]] && qcCnNumber(m[2])) {
+          return QC_GROUP_WORDS[m[1]] + ' Group ' + qcCnNumber(m[2]);
+        }
         return n;
       }
       /* Backend settings shape: {groups:[{id,name,qcs:[name,…]}],
@@ -11043,7 +11102,9 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       /* Settings save payload in the backend shape. */
       function qcSettingsPayload(groups, qcs) {
         return { groups: (groups || []).map(function (name) {
-          return { id: name, name: name, qcs: (qcs || [])
+          var en = qcGroupEn(name);
+          return { id: name, name: name,
+            name_en: /[\u4e00-\u9fff]/.test(en) ? '' : en, qcs: (qcs || [])
             .filter(function (q) { return q && q.group === name && q.name; })
             .map(function (q) { return q.name; }) };
         }) };
@@ -11083,7 +11144,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           'Defects 不合格件数', 'Pass Rate 合格率',
           'Bundles 登记扎数', 'Re-checks 返工复查', 'Records 记录数']);
         groups.forEach(function (g) {
-          rows.push([g.group_name || g.group_no || '', g.checked_qty || 0,
+          rows.push([(g.group_name_en || qcGroupEn(g.group_name || '')) +
+            (g.group_name ? ' ' + g.group_name : ''), g.checked_qty || 0,
             g.qualified_qty || 0, g.defect_qty || 0,
             qcRateText(g.pass_rate), g.registered_bundles || 0,
             g.recheck_count || 0, g.record_count || 0]);
@@ -11099,7 +11161,9 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           'Checked 检查件数', 'Defects 不合格件数',
           'Qualified 合格件数', 'Type 类型', 'Registered By 登记人']);
         records.forEach(function (r) {
-          rows.push([r.record_date || '', r.group_name || r.group || '',
+          rows.push([r.record_date || '',
+            (r.group_name_en || qcGroupEn(r.group_name || r.group || '')) +
+            ((r.group_name || r.group) ? ' ' + (r.group_name || r.group) : ''),
             r.qc_name || '', r.goods_no || '',
             r.bundling === null || r.bundling === undefined ? '' : r.bundling,
             r.part_code || '', r.cutpart_id || '', r.total_qty || 0,
@@ -11919,8 +11983,22 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             qcShowMsg(errText(e));
           }).then(function () { btn.disabled = false; });
       }
+      function qcRenderGroupEnPreview() {
+        var box = $('qc-set-groups-en');
+        if (!box) return;
+        var lines = $('qc-set-groups').value.split(/\r?\n/)
+          .map(function (x) { return x.trim(); }).filter(Boolean);
+        box.innerHTML = lines.map(function (g) {
+          var en = qcGroupEn(g);
+          var known = !/[\u4e00-\u9fff]/.test(en);
+          return '<div>' + esc(g) + ' → <strong>' +
+            esc(known ? en : 'Auto English on save 保存时自动翻译英文') +
+            '</strong></div>';
+        }).join('');
+      }
       function qcFillSettings() {
         $('qc-set-groups').value = qcGroups().join('\n');
+        qcRenderGroupEnPreview();
         qcRenderQcRows(qcQcs());
       }
       function qcRenderQcRows(qcs) {
@@ -12411,7 +12489,9 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
       });
       $('qc-import-start-btn').addEventListener('click', qcStartImport);
       $('qc-export-btn').addEventListener('click', qcExportMonth);
+      $('qc-set-groups').addEventListener('input', qcRenderGroupEnPreview);
       $('qc-set-groups').addEventListener('change', function () {
+        qcRenderGroupEnPreview();
         qcRenderQcRows(qcCollectSettings().qcs);
       });
       $('qc-set-qcs').addEventListener('click', function (ev) {
@@ -13234,7 +13314,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.30.6';
+  var ZPTB_PAGE_VERSION = '2026.12.30.7';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
