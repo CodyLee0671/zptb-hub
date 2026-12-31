@@ -44,7 +44,7 @@ window.fetch=function(input,opts){try{
    signals (bridge injected before load, scanner state, ZPTB-PDA UA)
    always win: the PDA app never gets embed treatment. */
 (function(){try{
-  if(new URLSearchParams(location.search).get('cf')!=='1'||screen.width<1024)return;
+  if(new URLSearchParams(location.search).get('cf')!=='1')return;
   if(window.__zptbPdaApp===true||window.ZptbPrinter||window.__zptbScannerState!=null||
      /ZPTB-PDA/i.test(navigator.userAgent||''))return;
   document.documentElement.classList.add('cf-embed');
@@ -950,6 +950,49 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
   .sync-bar>.sync-btn,.sync-bar>.pull-btn{font-size:13px;padding:8px 2px}
 }
 </style>
+<script>/* zptb-noflash-106: in desktop workbench embed (cf=1) with an
+   existing session, never flash the authGate logo page while the session
+   is verified; show a plain themed surface instead. No session -> gate
+   stays (real sign-in). Gate still up after 8s -> show it (slow network
+   or expired session), so nobody is stuck on a blank page. */
+(function(){try{
+  if(new URLSearchParams(location.search).get('cf')!=='1')return;
+  var keys=['zptb_bulk_session','zptb_fsa_session','zptb_token','zptb_hub_token'];
+  var has=false;
+  for(var i=0;i<keys.length;i++){if(localStorage.getItem(keys[i])){has=true;break}}
+  if(!has)return;
+  document.documentElement.classList.add('cf-noflash');
+  var readySent=false;
+  function ready(){
+    if(readySent)return;
+    var g=document.getElementById('authGate');
+    var view=document.getElementById('view');
+    var gateUp=g&&g.style.display!=='none';
+    var hasContent=!view||view.innerHTML.trim().length>0;
+    if(gateUp&&!hasContent)return;
+    readySent=true;
+    try{parent.postMessage({type:'zptb-frame-ready'},'*')}catch(e){}
+  }
+  var iv=setInterval(function(){ready();if(readySent)clearInterval(iv)},150);
+  setTimeout(function(){clearInterval(iv);ready()},6000);
+  setTimeout(function(){
+    var g=document.getElementById('authGate');
+    var view=document.getElementById('view');
+    var hasContent=view&&view.innerHTML.trim().length>0;
+    if(g&&g.style.display!=='none'&&!hasContent){
+      document.documentElement.classList.remove('cf-noflash');
+    }
+  },8000);
+}catch(e){}})();</script>
+<style>/* zptb-noflash-106 */
+html.cf-noflash{background:#f7f8fa}
+html.cf-noflash #authGate{background:#f7f8fa!important}
+html.cf-noflash #authGate>*{display:none!important}
+@media (prefers-color-scheme:dark){
+  html.cf-noflash{background:#0c141f}
+  html.cf-noflash #authGate{background:#0c141f!important}
+}
+</style>
 </head>
   <body>
     <div id="authGate" style="position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;">
@@ -1082,7 +1125,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         <div class="pda-version-wrap">
           <button type="button" class="pda-version-btn" id="zptbVerBtn">
             <span class="pv-t">版本检查 Version Check</span>
-            <span class="pv-v" id="zptbVerDesc">当前版本 Current: <span id="pdaVersionNum">1.0.5</span></span>
+            <span class="pv-v" id="zptbVerDesc">当前版本 Current: <span id="pdaVersionNum">1.0.6</span></span>
           </button>
         </div>
       </div>
@@ -10831,7 +10874,7 @@ window.__authReady.then(function(){
 (function(){
 "use strict";
 var LS = "zptb_wh2_state_v1";
-var VERSION = "1.0.5";
+var VERSION = "1.0.6";
 function $(id){ return document.getElementById(id); }
 function E(s){ return (typeof esc === "function") ? esc(s) : String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function isArr(v){ return Object.prototype.toString.call(v) === "[object Array]"; }
@@ -10871,7 +10914,7 @@ var D = function(){ return S.data; };
    changing only the hash. Native PDA signals always win over cf=1,
    so the PDA app can never be put into embed mode. */
 var CF_EMBED = false;
-try{ CF_EMBED = new URLSearchParams(location.search).get("cf") === "1" && screen.width >= 1024; }catch(e){}
+try{ CF_EMBED = new URLSearchParams(location.search).get("cf") === "1"; }catch(e){}
 function isEmbed(){ return CF_EMBED && !isNativePda(); }
 var lastPendingSent = -1;
 function postPending(force){
@@ -15839,8 +15882,8 @@ window.__wh2 = { S: S, U: U, render: render, handleScan: handleScan, goTask: goT
      has a small centered version box at the bottom (id zptbVerBtn, PDA mode only). -->
 <script>
 (function(){
-  /* Legacy update marker for pre-1.0.5 cached pages (their version check reads the first match and must see a higher number): ZPTB_PAGE_VERSION = '2027.1.0.5' */
-  var ZPTB_PAGE_VERSION = '1.0.5';
+  /* Legacy update marker for pre-1.0.6 cached pages (their version check reads the first match and must see a higher number): ZPTB_PAGE_VERSION = '2027.1.0.6' */
+  var ZPTB_PAGE_VERSION = '1.0.6';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
@@ -15872,7 +15915,7 @@ window.__wh2 = { S: S, U: U, render: render, handleScan: handleScan, goTask: goT
   function showUpdate(){ var u=document.getElementById('zptbVerUpdate'); if(u) u.style.display='block';
     if (btn) btn.classList.add('has-new');
     if (desc) desc.textContent = desc.className.indexOf('entry-desc') >= 0 ? ('有新版 New version: ' + latest + ' · 点这里更新 Tap to update') : ('有新版 New version: ' + latest + ' · 点这里更新 Tap to update'); }
-  function cmpVer(a,b){ /* 1.0.5 起网站与 App 统一短版本号；旧日期版 2026.12.31.19 一律算比 1.x 旧 */ function isDate(v){ var p=String(v).split('.'); return p.length>=4 && (parseInt(p[0],10)||0)>=2020; } if(isDate(a)!==isDate(b)) return isDate(a)?-1:1; var pa=String(a).split('.'), pb=String(b).split('.'); var n=Math.max(pa.length,pb.length); for(var i=0;i<n;i++){ var x=parseInt(pa[i],10)||0, y=parseInt(pb[i],10)||0; if(x!==y) return x<y?-1:1; } return 0; }
+  function cmpVer(a,b){ /* 1.0.6 起网站与 App 统一短版本号；旧日期版 2026.12.31.19 一律算比 1.x 旧 */ function isDate(v){ var p=String(v).split('.'); return p.length>=4 && (parseInt(p[0],10)||0)>=2020; } if(isDate(a)!==isDate(b)) return isDate(a)?-1:1; var pa=String(a).split('.'), pb=String(b).split('.'); var n=Math.max(pa.length,pb.length); for(var i=0;i<n;i++){ var x=parseInt(pa[i],10)||0, y=parseInt(pb[i],10)||0; if(x!==y) return x<y?-1:1; } return 0; }
   function hasNewer(){ return !!latest && cmpVer(latest, ZPTB_PAGE_VERSION) > 0; }
   function hideUpdate(){ var u=document.getElementById('zptbVerUpdate'); if(u) u.style.display='none';
     if (btn) btn.classList.remove('has-new');
@@ -15885,7 +15928,7 @@ window.__wh2 = { S: S, U: U, render: render, handleScan: handleScan, goTask: goT
     fetch(location.pathname + '?zptb_check=' + Date.now(), {cache:'no-store'})
       .then(function(r){ return r.text(); })
       .then(function(html){
-        var m = html.match(/var ZPTB_PAGE_VERSION\s*=\s*'([^']+)'/);
+        var m = html.match(/(?:^|\n)\s*var ZPTB_PAGE_VERSION\s*=\s*'([^']+)'/);
         latest = m ? m[1] : null;
         if (hasNewer()) {
           showUpdate();
@@ -15915,11 +15958,12 @@ window.__wh2 = { S: S, U: U, render: render, handleScan: handleScan, goTask: goT
       } else done();
     }
   });
-  if (btn) setTimeout(function(){ check(false); }, 2500);
+  /* 1.0.6: hub handles update prompts; embedded modules skip the auto version check (extra fetch + modal inside frame). */
+  if (btn && !(function(){try{return new URLSearchParams(location.search).get('cf')==='1'}catch(e){return false}})()) setTimeout(function(){ check(false); }, 2500);
 })();
 </script>
-<script>/* ZPTB notifications 1.0.5: Zambia 07:30-20:00 bell every 30s, night every 30min; only new rows after first poll (saves D1 quota). */
-(function(){if(window.__zptbRt)return;window.__zptbRt=1;var API='https://zptb-api.1316668677.workers.dev';var seen=null,lastCreated=0,lastPoll=0;
+<script>/* ZPTB notifications 1.0.6: Zambia 07:30-20:00 bell every 30s, night every 30min; only new rows after first poll (saves D1 quota). */
+(function(){if(window.__zptbRt)return;window.__zptbRt=1;/* 1.0.6: in workbench embed the hub bell/toast covers notifications; module frames stay alive hidden, so polling here would multiply D1 reads. */try{if(new URLSearchParams(location.search).get('cf')==='1')return}catch(e){}var API='https://zptb-api.1316668677.workers.dev';var seen=null,lastCreated=0,lastPoll=0;
 function tok(){try{var ks=['zptb_hub_token','zptb_token','zptb_fsa_session','zptb_bulk_session','zptb_learn_token'];for(var i=0;i<ks.length;i++){var v=localStorage.getItem(ks[i]);if(v)return v}for(var j=0;j<localStorage.length;j++){var k=localStorage.key(j);if(/token|session/.test(k)){var v2=localStorage.getItem(k);if(v2&&v2.length>20)return v2}}}catch(e){}return ''}
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function toast(n){var d=document.createElement('div');d.style.cssText='position:fixed;top:70px;right:16px;z-index:999999;max-width:min(92vw,380px);background:#10304f;color:#fff;border:2px solid #f5b921;border-radius:16px;padding:16px 18px;box-shadow:0 12px 36px rgba(0,0,0,.35);font-size:16px;line-height:1.45';d.innerHTML='<b>'+esc(n.title||'通知 Notification')+'</b><div style="margin-top:6px;white-space:pre-wrap">'+esc(n.body||'')+'</div>';d.onclick=function(){d.remove()};document.body.appendChild(d);setTimeout(function(){d.remove()},12000);try{if(navigator.vibrate)navigator.vibrate(200)}catch(e){}}
@@ -15989,7 +16033,7 @@ function sched(){setTimeout(function(){poll();sched()},zDelay(30000))}function k
       window.__zptbScannerState!=null||/ZPTB-PDA/i.test(navigator.userAgent||''); }catch(e){ return false; }
   }
   function embed(){
-    try{ return new URLSearchParams(location.search).get('cf')==='1'&&screen.width>=1024&&!nativePda(); }catch(e){ return false; }
+    try{ return new URLSearchParams(location.search).get('cf')==='1'&&!nativePda(); }catch(e){ return false; }
   }
   var hub=document.getElementById('hubBtn'), acct=document.getElementById('acctBtn'),
       name=document.getElementById('acctName'), menu=document.getElementById('acctMenu'),
@@ -16027,5 +16071,38 @@ function sched(){setTimeout(function(){poll();sched()},zDelay(30000))}function k
   document.addEventListener('visibilitychange',function(){ if(!document.hidden)syncHeader(); });
 })();
 </script>
+<style id="zptb-unify-106">
+/* 1.0.6 全站风格统一：背景/方框/文字/输入框/按钮同一套变量，深浅一致 */
+body{background:var(--bg);color:var(--ink)}
+.card,.panel,.entry,.op-panel,.rank-panel,.sync-card,.modal,.notif-panel,.list-row,.order-card,.hist-card,.wh2-panel,.wh2-row,.course-card,.entry-card,.accounts-entry-btn{background:var(--surface);border-color:var(--line-soft);color:var(--ink)}
+input,select,textarea{background:var(--surface2);border-color:var(--line);color:var(--ink)}
+input::placeholder,textarea::placeholder{color:var(--ink2);opacity:.85}
+.btn{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.btn.primary,.btn.navy{background:#10304f;border-color:#10304f;color:#fff}
+.btn.gold,.btn.upload,#btn-sync,#btnPush,#btnUploadQueue{background:#f5b921;border-color:#f5b921;color:#22303d}
+h1,h2,h3,h4{color:var(--ink)}
+.muted,.desc,.empty,.entry-desc{color:var(--ink2)}
+.en{color:var(--ink2)}
+header .en,.topbar .en{color:inherit}
+table th{background:var(--surface2);color:var(--ink)}
+table td,table th{border-color:var(--line-soft)}
+.chip,.cat-chip,.radio-chip,.seg button,.filter-chip{background:var(--surface2);border-color:var(--line);color:var(--ink)}
+.chip.on,.cat-chip.on,.radio-chip.on,.seg button.on{background:#10304f;border-color:#10304f;color:#fff}
+dialog{background:var(--surface);color:var(--ink);border-color:var(--line-soft)}
+.sheet th{background:var(--surface2);color:var(--ink)}
+@media (prefers-color-scheme:dark){
+  .zptb-ai-chip{background:#1d334d!important;color:#eef4fa!important;border-color:#35506e!important}
+  .sheet{background:var(--surface);color:var(--ink)}
+  .pda-pending{background:#38300f;color:#eed88a}
+}
+/* 电脑版嵌入工作台（cf=1 即电脑版，窗口缩小不变） */
+@media (min-width:0px){
+  /* 电脑版嵌入工作台：背景与工作台右边区域一致（浅 #f7f8fa / 深 #0c141f） */
+  body.cf-embed,html.cf-embed body{background:#f7f8fa;color:var(--ink)}
+}
+@media (prefers-color-scheme:dark){
+  body.cf-embed,html.cf-embed body{background:#0c141f;color:var(--ink)}
+}
+</style>
 </body>
 </html>
