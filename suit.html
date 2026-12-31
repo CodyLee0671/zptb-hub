@@ -2727,7 +2727,7 @@ initAuth().then(function(){ render(); fetchNotifs(); fetchWhCatalog(); if(getTok
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.31.17';
+  var ZPTB_PAGE_VERSION = '2026.12.31.18';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
@@ -2804,7 +2804,7 @@ initAuth().then(function(){ render(); fetchNotifs(); fetchWhCatalog(); if(getTok
 })();
 </script>
 
-<script>/* ZPTB notifications 2026.12.31.17: Zambia 07:30-20:00 bell every 30s, night every 30min; only new rows after first poll (saves D1 quota). */
+<script>/* ZPTB notifications 2026.12.31.18: Zambia 07:30-20:00 bell every 30s, night every 30min; only new rows after first poll (saves D1 quota). */
 (function(){if(window.__zptbRt)return;window.__zptbRt=1;var API='https://zptb-api.1316668677.workers.dev';var seen=null,lastCreated=0,lastPoll=0;
 function tok(){try{var ks=['zptb_hub_token','zptb_token','zptb_fsa_session','zptb_bulk_session','zptb_learn_token'];for(var i=0;i<ks.length;i++){var v=localStorage.getItem(ks[i]);if(v)return v}for(var j=0;j<localStorage.length;j++){var k=localStorage.key(j);if(/token|session/.test(k)){var v2=localStorage.getItem(k);if(v2&&v2.length>20)return v2}}}catch(e){}return ''}
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -2828,6 +2828,18 @@ function sched(){setTimeout(function(){poll();sched()},zDelay(30000))}function k
   body.cf-embed .wh2-sync,body.cf-embed .sync-bar,body.cf-embed #btnBack,body.cf-embed #btn-back,body.cf-embed #btn-back-bottom,
   body.cf-embed .back-btn,body.cf-embed #zptbAiBtn{display:none!important}
   body.cf-embed main,body.cf-embed .wrap,body.cf-embed .container{max-width:none!important}
+  body.cf-embed,body.cf-embed button,body.cf-embed input,body.cf-embed select,body.cf-embed textarea,
+  body.cf-embed h1,body.cf-embed h2,body.cf-embed h3,body.cf-embed h4{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif!important;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:-.003em}
+  @keyframes cfEmbedRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  body.cf-embed main,body.cf-embed .wrap,body.cf-embed .container{animation:cfEmbedRise .32s cubic-bezier(.22,.9,.28,1)}
+  body.cf-embed .btn,body.cf-embed button{transition:transform .16s cubic-bezier(.22,.9,.28,1),box-shadow .16s,background .16s,border-color .16s}
+  body.cf-embed .btn:active,body.cf-embed button:active{transform:scale(.985)}
+  body.cf-embed input,body.cf-embed select,body.cf-embed textarea{transition:border-color .18s,box-shadow .18s}
+  body.cf-embed input:focus,body.cf-embed select:focus,body.cf-embed textarea:focus{outline:none;border-color:#f5b921!important;box-shadow:0 0 0 3px rgba(245,185,33,.22)}
+  body.cf-embed .card,body.cf-embed .panel{border-radius:16px;transition:transform .22s cubic-bezier(.22,.9,.28,1),box-shadow .22s cubic-bezier(.22,.9,.28,1)}
+  @media (prefers-reduced-motion:reduce){body.cf-embed main,body.cf-embed .wrap,body.cf-embed .container{animation:none}}
 }
 </style>
 <script>
