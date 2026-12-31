@@ -2,6 +2,44 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
+<script>/* zptb-direct-enter-v1 */
+(function(){try{
+  var t=localStorage.getItem('zptb_hub_token'); if(!t) return;
+  var u={}; try{u=JSON.parse(localStorage.getItem('zptb_hub_user')||'{}')||{}}catch(e){}
+  var sess=JSON.stringify({token:t,user:u,perms:u.permissions||null});
+  /* 订单/FSA 会话 */
+  try{var bs=JSON.parse(localStorage.getItem('zptb_bulk_session')||'null');
+    if(!bs||bs.token!==t){
+      var meta={}; try{meta=JSON.parse(localStorage.getItem('zptb_bulk_meta')||'{}')||{}}catch(e){}
+      if(meta.lastUser&&u.username&&meta.lastUser!==u.username){
+        ['zptb_bulk_orders','zptb_bulk_customers','zptb_bulk_stock_v2','zptb_bulk_wh_v2'].forEach(function(k){localStorage.removeItem(k)});
+        Object.keys(localStorage).forEach(function(k){if(k.indexOf('zptb_fx_')===0)localStorage.removeItem(k)});
+        meta={lastUser:u.username}; localStorage.setItem('zptb_bulk_meta',JSON.stringify(meta));
+      }
+      localStorage.setItem('zptb_bulk_session',sess);
+    }}catch(e){}
+  try{var fs=JSON.parse(localStorage.getItem('zptb_fsa_session')||'null');
+    if(!fs||fs.token!==t)localStorage.setItem('zptb_fsa_session',sess);}catch(e){}
+  /* 仓储/采购/西装共用 zptb_token */
+  try{if(localStorage.getItem('zptb_token')!==t)localStorage.setItem('zptb_token',t);}catch(e){}
+}catch(e){}})();
+</script>
+
+<script>/* zptb-fetch-timeout-v1: API requests never hang forever */
+(function(){if(window.__zptbFetchTimeout)return;window.__zptbFetchTimeout=1;var orig=window.fetch;
+window.fetch=function(input,opts){try{
+  var url=typeof input==='string'?input:(input&&input.url)||'';
+  if(url.indexOf('zptb-api.')<0||typeof AbortController==='undefined')return orig.apply(this,arguments);
+  if(/\/api\/(photos|files|learn\/video)/.test(url))return orig.apply(this,arguments);
+  opts=opts||{}; if(opts.signal)return orig.call(this,input,opts);
+  var method=String(opts.method||(input&&input.method)||'GET').toUpperCase();
+  var ms=/\/api\/auth\/(exchange|code)/.test(url)?15000:(method==='GET'?20000:60000);
+  var ctl=new AbortController();var timer=setTimeout(function(){try{ctl.abort()}catch(e){}},ms);
+  var o={};for(var k in opts)o[k]=opts[k];o.signal=ctl.signal;
+  return orig.call(this,input,o).then(function(r){clearTimeout(timer);return r},function(e){clearTimeout(timer);throw e});
+}catch(e){return orig.apply(this,arguments)}};})();
+</script>
+
     <meta charset="utf-8" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
@@ -2041,7 +2079,7 @@ dialog::backdrop{background:rgba(11,36,60,.55)}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.31.2';
+  var ZPTB_PAGE_VERSION = '2026.12.31.3';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
@@ -2136,7 +2174,7 @@ function poll(){if(document.getElementById('zptb-broadcast'))return;var ov=docum
 })();
 </script>
 
-<script>/* ZPTB notifications 2026.12.31.2: Zambia 07:30-20:00 bell every 30s, night every 30min; only new rows after first poll (saves D1 quota). */
+<script>/* ZPTB notifications 2026.12.31.3: Zambia 07:30-20:00 bell every 30s, night every 30min; only new rows after first poll (saves D1 quota). */
 (function(){if(window.__zptbRt)return;window.__zptbRt=1;var API='https://zptb-api.1316668677.workers.dev';var seen=null,lastCreated=0,lastPoll=0;
 function tok(){try{var ks=['zptb_hub_token','zptb_token','zptb_fsa_session','zptb_bulk_session','zptb_learn_token'];for(var i=0;i<ks.length;i++){var v=localStorage.getItem(ks[i]);if(v)return v}for(var j=0;j<localStorage.length;j++){var k=localStorage.key(j);if(/token|session/.test(k)){var v2=localStorage.getItem(k);if(v2&&v2.length>20)return v2}}}catch(e){}return ''}
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
