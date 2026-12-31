@@ -1223,6 +1223,7 @@ dialog::backdrop{background:rgba(11,36,60,.55)}
         .then(function(rs){ return rs[0] || rs[1] || null; });
     }
     function pullAll(manual){
+      if (window.__pullAllPromise) return window.__pullAllPromise;
       if (!S.session) { if (manual) toast('未登录：先去工作台登录后再拉取 Not logged in'); return Promise.resolve(); }
       var failed = 0;
       function track(p){ return p.then(function(res){ if (!res) failed++; return res; }); }
@@ -1238,7 +1239,7 @@ dialog::backdrop{background:rgba(11,36,60,.55)}
       jobs.push(fetchEditRequests());
       jobs.push(fetchDeleteRequests());
       if (can('payment_view') || canApprove('payment_delete')) jobs.push(fetchPaymentDeleteRequests());
-      return Promise.all(jobs).then(function(){
+      window.__pullAllPromise = Promise.all(jobs).then(function(){
         if (failed > 0) {
           if (manual) toast('拉取失败，请检查网络后重试 Pull failed — check your connection and retry');
         } else {
@@ -1248,7 +1249,8 @@ dialog::backdrop{background:rgba(11,36,60,.55)}
         saveMeta(); renderSyncbar();
         if (current.view === 'orderForm' || current.view === 'detail' || current.view === 'styleForm') return;
         render();
-      });
+      }).then(function(v){ window.__pullAllPromise = null; return v; }, function(e){ window.__pullAllPromise = null; throw e; });
+      return window.__pullAllPromise;
     }
     /* config: 码数/款式/颜色由工作台「设置」统一维护，本站只读 */
     function fetchConfig(){
@@ -1645,7 +1647,7 @@ dialog::backdrop{background:rgba(11,36,60,.55)}
             }
           }
           return j;
-        }).catch(function(){ styleLib.loading = false; return null; });
+        }).catch(function(){ styleLib.loading = false; if (!cacheOnly) { styleLib.loaded = true; if (!styleLib.list.length && styleLib.all.length) styleLib.list = styleLib.all; } return null; });
     }
     function lookupStyle(no){
       var local = findStyleByNo(no);
@@ -5775,6 +5777,7 @@ function loadBootstrap(force){
      在工作台清空后，进客户/订单页必须看到已清空，不能一直看缓存。
      本次打开已成功拉过才跳过；手动刷新 force 永远拉。 */
   if (!force && X.bootstrapped) return Promise.resolve(true);
+  if (!force && X.lastFailAt && Date.now() - X.lastFailAt < 60000) return Promise.resolve(false);
   var first = !X.loaded || !!X.error;
   X.loading = true;
   return apiJSON('/api/crm/bootstrap').then(function(res){
@@ -5795,12 +5798,12 @@ function loadBootstrap(force){
       X.error = X.cacheLoaded
         ? '没拉到服务器数据，正在看本机缓存；未上传的数据还在。点「刷新拉取」重试。 Offline — showing data saved on this device. Tap Refresh to retry.'
         : errText(res, '客户/工厂数据加载失败，请检查网络后点刷新拉取 Failed to load — check connection and tap Refresh');
-      X.loaded = true;
+      X.loaded = true; X.lastFailAt = Date.now();
     }
     afterBootstrap(first);
     return res.ok;
   }).catch(function(){
-    X.loading = false; X.loaded = true;
+    X.loading = false; X.loaded = true; X.lastFailAt = Date.now();
     X.error = X.cacheLoaded
       ? '没网，正在看本机缓存，可以继续录入；有网后点「一键上传服务器」。 Offline — showing data on this device, you can keep entering data. Tap Upload when back online.'
       : '没网且本机还没有缓存数据，请连网后点「刷新拉取」。 Offline with no saved data on this device yet — connect and tap Refresh.';
@@ -8855,7 +8858,7 @@ loadBootstrap(false);
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.31.4';
+  var ZPTB_PAGE_VERSION = '2026.12.31.5';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
@@ -8931,7 +8934,7 @@ loadBootstrap(false);
   if (btn) setTimeout(function(){ check(false); }, 2500);
 })();
 </script>
-<script>/* ZPTB notifications 2026.12.31.4: Zambia 07:30-20:00 bell every 30s, night every 30min; only new rows after first poll (saves D1 quota). */
+<script>/* ZPTB notifications 2026.12.31.5: Zambia 07:30-20:00 bell every 30s, night every 30min; only new rows after first poll (saves D1 quota). */
 (function(){if(window.__zptbRt)return;window.__zptbRt=1;var API='https://zptb-api.1316668677.workers.dev';var seen=null,lastCreated=0,lastPoll=0;
 function tok(){try{var ks=['zptb_hub_token','zptb_token','zptb_fsa_session','zptb_bulk_session','zptb_learn_token'];for(var i=0;i<ks.length;i++){var v=localStorage.getItem(ks[i]);if(v)return v}for(var j=0;j<localStorage.length;j++){var k=localStorage.key(j);if(/token|session/.test(k)){var v2=localStorage.getItem(k);if(v2&&v2.length>20)return v2}}}catch(e){}return ''}
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
