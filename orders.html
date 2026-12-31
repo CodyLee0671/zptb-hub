@@ -672,7 +672,6 @@ dialog::backdrop{background:rgba(11,36,60,.55)}
               <span class="bell-badge" id="bellBadge" style="display:none"></span>
             </button>
           </div>
-          <a class="hub-link" href="https://zptb-hub.1316668677.workers.dev/"><span class="chev" aria-hidden="true">‹</span>工作台 <span class="en">Hub</span></a>
         </div>
       </div>
     </header>
@@ -8865,7 +8864,7 @@ loadBootstrap(false);
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.31.16';
+  var ZPTB_PAGE_VERSION = '2026.12.31.17';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
@@ -8941,7 +8940,7 @@ loadBootstrap(false);
   if (btn) setTimeout(function(){ check(false); }, 2500);
 })();
 </script>
-<script>/* ZPTB notifications 2026.12.31.16: Zambia 07:30-20:00 bell every 30s, night every 30min; only new rows after first poll (saves D1 quota). */
+<script>/* ZPTB notifications 2026.12.31.17: Zambia 07:30-20:00 bell every 30s, night every 30min; only new rows after first poll (saves D1 quota). */
 (function(){if(window.__zptbRt)return;window.__zptbRt=1;var API='https://zptb-api.1316668677.workers.dev';var seen=null,lastCreated=0,lastPoll=0;
 function tok(){try{var ks=['zptb_hub_token','zptb_token','zptb_fsa_session','zptb_bulk_session','zptb_learn_token'];for(var i=0;i<ks.length;i++){var v=localStorage.getItem(ks[i]);if(v)return v}for(var j=0;j<localStorage.length;j++){var k=localStorage.key(j);if(/token|session/.test(k)){var v2=localStorage.getItem(k);if(v2&&v2.length>20)return v2}}}catch(e){}return ''}
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
