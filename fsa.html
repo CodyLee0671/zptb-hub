@@ -2041,7 +2041,7 @@ dialog::backdrop{background:rgba(11,36,60,.55)}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.30.8';
+  var ZPTB_PAGE_VERSION = '2026.12.31.1';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
@@ -2122,25 +2122,27 @@ dialog::backdrop{background:rgba(11,36,60,.55)}
   d.innerHTML='<div style="height:100%;border:6px solid #f5b921;border-radius:28px;padding:72px 88px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center"><div style="display:flex;align-items:center;gap:28px;justify-content:center"><span style="font-size:64px">📢</span><span style="color:#ff5a5a;font-size:34px;font-weight:900">广播中 Broadcasting…</span></div>'+people+'<div style="text-align:center;font-size:58px;font-weight:900;line-height:1.25;margin-top:28px">'+esc(b.en)+'</div><div style="text-align:center;font-size:30px;opacity:.85;margin-top:24px">'+esc(b.zh)+'</div><div style="height:8px;background:rgba(255,255,255,.2);border-radius:99px;margin-top:44px;overflow:hidden"><div id="zptb-broadcast-bar" style="height:100%;background:#f5b921;width:100%;transition:width 1s linear"></div></div></div>';
   (document.fullscreenElement||document.getElementById('playOverlay')||document.body).appendChild(d);speak(b);
   var left=Math.max(1,Math.round((b.remaining_ms||60000)/1000));timer=setInterval(function(){left--;var bar=document.getElementById('zptb-broadcast-bar');if(bar)bar.style.width=Math.max(0,left/60*100)+'%';if(left<=0){clearInterval(timer);d.remove();shownId=null}},1000);}
- function poll(){var ov=document.getElementById('playOverlay');if(!document.fullscreenElement&&!(ov&&ov.style.display&&ov.style.display!=='none'))return;var t=tok();if(!t)return;fetch(API+'/api/notify/broadcast/active',{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.json()}).then(function(j){if(j.broadcast&&j.broadcast.id!==shownId)show(j.broadcast)}).catch(function(){})}
- setInterval(poll,2000);
+ function zDelay(dayMs){var now=Date.now();var z=new Date(now+7200000);var m=z.getUTCHours()*60+z.getUTCMinutes();var day=m>=450&&m<1200;var base=day?dayMs:1800000;var boundary=day?1200:(m<450?450:1890);var until=(boundary-m)*60000-(z.getUTCSeconds()*1000+z.getUTCMilliseconds());return Math.max(1000,Math.min(base,until))}
+function poll(){if(document.getElementById('zptb-broadcast'))return;var ov=document.getElementById('playOverlay');if(!document.fullscreenElement&&!(ov&&ov.style.display&&ov.style.display!=='none'))return;var t=tok();if(!t)return;fetch(API+'/api/notify/broadcast/active',{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.json()}).then(function(j){if(j.broadcast&&j.broadcast.id!==shownId)show(j.broadcast)}).catch(function(){})}
+ function sched(){setTimeout(function(){poll();sched()},zDelay(60000))}setTimeout(poll,800);sched();
 })();
 </script>
 
-<script>/* ZPTB realtime notifications 2026.12.30.6: poll bell every 5s, toast new, live read counts. */
-(function(){if(window.__zptbRt)return;window.__zptbRt=1;var API='https://zptb-api.1316668677.workers.dev';var seen=null;
+<script>/* ZPTB notifications 2026.12.31.1: Zambia 07:30-20:00 bell every 30s, night every 30min; only new rows after first poll (saves D1 quota). */
+(function(){if(window.__zptbRt)return;window.__zptbRt=1;var API='https://zptb-api.1316668677.workers.dev';var seen=null,lastCreated=0,lastPoll=0;
 function tok(){try{var ks=['zptb_hub_token','zptb_token','zptb_fsa_session','zptb_bulk_session','zptb_learn_token'];for(var i=0;i<ks.length;i++){var v=localStorage.getItem(ks[i]);if(v)return v}for(var j=0;j<localStorage.length;j++){var k=localStorage.key(j);if(/token|session/.test(k)){var v2=localStorage.getItem(k);if(v2&&v2.length>20)return v2}}}catch(e){}return ''}
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function toast(n){var d=document.createElement('div');d.style.cssText='position:fixed;top:70px;right:16px;z-index:999999;max-width:min(92vw,380px);background:#10304f;color:#fff;border:2px solid #f5b921;border-radius:16px;padding:16px 18px;box-shadow:0 12px 36px rgba(0,0,0,.35);font-size:16px;line-height:1.45';d.innerHTML='<b>'+esc(n.title||'通知 Notification')+'</b><div style="margin-top:6px;white-space:pre-wrap">'+esc(n.body||'')+'</div>';d.onclick=function(){d.remove()};document.body.appendChild(d);setTimeout(function(){d.remove()},12000);try{if(navigator.vibrate)navigator.vibrate(200)}catch(e){}}
-function poll(){var t=tok();if(!t)return;var site=/learn/.test(location.hostname)?'learn':'hub';
-fetch(API+'/api/notifications?limit=50&site='+site,{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.json()}).then(function(d){var list=d.notifications||[];var unread=typeof d.unread_count==='number'?d.unread_count:list.filter(function(n){return !n.read_at}).length;
+function zDelay(dayMs){var now=Date.now();var z=new Date(now+7200000);var m=z.getUTCHours()*60+z.getUTCMinutes();var day=m>=450&&m<1200;var base=day?dayMs:1800000;var boundary=day?1200:(m<450?450:1890);var until=(boundary-m)*60000-(z.getUTCSeconds()*1000+z.getUTCMilliseconds());return Math.max(1000,Math.min(base,until))}
+function poll(){lastPoll=Date.now();var t=tok();if(!t)return;var site=/learn/.test(location.hostname)?'learn':'hub';
+fetch(API+'/api/notifications?limit=20&site='+site+(lastCreated?'&since='+(lastCreated-1):''),{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.json()}).then(function(d){var list=d.notifications||[];var unread=typeof d.unread_count==='number'?d.unread_count:list.filter(function(n){return !n.read_at}).length;
 var b=document.getElementById('bell-badge');if(b){b.textContent=unread>99?'99+':String(unread);b.classList.toggle('hidden',!unread);b.style.display=unread?'':'none'}
 if(seen){list.forEach(function(n){if(!n.read_at&&!seen[n.id])toast(n)})}
-seen={};list.forEach(function(n){seen[n.id]=1});
+if(!seen)seen={};list.forEach(function(n){seen[n.id]=1;if(n.created_at>lastCreated)lastCreated=n.created_at});
 var rec=document.getElementById('notify-recent');var view=document.getElementById('view-notify');
-if(rec&&view&&!view.classList.contains('hidden')){fetch(API+'/api/notify/bootstrap',{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.json()}).then(function(dd){if(dd&&dd.messages){rec.innerHTML=(dd.broadcasts.map(function(x){return '<p>📺 '+esc(x.group_name||x.recipients.map(function(r){return r.emp_no+' '+r.name}).join(', '))+' — '+esc(x.en)+'</p>'}).join('')+dd.messages.map(function(m){return '<p>✉️ '+esc(m.en||m.zh)+' · 已读 '+(m.read_count||0)+'/'+(m.total||0)+'</p>'}).join(''))||'<p class="desc">暂无记录</p>'}}).catch(function(){})}
+if(rec&&view&&!view.classList.contains('hidden')){fetch(API+'/api/notify/bootstrap?recent=1',{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.json()}).then(function(dd){if(dd&&dd.messages){rec.innerHTML=(dd.broadcasts.map(function(x){return '<p>📺 '+esc(x.group_name||x.recipients.map(function(r){return r.emp_no+' '+r.name}).join(', '))+' — '+esc(x.en)+'</p>'}).join('')+dd.messages.map(function(m){return '<p>✉️ '+esc(m.en||m.zh)+' · 已读 '+(m.read_count||0)+'/'+(m.total||0)+'</p>'}).join(''))||'<p class="desc">暂无记录</p>'}}).catch(function(){})}
 }).catch(function(){})}
-setInterval(poll,2000);document.addEventListener('visibilitychange',function(){if(!document.hidden)poll()});window.addEventListener('focus',poll);setTimeout(poll,800);})();
+function sched(){setTimeout(function(){poll();sched()},zDelay(30000))}function kick(){if(Date.now()-lastPoll>10000)poll()}document.addEventListener('visibilitychange',function(){if(!document.hidden)kick()});window.addEventListener('focus',kick);setTimeout(poll,800);sched();})();
 </script>
 </body>
 </html>
