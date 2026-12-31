@@ -4938,7 +4938,7 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
       var o = findOrder(id); if (!o) return;
       document.getElementById('dlSheet').onclick = function(){
         var doc = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>排产单 ' + esc(o.order_no) + '</title><style>body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#111;padding:24px}h1{font-size:21px;text-align:center;margin:0 0 2px;color:#10304f}.sub{text-align:center;color:#5c7189;font-size:12.5px;margin-bottom:14px;border-bottom:3px double #10304f;padding-bottom:12px}table{border-collapse:collapse;width:100%;margin:8px 0 16px}th,td{border:1px solid #b9c8d8;padding:8px 10px;font-size:13.5px;text-align:left}th{background:#eef3f8;color:#10304f}td.c,th.c{text-align:center}.meta{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:14px;margin-bottom:6px}.sheet-logo{text-align:center;margin-bottom:8px}.sheet-logo img{height:52px;width:auto}@media print{body{padding:0}}</style></head><body>' + sheetHTML(o) + '
-<script>/* ZPTB notifications 2026.12.31.1: Zambia 07:30-20:00 bell every 30s, night every 30min; only new rows after first poll (saves D1 quota). */
+<script>/* ZPTB notifications 2026.12.31.2: Zambia 07:30-20:00 bell every 30s, night every 30min; only new rows after first poll (saves D1 quota). */
 (function(){if(window.__zptbRt)return;window.__zptbRt=1;var API='https://zptb-api.1316668677.workers.dev';var seen=null,lastCreated=0,lastPoll=0;
 function tok(){try{var ks=['zptb_hub_token','zptb_token','zptb_fsa_session','zptb_bulk_session','zptb_learn_token'];for(var i=0;i<ks.length;i++){var v=localStorage.getItem(ks[i]);if(v)return v}for(var j=0;j<localStorage.length;j++){var k=localStorage.key(j);if(/token|session/.test(k)){var v2=localStorage.getItem(k);if(v2&&v2.length>20)return v2}}}catch(e){}return ''}
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -8834,7 +8834,7 @@ loadBootstrap(false);
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.31.1';
+  var ZPTB_PAGE_VERSION = '2026.12.31.2';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
@@ -8864,6 +8864,13 @@ loadBootstrap(false);
   function showUpdate(){ var u=document.getElementById('zptbVerUpdate'); if(u) u.style.display='block';
     if (btn) btn.classList.add('has-new');
     if (desc) desc.textContent = desc.className.indexOf('entry-desc') >= 0 ? ('有新版 New version: ' + latest + ' · 点这里更新 Tap to update') : ('New version: ' + latest); }
+  function cmpVer(a,b){ var pa=String(a).split('.'), pb=String(b).split('.'); var n=Math.max(pa.length,pb.length); for(var i=0;i<n;i++){ var x=parseInt(pa[i],10)||0, y=parseInt(pb[i],10)||0; if(x!==y) return x<y?-1:1; } return 0; }
+  function hasNewer(){ return !!latest && cmpVer(latest, ZPTB_PAGE_VERSION) > 0; }
+  function hideUpdate(){ var u=document.getElementById('zptbVerUpdate'); if(u) u.style.display='none';
+    if (btn) btn.classList.remove('has-new');
+    if (desc) { if (desc.className.indexOf('entry-desc') >= 0) desc.textContent = '当前版本 Current: ' + ZPTB_PAGE_VERSION + ' · 点这里检查有没有新版 Tap to check for a new version';
+      else if (desc.className.indexOf('pv-v') >= 0) desc.innerHTML = '当前版本 Current: <span id="pdaVersionNum">' + ZPTB_PAGE_VERSION + '</span>';
+      else desc.textContent = 'Version Check · ' + ZPTB_PAGE_VERSION; } }
   function check(manual){
     if (checking) return; checking = true;
     if (manual) msg('正在检查… Checking…\n当前版本 Current: ' + ZPTB_PAGE_VERSION);
@@ -8872,11 +8879,12 @@ loadBootstrap(false);
       .then(function(html){
         var m = html.match(/ZPTB_PAGE_VERSION\s*=\s*'([^']+)'/);
         latest = m ? m[1] : null;
-        if (latest && latest !== ZPTB_PAGE_VERSION) {
+        if (hasNewer()) {
           showUpdate();
           msg('发现新版 New version: ' + latest + '（当前 Current: ' + ZPTB_PAGE_VERSION + '）。点“更新并重启”清缓存换新版。');
-        } else if (manual) {
-          msg('已是最新版 Up to date: ' + ZPTB_PAGE_VERSION);
+        } else {
+          hideUpdate();
+          if (manual) msg('已是最新版 Up to date: ' + ZPTB_PAGE_VERSION);
         }
       })
       .catch(function(){ if (manual) msg('检查失败，请联网再试。Check failed, please retry online. 当前 Current: ' + ZPTB_PAGE_VERSION); })
@@ -8885,7 +8893,7 @@ loadBootstrap(false);
   window.zptbVersionCheck = function(){ modal.style.display='flex'; check(true); };
   if (btn) btn.addEventListener('click', function(){
     modal.style.display = 'flex';
-    if (latest && latest !== ZPTB_PAGE_VERSION) showUpdate();
+    if (hasNewer()) showUpdate(); else hideUpdate();
     check(true);
   });
   modal.addEventListener('click', function(e){
