@@ -2,6 +2,44 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
+<script>/* zptb-direct-enter-v1 */
+(function(){try{
+  var t=localStorage.getItem('zptb_hub_token'); if(!t) return;
+  var u={}; try{u=JSON.parse(localStorage.getItem('zptb_hub_user')||'{}')||{}}catch(e){}
+  var sess=JSON.stringify({token:t,user:u,perms:u.permissions||null});
+  /* 订单/FSA 会话 */
+  try{var bs=JSON.parse(localStorage.getItem('zptb_bulk_session')||'null');
+    if(!bs||bs.token!==t){
+      var meta={}; try{meta=JSON.parse(localStorage.getItem('zptb_bulk_meta')||'{}')||{}}catch(e){}
+      if(meta.lastUser&&u.username&&meta.lastUser!==u.username){
+        ['zptb_bulk_orders','zptb_bulk_customers','zptb_bulk_stock_v2','zptb_bulk_wh_v2'].forEach(function(k){localStorage.removeItem(k)});
+        Object.keys(localStorage).forEach(function(k){if(k.indexOf('zptb_fx_')===0)localStorage.removeItem(k)});
+        meta={lastUser:u.username}; localStorage.setItem('zptb_bulk_meta',JSON.stringify(meta));
+      }
+      localStorage.setItem('zptb_bulk_session',sess);
+    }}catch(e){}
+  try{var fs=JSON.parse(localStorage.getItem('zptb_fsa_session')||'null');
+    if(!fs||fs.token!==t)localStorage.setItem('zptb_fsa_session',sess);}catch(e){}
+  /* 仓储/采购/西装共用 zptb_token */
+  try{if(localStorage.getItem('zptb_token')!==t)localStorage.setItem('zptb_token',t);}catch(e){}
+}catch(e){}})();
+</script>
+
+<script>/* zptb-fetch-timeout-v1: API requests never hang forever */
+(function(){if(window.__zptbFetchTimeout)return;window.__zptbFetchTimeout=1;var orig=window.fetch;
+window.fetch=function(input,opts){try{
+  var url=typeof input==='string'?input:(input&&input.url)||'';
+  if(url.indexOf('zptb-api.')<0||typeof AbortController==='undefined')return orig.apply(this,arguments);
+  if(/\/api\/(photos|files|learn\/video)/.test(url))return orig.apply(this,arguments);
+  opts=opts||{}; if(opts.signal)return orig.call(this,input,opts);
+  var method=String(opts.method||(input&&input.method)||'GET').toUpperCase();
+  var ms=/\/api\/auth\/(exchange|code)/.test(url)?15000:(method==='GET'?20000:60000);
+  var ctl=new AbortController();var timer=setTimeout(function(){try{ctl.abort()}catch(e){}},ms);
+  var o={};for(var k in opts)o[k]=opts[k];o.signal=ctl.signal;
+  return orig.call(this,input,o).then(function(r){clearTimeout(timer);return r},function(e){clearTimeout(timer);throw e});
+}catch(e){return orig.apply(this,arguments)}};})();
+</script>
+
     <meta charset="utf-8" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
@@ -1023,7 +1061,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         <div class="pda-version-wrap">
           <button type="button" class="pda-version-btn" id="zptbVerBtn">
             <span class="pv-t">版本检查 Version Check</span>
-            <span class="pv-v" id="zptbVerDesc">当前版本 Current: <span id="pdaVersionNum">2026.12.31.2</span></span>
+            <span class="pv-v" id="zptbVerDesc">当前版本 Current: <span id="pdaVersionNum">2026.12.31.3</span></span>
           </button>
         </div>
       </div>
@@ -9511,24 +9549,7 @@ function pdaPrintWindow(title, bodyHtml, extraCss){
     + ".pda-label-qr{flex:0 0 auto;line-height:0;padding:.6mm;background:#fff;} .pda-label-qr svg{width:19mm;height:19mm;display:block;}"     + (extraCss || "")
     + "@media print{button{display:none;}}"
     + "</style></head><body><button onclick=\"window.print()\" style=\"font-size:16px;padding:10px 22px;margin-bottom:14px;\">打印 Print</button>"
-    + bodyHtml + "
-<script>/* ZPTB notifications 2026.12.31.2: Zambia 07:30-20:00 bell every 30s, night every 30min; only new rows after first poll (saves D1 quota). */
-(function(){if(window.__zptbRt)return;window.__zptbRt=1;var API='https://zptb-api.1316668677.workers.dev';var seen=null,lastCreated=0,lastPoll=0;
-function tok(){try{var ks=['zptb_hub_token','zptb_token','zptb_fsa_session','zptb_bulk_session','zptb_learn_token'];for(var i=0;i<ks.length;i++){var v=localStorage.getItem(ks[i]);if(v)return v}for(var j=0;j<localStorage.length;j++){var k=localStorage.key(j);if(/token|session/.test(k)){var v2=localStorage.getItem(k);if(v2&&v2.length>20)return v2}}}catch(e){}return ''}
-function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function toast(n){var d=document.createElement('div');d.style.cssText='position:fixed;top:70px;right:16px;z-index:999999;max-width:min(92vw,380px);background:#10304f;color:#fff;border:2px solid #f5b921;border-radius:16px;padding:16px 18px;box-shadow:0 12px 36px rgba(0,0,0,.35);font-size:16px;line-height:1.45';d.innerHTML='<b>'+esc(n.title||'通知 Notification')+'</b><div style="margin-top:6px;white-space:pre-wrap">'+esc(n.body||'')+'</div>';d.onclick=function(){d.remove()};document.body.appendChild(d);setTimeout(function(){d.remove()},12000);try{if(navigator.vibrate)navigator.vibrate(200)}catch(e){}}
-function zDelay(dayMs){var now=Date.now();var z=new Date(now+7200000);var m=z.getUTCHours()*60+z.getUTCMinutes();var day=m>=450&&m<1200;var base=day?dayMs:1800000;var boundary=day?1200:(m<450?450:1890);var until=(boundary-m)*60000-(z.getUTCSeconds()*1000+z.getUTCMilliseconds());return Math.max(1000,Math.min(base,until))}
-function poll(){lastPoll=Date.now();var t=tok();if(!t)return;var site=/learn/.test(location.hostname)?'learn':'hub';
-fetch(API+'/api/notifications?limit=20&site='+site+(lastCreated?'&since='+(lastCreated-1):''),{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.json()}).then(function(d){var list=d.notifications||[];var unread=typeof d.unread_count==='number'?d.unread_count:list.filter(function(n){return !n.read_at}).length;
-var b=document.getElementById('bell-badge');if(b){b.textContent=unread>99?'99+':String(unread);b.classList.toggle('hidden',!unread);b.style.display=unread?'':'none'}
-if(seen){list.forEach(function(n){if(!n.read_at&&!seen[n.id])toast(n)})}
-if(!seen)seen={};list.forEach(function(n){seen[n.id]=1;if(n.created_at>lastCreated)lastCreated=n.created_at});
-var rec=document.getElementById('notify-recent');var view=document.getElementById('view-notify');
-if(rec&&view&&!view.classList.contains('hidden')){fetch(API+'/api/notify/bootstrap?recent=1',{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.json()}).then(function(dd){if(dd&&dd.messages){rec.innerHTML=(dd.broadcasts.map(function(x){return '<p>📺 '+esc(x.group_name||x.recipients.map(function(r){return r.emp_no+' '+r.name}).join(', '))+' — '+esc(x.en)+'</p>'}).join('')+dd.messages.map(function(m){return '<p>✉️ '+esc(m.en||m.zh)+' · 已读 '+(m.read_count||0)+'/'+(m.total||0)+'</p>'}).join(''))||'<p class="desc">暂无记录</p>'}}).catch(function(){})}
-}).catch(function(){})}
-function sched(){setTimeout(function(){poll();sched()},zDelay(30000))}function kick(){if(Date.now()-lastPoll>10000)poll()}document.addEventListener('visibilitychange',function(){if(!document.hidden)kick()});window.addEventListener('focus',kick);setTimeout(poll,800);sched();})();
-</script>
-</body></html>");
+    + bodyHtml + "</body></html>");
   w.document.close();
 }
 
@@ -10786,7 +10807,7 @@ window.__authReady.then(function(){
 (function(){
 "use strict";
 var LS = "zptb_wh2_state_v1";
-var VERSION = "2026.12.31.2";
+var VERSION = "2026.12.31.3";
 function $(id){ return document.getElementById(id); }
 function E(s){ return (typeof esc === "function") ? esc(s) : String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function isArr(v){ return Object.prototype.toString.call(v) === "[object Array]"; }
@@ -15671,7 +15692,7 @@ window.__wh2 = { S: S, U: U, render: render, handleScan: handleScan, goTask: goT
      has a small centered version box at the bottom (id zptbVerBtn, PDA mode only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.31.2';
+  var ZPTB_PAGE_VERSION = '2026.12.31.3';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
@@ -15748,6 +15769,22 @@ window.__wh2 = { S: S, U: U, render: render, handleScan: handleScan, goTask: goT
   });
   if (btn) setTimeout(function(){ check(false); }, 2500);
 })();
+</script>
+<script>/* ZPTB notifications 2026.12.31.3: Zambia 07:30-20:00 bell every 30s, night every 30min; only new rows after first poll (saves D1 quota). */
+(function(){if(window.__zptbRt)return;window.__zptbRt=1;var API='https://zptb-api.1316668677.workers.dev';var seen=null,lastCreated=0,lastPoll=0;
+function tok(){try{var ks=['zptb_hub_token','zptb_token','zptb_fsa_session','zptb_bulk_session','zptb_learn_token'];for(var i=0;i<ks.length;i++){var v=localStorage.getItem(ks[i]);if(v)return v}for(var j=0;j<localStorage.length;j++){var k=localStorage.key(j);if(/token|session/.test(k)){var v2=localStorage.getItem(k);if(v2&&v2.length>20)return v2}}}catch(e){}return ''}
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(n){var d=document.createElement('div');d.style.cssText='position:fixed;top:70px;right:16px;z-index:999999;max-width:min(92vw,380px);background:#10304f;color:#fff;border:2px solid #f5b921;border-radius:16px;padding:16px 18px;box-shadow:0 12px 36px rgba(0,0,0,.35);font-size:16px;line-height:1.45';d.innerHTML='<b>'+esc(n.title||'通知 Notification')+'</b><div style="margin-top:6px;white-space:pre-wrap">'+esc(n.body||'')+'</div>';d.onclick=function(){d.remove()};document.body.appendChild(d);setTimeout(function(){d.remove()},12000);try{if(navigator.vibrate)navigator.vibrate(200)}catch(e){}}
+function zDelay(dayMs){var now=Date.now();var z=new Date(now+7200000);var m=z.getUTCHours()*60+z.getUTCMinutes();var day=m>=450&&m<1200;var base=day?dayMs:1800000;var boundary=day?1200:(m<450?450:1890);var until=(boundary-m)*60000-(z.getUTCSeconds()*1000+z.getUTCMilliseconds());return Math.max(1000,Math.min(base,until))}
+function poll(){lastPoll=Date.now();var t=tok();if(!t)return;var site=/learn/.test(location.hostname)?'learn':'hub';
+fetch(API+'/api/notifications?limit=20&site='+site+(lastCreated?'&since='+(lastCreated-1):''),{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.json()}).then(function(d){var list=d.notifications||[];var unread=typeof d.unread_count==='number'?d.unread_count:list.filter(function(n){return !n.read_at}).length;
+var b=document.getElementById('bell-badge');if(b){b.textContent=unread>99?'99+':String(unread);b.classList.toggle('hidden',!unread);b.style.display=unread?'':'none'}
+if(seen){list.forEach(function(n){if(!n.read_at&&!seen[n.id])toast(n)})}
+if(!seen)seen={};list.forEach(function(n){seen[n.id]=1;if(n.created_at>lastCreated)lastCreated=n.created_at});
+var rec=document.getElementById('notify-recent');var view=document.getElementById('view-notify');
+if(rec&&view&&!view.classList.contains('hidden')){fetch(API+'/api/notify/bootstrap?recent=1',{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.json()}).then(function(dd){if(dd&&dd.messages){rec.innerHTML=(dd.broadcasts.map(function(x){return '<p>📺 '+esc(x.group_name||x.recipients.map(function(r){return r.emp_no+' '+r.name}).join(', '))+' — '+esc(x.en)+'</p>'}).join('')+dd.messages.map(function(m){return '<p>✉️ '+esc(m.en||m.zh)+' · 已读 '+(m.read_count||0)+'/'+(m.total||0)+'</p>'}).join(''))||'<p class="desc">暂无记录</p>'}}).catch(function(){})}
+}).catch(function(){})}
+function sched(){setTimeout(function(){poll();sched()},zDelay(30000))}function kick(){if(Date.now()-lastPoll>10000)poll()}document.addEventListener('visibilitychange',function(){if(!document.hidden)kick()});window.addEventListener('focus',kick);setTimeout(poll,800);sched();})();
 </script>
 </body>
 </html>
