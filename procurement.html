@@ -3513,7 +3513,7 @@ function initCloud(){
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  var ZPTB_PAGE_VERSION = '2026.12.31.5';
+  var ZPTB_PAGE_VERSION = '2026.12.31.15';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
@@ -3590,7 +3590,7 @@ function initCloud(){
 })();
 </script>
 
-<script>/* ZPTB notifications 2026.12.31.5: Zambia 07:30-20:00 bell every 30s, night every 30min; only new rows after first poll (saves D1 quota). */
+<script>/* ZPTB notifications 2026.12.31.15: Zambia 07:30-20:00 bell every 30s, night every 30min; only new rows after first poll (saves D1 quota). */
 (function(){if(window.__zptbRt)return;window.__zptbRt=1;var API='https://zptb-api.1316668677.workers.dev';var seen=null,lastCreated=0,lastPoll=0;
 function tok(){try{var ks=['zptb_hub_token','zptb_token','zptb_fsa_session','zptb_bulk_session','zptb_learn_token'];for(var i=0;i<ks.length;i++){var v=localStorage.getItem(ks[i]);if(v)return v}for(var j=0;j<localStorage.length;j++){var k=localStorage.key(j);if(/token|session/.test(k)){var v2=localStorage.getItem(k);if(v2&&v2.length>20)return v2}}}catch(e){}return ''}
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -3605,6 +3605,60 @@ var rec=document.getElementById('notify-recent');var view=document.getElementByI
 if(rec&&view&&!view.classList.contains('hidden')){fetch(API+'/api/notify/bootstrap?recent=1',{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.json()}).then(function(dd){if(dd&&dd.messages){rec.innerHTML=(dd.broadcasts.map(function(x){return '<p>📺 '+esc(x.group_name||x.recipients.map(function(r){return r.emp_no+' '+r.name}).join(', '))+' — '+esc(x.en)+'</p>'}).join('')+dd.messages.map(function(m){return '<p>✉️ '+esc(m.en||m.zh)+' · 已读 '+(m.read_count||0)+'/'+(m.total||0)+'</p>'}).join(''))||'<p class="desc">暂无记录</p>'}}).catch(function(){})}
 }).catch(function(){})}
 function sched(){setTimeout(function(){poll();sched()},zDelay(30000))}function kick(){if(Date.now()-lastPoll>10000)poll()}document.addEventListener('visibilitychange',function(){if(!document.hidden)kick()});window.addEventListener('focus',kick);setTimeout(poll,800);sched();})();
+</script>
+<!-- zptb-cf-embed-v1: inside desktop workbench middle pane -->
+<style id="zptb-cf-embed-v1">
+@media (min-width:1024px){
+  body.cf-embed{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;background:#f7f8fa}
+  body.cf-embed .topbar,body.cf-embed .sync-card,body.cf-embed #syncbar,
+  body.cf-embed #btnBack,body.cf-embed #btn-back,body.cf-embed #btn-back-bottom,
+  body.cf-embed .back-btn,body.cf-embed #zptbAiBtn{display:none!important}
+  body.cf-embed main,body.cf-embed .wrap,body.cf-embed .container{max-width:none!important}
+}
+</style>
+<script>
+(function(){
+  if(window.__cfEmbed)return; window.__cfEmbed=1;
+  var q=new URLSearchParams(location.search);
+  if(q.get('cf')!=='1'||window.innerWidth<1024)return;
+  document.body.classList.add('cf-embed');
+  function clickByText(words){
+    var btns=document.querySelectorAll('button');
+    for(var i=0;i<btns.length;i++){
+      var t=(btns[i].textContent||'').replace(/\s+/g,' ');
+      for(var j=0;j<words.length;j++)if(t.indexOf(words[j])>=0){btns[i].click();return true}
+    }
+    return false;
+  }
+  window.addEventListener('message',function(e){
+    if(!e.data||typeof e.data!=='object')return;
+    if(e.data.type==='zptb-upload')clickByText(['一键上传']);
+    if(e.data.type==='zptb-refresh')clickByText(['刷新拉取','刷新 Refresh']);
+  });
+  /* deep links for warehouse / suit (orders handles its own hash) */
+  var hash=(location.hash||'').replace(/^#/,'').toLowerCase();
+  var tries=0;
+  function route(){
+    tries++;
+    try{
+      if(hash==='items'&&window.ui){ui.view='inventory';render();return true}
+      if(hash==='stock'&&window.ui){ui.view='lookup';render();return true}
+      if(hash==='records'&&window.ui){ui.view='ledger';render();return true}
+      if(hash==='settings'&&typeof openSettings==='function'){openSettings();return true}
+      if(hash==='new'&&typeof startNew==='function'){startNew();return true}
+      if(hash==='orders'&&typeof goto==='function'&&typeof startNew==='function'){goto('home');return true}
+    }catch(e){}
+    return false;
+  }
+  if(['items','stock','records','settings','new','orders'].indexOf(hash)>=0){
+    var iv=setInterval(function(){
+      var gate=document.getElementById('authGate');
+      var gated=gate&&gate.style.display!=='none'&&gate.offsetParent!==null;
+      if(!gated&&route())clearInterval(iv);
+      if(tries>40)clearInterval(iv);
+    },400);
+  }
+})();
 </script>
 </body>
 </html>
