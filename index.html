@@ -1494,7 +1494,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
     background:#10304f!important;box-shadow:inset 0 0 0 1px rgba(245,185,33,.35)}
   .danger-entry .entry-icon{background:var(--red,#c93a2e)!important;box-shadow:none}
   .fsa-rule.on{background:#1e3049}
-  .toast,#toast{background:#e8eff6;color:#0b243c}
+  .toast,#toast{background:#1d334d;color:#eef4fa;border:1px solid #35506e}
 }
 </style>
 <style id="zptb-audit-v5">
@@ -1804,7 +1804,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <button type="button" class="btn ghost small" id="op-retry">重试 Retry</button>
           </div>
           <div class="op-grid">
-            <div class="panel op-panel" id="op-box-garment">
+            <div class="panel op-panel hidden" id="op-box-garment">
               <div class="op-panel-head">
                 <h3 class="op-panel-title">制衣厂订单<span class="en">Garment Factory Orders</span></h3>
                 <span class="op-summary" id="op-bulk-summary"></span>
@@ -1812,7 +1812,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
               </div>
               <div id="op-bulk-list" class="op-scroll"><p class="empty">正在加载… Loading…</p></div>
             </div>
-            <div class="panel op-panel" id="op-box-hardware">
+            <div class="panel op-panel hidden" id="op-box-hardware">
               <div class="op-panel-head">
                 <h3 class="op-panel-title">五金厂订单<span class="en">Hardware Factory Orders</span></h3>
                 <span class="op-summary" id="op-hardware-summary"></span>
@@ -1820,7 +1820,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
               </div>
               <div id="op-hardware-list" class="op-scroll"><p class="empty">正在加载… Loading…</p></div>
             </div>
-            <div class="panel op-panel" id="op-box-furniture">
+            <div class="panel op-panel hidden" id="op-box-furniture">
               <div class="op-panel-head">
                 <h3 class="op-panel-title">家具厂订单<span class="en">Furniture Factory Orders</span></h3>
                 <span class="op-summary" id="op-furniture-summary"></span>
@@ -1828,7 +1828,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
               </div>
               <div id="op-furniture-list" class="op-scroll"><p class="empty">正在加载… Loading…</p></div>
             </div>
-            <div class="panel op-panel" id="op-box-suit">
+            <div class="panel op-panel hidden" id="op-box-suit">
               <div class="op-panel-head">
                 <h3 class="op-panel-title">西装定制订单<span class="en">Suit Orders</span></h3>
                 <span class="op-summary" id="op-suit-summary"></span>
@@ -2694,7 +2694,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
             <div class="admin-menu">
               <button type="button" class="btn accounts-entry-btn" id="zptbVerBtn">
                 <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5v4h-4" /></svg></span>
-                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 1.0.6 · 点这里检查有没有新版 Tap to check for a new version</span></span>
+                <span class="entry-text"><span class="entry-name">版本检查<span class="en">Version Check</span></span><span class="entry-desc" id="zptbVerDesc">当前版本 Current: 1.0.7 · 点这里检查有没有新版 Tap to check for a new version</span></span>
                 <span class="arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -3032,7 +3032,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           </div>
           <div class="panel">
             <h2>低库存设置<span class="en">Low Stock Settings</span></h2>
-            <p class="desc">货物数量少于或等于默认低库存值时，会给下面勾选的人发铃铛通知。单件货在入库或采购单上单独设了低库存值的，按那件货自己的值算。<br />When an item's quantity drops to or below the default threshold, the people ticked below get a bell notification. Items with their own threshold set at stock-in or on a purchase order use that value instead.</p>
+            <p class="desc">货物数量少于或等于默认低库存值时，会给下面勾选的人发铃铛通知。填 0 表示不提醒（库存为 0 也不报）。单件货在入库或采购单上单独设了低库存值的，按那件货自己的值算。<br />When an item's quantity drops to or below the default threshold, the people ticked below get a bell notification. 0 means no reminder (not even at zero stock). Items with their own threshold set at stock-in or on a purchase order use that value instead.</p>
             <div id="lowstock-msg" class="msg hidden" role="alert"></div>
             <form id="lowstock-form" autocomplete="off">
               <div class="field">
@@ -4037,6 +4037,12 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
           var el = $(id);
           if (el) el.classList.toggle('hidden', !hasWarehouse2Approve());
         });
+        /* 仓储设置入口：管理员，或有个人卡/临时授权/仓储审批/品类管理任一权的人。
+           Warehouse Settings entry: admins, or card/grant/approve/catalog-manage holders. */
+        var wh2set = myWarehouse2();
+        var canWhSettings = me.role === 'admin' || !!(wh2set.cardManage || wh2set.tempGrant || wh2set.approve || wh2set.catalogManage);
+        var whSetBtn = $('open-warehouse-settings-btn');
+        if (whSetBtn) whSetBtn.classList.toggle('hidden', !canWhSettings);
         if (me.role === 'admin') {
           ['open-accounts-btn', 'open-learn-btn', 'open-bulkconfig-btn', 'open-lowstock-btn', 'open-fsa-btn', 'open-log-btn', 'open-loginlog-btn', 'open-backup-btn', 'open-clear-btn', 'open-tv-btn', 'open-data-import-btn'].forEach(function (id) {
             var el = $(id); if (el) el.classList.remove('hidden');
@@ -4106,6 +4112,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
         $('learn-only').classList.toggle('hidden', !learnOnly);
         $('no-sites').classList.toggle('hidden', !!(b || crm || pk || w || p || f || att || qc || canSettings || learnOnly));
         applyAdminMenuVisibility();
+        paintOpBoxes(); /* 1.0.7: boxes follow per-factory view rights immediately, not only after data loads */
         /* 订单进度区：只有管理员和老板 / 文员（含文员A、文员B）能看，
            其它职责整个区都不显示。第一次显示时自动拉一次数据。
            Order progress: admins and boss / clerk duties only — every other
@@ -13373,8 +13380,8 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  /* Legacy update marker for pre-1.0.6 cached pages (their version check reads the first match and must see a higher number): ZPTB_PAGE_VERSION = '2027.1.0.6' */
-  var ZPTB_PAGE_VERSION = '1.0.6';
+  /* Legacy update marker for pre-1.0.6 cached pages (their version check reads the first match and must see a higher number): ZPTB_PAGE_VERSION = '2027.1.0.7' */
+  var ZPTB_PAGE_VERSION = '1.0.7';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
@@ -13810,19 +13817,19 @@ function sched(){setTimeout(function(){poll();sched()},zDelay(30000))}function k
     ['订单下单','Place Order','card-bulk',null,[
       ['制衣厂','Garment','card-bulk',null,[
         ['新客户下单','New Customer','card-bulk',F('orders?cf=1#garment-new')],
-        ['老客户下单','Existing','card-bulk',F('orders?cf=1#garment-existing')],
+        ['老客户下单','Existing Customer','card-bulk',F('orders?cf=1#garment-existing')],
         ['查订单','Orders','card-bulk',F('orders?cf=1#garment-orders')],
         ['款式库','Styles','card-bulk',F('orders?cf=1#garment-styles')]
       ]],
       ['五金厂','Hardware','card-bulk',null,[
         ['新客户下单','New Customer','card-bulk',F('orders?cf=1#hardware-new')],
-        ['老客户下单','Existing','card-bulk',F('orders?cf=1#hardware-existing')],
+        ['老客户下单','Existing Customer','card-bulk',F('orders?cf=1#hardware-existing')],
         ['查订单','Orders','card-bulk',F('orders?cf=1#hardware-orders')],
         ['产品库','Products','card-bulk',F('orders?cf=1#hardware-products')]
       ]],
       ['家具厂','Furniture','card-bulk',null,[
         ['新客户下单','New Customer','card-bulk',F('orders?cf=1#furniture-new')],
-        ['老客户下单','Existing','card-bulk',F('orders?cf=1#furniture-existing')],
+        ['老客户下单','Existing Customer','card-bulk',F('orders?cf=1#furniture-existing')],
         ['查订单','Orders','card-bulk',F('orders?cf=1#furniture-orders')],
         ['产品库','Products','card-bulk',F('orders?cf=1#furniture-products')]
       ]],
@@ -13858,6 +13865,22 @@ function sched(){setTimeout(function(){poll();sched()},zDelay(30000))}function k
     ]],
     ['设置','Settings','card-admin',{card:'card-admin'}]
   ];
+  /* 1.0.7: per-factory sidebar rights (children inherit). No view right
+     = row hidden, same rule as the home order boxes. Admins see all. */
+  var MENU_PERM={'制衣厂 Garment':'bulk.view','五金厂 Hardware':'factory.hardware',
+    '家具厂 Furniture':'factory.furniture','西装 Suit':'suit.view'};
+  function cfPerm(key){
+    try{
+      var u=JSON.parse(localStorage.getItem('zptb_hub_user')||'{}')||{};
+      if(u.role==='admin')return true;
+      var p=u.permissions||{},f=p.factory||{};
+      if(key==='bulk.view')return !!(p.bulk&&p.bulk.view);
+      if(key==='suit.view')return !!(p.suit&&p.suit.view);
+      if(key==='factory.hardware')return !!(f.hardware_view||f.hardware_create);
+      if(key==='factory.furniture')return !!(f.furniture_view||f.furniture_create);
+      return true;
+    }catch(e){return true}
+  }
   function el(id){return document.getElementById(id)}
   function visible(card){return card&&!card.classList.contains('hidden')}
   var currentKey='home';
@@ -14025,20 +14048,21 @@ function sched(){setTimeout(function(){poll();sched()},zDelay(30000))}function k
       o.style.maxHeight=o.classList.contains('open')?o.scrollHeight+'px':'0px';
     });
   }
-  function buildRows(items,parentKey,crumb,depth){
+  function buildRows(items,parentKey,crumb,depth,parentPerm){
     var frag=document.createDocumentFragment();
     items.forEach(function(it){
       var key=parentKey?parentKey+'/'+it[0]:it[0];
       var myCrumb=crumb.concat([it[0]+' '+it[1]]);
       var b=document.createElement('button');
       b.type='button';b.className='cf-row';b.dataset.key=key;b.dataset.card=it[2]||'';
+      b.dataset.perm=MENU_PERM[it[0]+' '+it[1]]||parentPerm||'';
       b.innerHTML=(depth===0?'<span class="dot"></span>':'')+'<span class="zh">'+it[0]+'</span>'+
         '<span class="en">'+it[1]+'</span>'+(it[4]?'<span class="chev">⌄</span>':'<span></span>');
       frag.appendChild(b);
       var sub=null;
       if(it[4]){
         sub=document.createElement('div');sub.className='cf-sub';
-        sub.appendChild(buildRows(it[4],key,myCrumb,depth+1));
+        sub.appendChild(buildRows(it[4],key,myCrumb,depth+1,b.dataset.perm));
         frag.appendChild(sub);
       }
       b.onclick=function(){
@@ -14087,14 +14111,14 @@ function sched(){setTimeout(function(){poll();sched()},zDelay(30000))}function k
   }
   function leafItems(){
     var out=[];
-    (function walk(items,parentKey,crumb){
+    (function walk(items,parentKey,crumb,perm){
       items.forEach(function(it){
         var key=parentKey?parentKey+'/'+it[0]:it[0];
         var c=crumb.concat([it[0]+' '+it[1]]);
-        if(it[4])walk(it[4],key,c);
-        else if(it[3]&&visible(el(it[2])))out.push({zh:it[0],en:it[1],key:key,crumb:c,action:it[3]});
+        if(it[4])walk(it[4],key,c,MENU_PERM[it[0]+' '+it[1]]||perm);
+        else if(it[3]&&visible(el(it[2]))&&(!(MENU_PERM[it[0]+' '+it[1]]||perm)||cfPerm(MENU_PERM[it[0]+' '+it[1]]||perm)))out.push({zh:it[0],en:it[1],key:key,crumb:c,action:it[3]});
       });
-    })(MENU,'',[]);
+    })(MENU,'',[],'');
     return out;
   }
   function build(){
@@ -14263,7 +14287,8 @@ function sched(){setTimeout(function(){poll();sched()},zDelay(30000))}function k
       !!el('view-login')&&!el('view-login').classList.contains('hidden'));
     Array.prototype.forEach.call(document.querySelectorAll('#cfSide .cf-row[data-card]'),function(b){
       if(!b.dataset.card)return;
-      b.style.display=visible(el(b.dataset.card))?'':'none';
+      var show=visible(el(b.dataset.card))&&(!b.dataset.perm||cfPerm(b.dataset.perm));
+      b.style.display=show?'':'none';
       var sub=b.nextElementSibling;
       if(sub&&sub.classList.contains('cf-sub'))sub.style.display=b.style.display;
     });
@@ -14377,6 +14402,28 @@ footer{text-align:center}
   #cfSide .cf-sub{margin-left:14px}
   #cfSide .cf-sub .cf-sub{margin-left:8px}
   #cfSide .cf-row{padding:5px 7px}
+}
+</style>
+<style id="zptb-fix-107">
+@media (min-width:760px) and (hover:hover) and (pointer:fine){
+  /* 1.0.7 breadcrumb: title shrinks/ellipsises, buttons keep their space */
+  #cfTopTitle{flex:1 1 auto;min-width:0;overflow:hidden}
+  #cfTopTitle>span,#cfTopTitle>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #cfTopTitle>.sep{flex:none}
+  #topbar .head-right{flex:none}
+  /* 1.0.7 sidebar: English in full (wraps if needed), never ellipsis */
+  #cfSide .cf-row .en{white-space:normal;overflow:visible;text-overflow:clip;
+    line-height:1.25;overflow-wrap:normal;word-break:normal}
+  #cfSide .cf-sub{margin-left:18px}
+  #cfSide .cf-sub .cf-sub{margin-left:10px}
+  #cfSide .cf-sub .cf-row{grid-template-columns:minmax(64px,auto) minmax(0,1fr) 14px;
+    column-gap:7px;padding-left:8px;padding-right:8px}
+  #cfSide .cf-sub .cf-row .en{white-space:normal;overflow:visible;text-overflow:clip}
+}
+@media (min-width:760px) and (max-width:1150px) and (hover:hover) and (pointer:fine){
+  /* narrow window: breadcrumb shows only the current page, Ask AI untouched */
+  #cfTopTitle>span{display:none}
+  #cfAiBtn{padding:7px 12px}
 }
 </style>
 </body>
