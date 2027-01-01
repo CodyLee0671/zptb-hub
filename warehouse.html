@@ -321,7 +321,7 @@ html.cf-embed #authGate.auth-stop>*{display:block!important}
         padding:10px 16px calc(10px + env(safe-area-inset-bottom)); box-shadow:0 -4px 16px rgba(16,48,79,.06); }
       .fab-bar .in{ max-width:1060px; margin:0 auto; display:flex; gap:9px; width:100%; }
       .fab-bar .btn{ flex:1; min-height:3rem; font-size:16px; border-radius:10px; }
-      @media (prefers-color-scheme: dark){ #toast{ background:#e8eff6; color:#12293f; } .fab-bar{ box-shadow:none; } }
+      @media (prefers-color-scheme: dark){ #toast{ background:#1d334d; color:#eef4fa; } .fab-bar{ box-shadow:none; } }
       /* ---------- cloud sync bar / lookup ---------- */
       .sync-bar{ display:flex; flex-wrap:wrap; row-gap:10px; column-gap:8px; align-items:center; background:var(--surface); border:1px solid var(--line-soft);
         border-radius:var(--radius); box-shadow:var(--shadow); padding:12px 14px; margin-bottom:16px; }
@@ -907,7 +907,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
     background:#10304f!important;box-shadow:inset 0 0 0 1px rgba(245,185,33,.35)}
   .danger-entry .entry-icon{background:var(--red,#c93a2e)!important;box-shadow:none}
   .fsa-rule.on{background:#1e3049}
-  .toast,#toast{background:#e8eff6;color:#0b243c}
+  .toast,#toast{background:#1d334d;color:#eef4fa;border:1px solid #35506e}
 }
 </style>
 <style id="zptb-audit-v5">
@@ -1125,7 +1125,7 @@ html.cf-noflash #authGate>*{display:none!important}
         <div class="pda-version-wrap">
           <button type="button" class="pda-version-btn" id="zptbVerBtn">
             <span class="pv-t">版本检查 Version Check</span>
-            <span class="pv-v" id="zptbVerDesc">当前版本 Current: <span id="pdaVersionNum">1.0.6</span></span>
+            <span class="pv-v" id="zptbVerDesc">当前版本 Current: <span id="pdaVersionNum">1.0.7</span></span>
           </button>
         </div>
       </div>
@@ -5919,7 +5919,9 @@ function lkEffectiveThreshold(r){
 }
 function lkIsLow(r){
   var n = lkQtyNum(r);
-  return n !== null && n <= lkEffectiveThreshold(r);
+  var thr = lkEffectiveThreshold(r);
+  /* 1.0.7: threshold 0 = no low-stock reminder, even at qty 0 */
+  return n !== null && thr > 0 && n <= thr;
 }
 function lkSelectHtml(id, label, options, current){
   var h = '<div class="lk-field"><label for="' + id + '">' + esc(label) + '</label><select id="' + id + '">';
@@ -10874,7 +10876,7 @@ window.__authReady.then(function(){
 (function(){
 "use strict";
 var LS = "zptb_wh2_state_v1";
-var VERSION = "1.0.6";
+var VERSION = "1.0.7";
 function $(id){ return document.getElementById(id); }
 function E(s){ return (typeof esc === "function") ? esc(s) : String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function isArr(v){ return Object.prototype.toString.call(v) === "[object Array]"; }
@@ -11120,7 +11122,7 @@ function isLow(item){
   if(item.lowThreshold == null || item.lowThreshold === "") return false;
   var s = stockSummary(item);
   var v = (item.kind === "fabric" && item.lowUnit === "roll") ? s.rolls : s.qty;
-  return v <= num(item.lowThreshold);
+  /* 1.0.7: threshold 0 = no reminder */ return num(item.lowThreshold) > 0 && v <= num(item.lowThreshold);
 }
 function lockedItemIds(){
   var set = {};
@@ -15882,8 +15884,8 @@ window.__wh2 = { S: S, U: U, render: render, handleScan: handleScan, goTask: goT
      has a small centered version box at the bottom (id zptbVerBtn, PDA mode only). -->
 <script>
 (function(){
-  /* Legacy update marker for pre-1.0.6 cached pages (their version check reads the first match and must see a higher number): ZPTB_PAGE_VERSION = '2027.1.0.6' */
-  var ZPTB_PAGE_VERSION = '1.0.6';
+  /* Legacy update marker for pre-1.0.6 cached pages (their version check reads the first match and must see a higher number): ZPTB_PAGE_VERSION = '2027.1.0.7' */
+  var ZPTB_PAGE_VERSION = '1.0.7';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
