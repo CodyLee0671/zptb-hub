@@ -366,7 +366,7 @@ window.fetch=function(input,opts){try{
       .toast{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
         background:#12293f; color:#fff; padding:13px 20px; border-radius:10px; font-size:14.5px; line-height:1.6;
         opacity:0; pointer-events:none; transition:.25s; z-index:99; max-width:92vw; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,.3); }
-      @media (prefers-color-scheme: dark){ .toast{ background:#e8eff6; color:#12293f; } }
+      @media (prefers-color-scheme: dark){ .toast{ background:#1d334d; color:#eef4fa; } }
       .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
       .banner{ border-radius:var(--radius); padding:14px 16px; font-size:14px; margin-bottom:16px; line-height:1.7; }
       .banner.warn{ background:var(--warn-soft); color:var(--ink); border:1px solid var(--warn-line); }
@@ -605,7 +605,7 @@ input[type=checkbox],input[type=radio]{accent-color:#10304f}
     background:#10304f!important;box-shadow:inset 0 0 0 1px rgba(245,185,33,.35)}
   .danger-entry .entry-icon{background:var(--red,#c93a2e)!important;box-shadow:none}
   .fsa-rule.on{background:#1e3049}
-  .toast,#toast{background:#e8eff6;color:#0b243c}
+  .toast,#toast{background:#1d334d;color:#eef4fa;border:1px solid #35506e}
 }
 </style>
 <style id="zptb-audit-v5">
@@ -9028,8 +9028,8 @@ loadBootstrap(false);
      settings page, so no entry on the main page there (marker only). -->
 <script>
 (function(){
-  /* Legacy update marker for pre-1.0.6 cached pages (their version check reads the first match and must see a higher number): ZPTB_PAGE_VERSION = '2027.1.0.6' */
-  var ZPTB_PAGE_VERSION = '1.0.6';
+  /* Legacy update marker for pre-1.0.6 cached pages (their version check reads the first match and must see a higher number): ZPTB_PAGE_VERSION = '2027.1.0.7' */
+  var ZPTB_PAGE_VERSION = '1.0.7';
   window.ZPTB_PAGE_VERSION = ZPTB_PAGE_VERSION;
   var latest = null, checking = false;
   var css = document.createElement('style');
